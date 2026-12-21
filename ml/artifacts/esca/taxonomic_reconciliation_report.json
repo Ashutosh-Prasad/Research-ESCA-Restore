@@ -1,5 +1,5 @@
 {
-  "treegoer_index_path": "ml/esca/processed/treegoer_matched_envelopes.parquet",
+  "treegoer_index_path": "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\esca\\processed\\treegoer_matched_envelopes.parquet",
   "total_unique_project_binomials": 907,
   "total_matched_to_treegoer": 752,
   "overall_match_rate": 0.8291,

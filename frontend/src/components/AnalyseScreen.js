@@ -369,7 +369,7 @@ export function AnalyseScreen({ plot, segments: initSegs, plants, onBack, onResu
                       </div>
                     </div>
                     
-                    {/* Legacy reliability display */}
+                    {/* Aggregate source reliability bar */}
                     <div className="confidence-bar-row">
                       <div className="conf-track">
                         <div className="conf-fill reliability-fill" style={{ width: `${s.reliabilityScore ?? 0}%` }} />

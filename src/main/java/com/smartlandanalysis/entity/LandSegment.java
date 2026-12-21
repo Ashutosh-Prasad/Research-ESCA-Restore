@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 /**
  * Persisted land segment — one cell of the adaptive segmentation grid.
  *
- * Key additions vs legacy version:
+ * Key geographic and provenance fields:
  *   - segmentLat / segmentLng  : actual geo-coordinate of the cell centre
  *   - dataConfidence           : 0–1 quality factor from GeoDataService
  *   - terrainHazard            : flood/landslide risk flag from GeoDataService

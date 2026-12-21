@@ -36,10 +36,9 @@ import java.util.stream.Collectors;
  *       → GeoDataService.fetchData() → RawGeoData per segment
  *       → LandSegment entity persisted to DB
  *
- * Key improvement vs legacy version:
- *   ✗ OLD: Random data (Random().nextDouble()) — scientifically meaningless
- *   ✓ NEW: Coordinate-seeded real/mock geo data — spatially coherent,
- *           reproducible, and API-ready for real deployment
+ * Provenance design:
+ *   Spatial coordinates drive real EO/GIS API retrieval (or deterministic
+ *   offline fixtures strictly under test mode when geo.use-real-apis=false).
  */
 @Service
 public class LandSegmentService {

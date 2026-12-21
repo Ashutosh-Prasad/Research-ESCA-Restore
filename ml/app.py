@@ -183,8 +183,8 @@ def predict():
 @app.route("/cluster", methods=["POST"])
 def cluster():
     """
-    Assigns physically interpretable ecoclimatic De Martonne + terrain + AOA applicability regime.
-    Replaces legacy uncalibrated KMeans pickle with standardized bioclimatic/AOA stratification.
+    Assigns physically interpretable ecoclimatic De Martonne + terrain + AOA applicability regime
+    using standardized bioclimatic/AOA stratification.
     """
     if not MODELS_READY or esca_bundle is None:
         return _fail_closed_response()
@@ -260,8 +260,10 @@ def accuracy():
     except Exception as exc:
         return jsonify({"error": f"Could not read ESCA summary: {exc}"}), 500
 
-    nc_dst = st0_detail.get("independent_10m_worldcover_truth_benchmark", {}).get("evidential_neural_dst_3channel", {})
-    st0_conf = summary.get("stage0_conflict_detection", {})
+    panel_b = st0_detail.get("independent_10m_worldcover_truth_benchmark", {})
+    nc_dst = panel_b.get("evidential_neural_dst_3channel", {})
+    st0_conf_3ch = panel_b.get("disagreement_localization_3channel", {})
+    panel_c_mf = st0_detail.get("mask_free_soilgrids_sensitivity", {}).get("c1_3ch_no_soil_masks", {})
     gpb_sb = summary.get("banin_spatial_models", {}).get("esca_gpboost_betabinomial", {})
     gpb_sg = summary.get("banin_study_models", {}).get("esca_gpboost_betabinomial", {})
     gpb_loco = summary.get("banin_loco_models", {}).get("esca_gpboost_betabinomial", {})
@@ -276,7 +278,6 @@ def accuracy():
     return jsonify({
         "framework": "ESCA-Restore",
         "modelsReady": MODELS_READY,
-        "datasetRows": banin_rows + st0_rows,
         "baninCohorts": banin_rows,
         "stage0Points": st0_rows,
         "meetsThreshold": bool(MODELS_READY and float(gpb_sb.get("weighted_brier", 1.0)) < 0.08),
@@ -285,8 +286,10 @@ def accuracy():
             "hazardFpr": nc_dst.get("hazard_fpr"),
             "brier": nc_dst.get("brier"),
             "ece": nc_dst.get("ece"),
-            "conflictDisagreementAuroc": st0_conf.get("auroc_dst_conflict_ignorance"),
-            "nonCommitmentAuroc": st0_conf.get("auroc_dst_non_commitment"),
+            "conflictDisagreementAuroc": st0_conf_3ch.get("auroc_dst_conflict_ignorance"),
+            "nonCommitmentAuroc": st0_conf_3ch.get("auroc_dst_non_commitment"),
+            "maskFree3ChMacroF1": panel_c_mf.get("evidential_neural_dst_mask_free_3ch", {}).get("macro_f1"),
+            "maskFree3ChConflictDisagreementAuroc": panel_c_mf.get("disagreement_localization_mask_free_3ch", {}).get("auroc_dst_conflict_ignorance"),
         },
         "stage2Survival": {
             "spatialBlockWeightedBrier": gpb_sb.get("weighted_brier"),

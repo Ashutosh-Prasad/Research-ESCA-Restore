@@ -149,8 +149,7 @@ public class RawGeoData {
         this.provenanceMetadataJson     = provenanceMetadataJson;
     }
 
-    // ── Legacy constructor (without cross-validation flag) ───────────────────
-    // Kept for backward compatibility with any callers that don't set the flag.
+    // ── Convenience constructor (defaults cross-validation flag to false) ────
     public RawGeoData(GeoCoordinate coordinate,
                       double elevationMetres,
                       double slopeDegrees,
@@ -169,7 +168,7 @@ public class RawGeoData {
     }
 
     /**
-     * Legacy constructor with land use but without cross-validation flag.
+     * Convenience constructor with land use and default cross-validation flag (false).
      */
     public RawGeoData(GeoCoordinate coordinate,
                       double elevationMetres,

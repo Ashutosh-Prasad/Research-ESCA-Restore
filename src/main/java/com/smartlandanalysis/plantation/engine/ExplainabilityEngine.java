@@ -10,21 +10,18 @@ import java.util.List;
 
 /**
  * ExplainabilityEngine — generates structured, human-readable explanations
- * for suitability recommendations.
+ * for suitability and ESCA-Restore survival recommendations.
  *
- * Patent relevance:
- *   The explainability layer is a core differentiator of this system.
- *   Rather than exposing raw scores, the system communicates WHY a plant
- *   was recommended or rejected in natural language terms understandable
- *   by non-technical users (farmers, NGO workers, students).
+ * Design overview:
+ *   Rather than exposing raw scores, the system communicates WHY a species
+ *   was recommended, deferred for field audit, or rejected in plain language.
  *
  *   Two explanation modes:
- *   ─ Per-segment: explains a single segment's conditions vs plant needs
+ *   ─ Per-segment: explains a single segment's conditions vs species profile
  *   ─ Aggregated:  summarises across all segments of a land plot
  *
- *   The AI chatbot integration (limited, to preserve novelty/patentability)
- *   is built on top of this structured explanation output — the chatbot
- *   enriches the text, it does not produce the reasoning.
+ *   Any optional conversational narration consumes this structured output
+ *   without altering underlying scores or decisions.
  */
 @Component
 public class ExplainabilityEngine {

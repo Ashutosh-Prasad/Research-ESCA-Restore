@@ -15,13 +15,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * ChatbotService — AI-powered explanation layer.
+ * ChatbotService — optional conversational narration layer.
  *
- * Architecture (patent protection design):
+ * Architecture (strict narration separation):
  * ─────────────────────────────────────────────────────────────────────────
  * This service does NOT perform land analysis. All suitability scores,
- * cluster assignments, feasibility decisions, and natural language
- * explanations are computed by the core Java + Python engine pipeline
+ * applicability regimes, feasibility decisions, and structured
+ * explanations are computed by the core Java + ESCA-Restore ML pipeline
  * BEFORE this service is called.
  *
  * This service only:

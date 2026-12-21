@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import time
 from typing import Any
 
 import gpboost as gpb
@@ -15,7 +16,7 @@ import torch.nn as nn
 from catboost import CatBoostClassifier
 from lightgbm import LGBMRegressor
 from scipy.cluster.hierarchy import fcluster, linkage
-from scipy.spatial.distance import cdist, squareform
+from scipy.spatial.distance import squareform
 from scipy.stats import spearmanr, wilcoxon
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.impute import SimpleImputer
@@ -593,6 +594,22 @@ def _train_predict_all_models_fold(
         lgbm_flat.fit(x_tr, y_tr, sample_weight=trials_tr)
         preds["lightgbm_flat"] = np.clip(lgbm_flat.predict(x_te), 1e-4, 1.0 - 1e-4)
 
+        # Matched [0.02, 0.98] clipped-target control for fair Laplace-conditioning parity with GPBoost Beta-Binomial
+        lgbm_flat_clip = LGBMRegressor(
+            objective="cross_entropy",
+            n_estimators=180,
+            learning_rate=0.04,
+            max_depth=5,
+            num_leaves=24,
+            min_child_samples=20,
+            reg_lambda=3.0,
+            colsample_bytree=0.85,
+            random_state=seed,
+            verbose=-1,
+        )
+        lgbm_flat_clip.fit(x_tr, y_bb, sample_weight=trials_tr)
+        preds["lightgbm_flat_clip02_98"] = np.clip(lgbm_flat_clip.predict(x_te), 1e-4, 1.0 - 1e-4)
+
         # XGBoost
         xgb = XGBRegressor(
             objective="binary:logistic",
@@ -643,6 +660,21 @@ def _train_predict_all_models_fold(
         lgbm_mono.fit(x_tr, y_tr, sample_weight=trials_tr)
         if run_baselines:
             preds["monotonic_lgbm_a1_no_gp"] = np.clip(lgbm_mono.predict(x_te), 1e-4, 1.0 - 1e-4)
+            lgbm_mono_clip = LGBMRegressor(
+                objective="cross_entropy",
+                n_estimators=180,
+                learning_rate=0.04,
+                max_depth=5,
+                num_leaves=24,
+                min_child_samples=20,
+                reg_lambda=3.0,
+                colsample_bytree=0.85,
+                monotone_constraints=mono,
+                random_state=seed,
+                verbose=-1,
+            )
+            lgbm_mono_clip.fit(x_tr, y_bb, sample_weight=trials_tr)
+            preds["monotonic_lgbm_clip02_98"] = np.clip(lgbm_mono_clip.predict(x_te), 1e-4, 1.0 - 1e-4)
 
         # TreeSHAP importance strictly on training data for Meyer & Pebesma AOA
         explainer = shap.TreeExplainer(lgbm_mono)
@@ -682,6 +714,7 @@ def _evaluate_split_scheme(
     covered = np.zeros(len(df), dtype=bool)
     fold_records: list[dict[str, Any]] = []
     min_dists_km: list[float] = []
+    shap_accum: dict[str, list[float]] = {}
 
     for f_i, (fname, tr_idx, te_idx) in enumerate(splits):
         print(f"    -> {fname} (train={len(tr_idx)}, test={len(te_idx)})", flush=True)
@@ -701,6 +734,10 @@ def _evaluate_split_scheme(
             min_dists_km.append(md)
 
         if collect_aoa_conformal:
+            sw = np.asarray(res["shap_weights"], dtype=float)
+            sw_norm = sw / max(float(sw.sum()), 1e-12)
+            for fn, sv in zip(res["feat_names"], sw_norm):
+                shap_accum.setdefault(fn, []).append(float(sv))
             aoa = fit_aoa(
                 res["x_tr"],
                 res["shap_weights"],
@@ -774,6 +811,12 @@ def _evaluate_split_scheme(
         "folds": fold_records,
     }
     if collect_aoa_conformal:
+        shap_summary = [
+            {"feature": fn, "mean_norm_abs_shap": round(float(np.mean(vals)), 5), "std_norm_abs_shap": round(float(np.std(vals)), 5)}
+            for fn, vals in shap_accum.items()
+        ]
+        shap_summary.sort(key=lambda r: r["mean_norm_abs_shap"], reverse=True)
+        out["treeshap_feature_importance"] = shap_summary[:25]
         out["_oof"] = {
             "covered": covered,
             "oof_preds": oof_preds,
@@ -787,11 +830,38 @@ def _evaluate_split_scheme(
 
 def run_stage2_and_3_banin() -> dict[str, Any]:
     """Execute full Banin survival benchmarking (Spatial Block, Study Group, LOCO, Random, Ablations, Stage 3 Conformal)."""
+    t_total = time.perf_counter()
     ensure_directories()
     df = pd.read_parquet(PROCESSED_DIR / "banin_enriched_cohorts.parquet").reset_index(drop=True)
     semivario = compute_banin_site_semivariogram(df)
 
+    y_raw_audit = df["survival_prop"].to_numpy(dtype=float)
+    dur_raw_audit = df["duration_months"].to_numpy(dtype=float)
+    data_audit = {
+        "n_rows": int(len(df)),
+        "exact_0_or_1_count": int(np.sum((y_raw_audit <= 0.0) | (y_raw_audit >= 1.0))),
+        "exact_0_or_1_pct": round(float(np.mean((y_raw_audit <= 0.0) | (y_raw_audit >= 1.0)) * 100.0), 2),
+        "outside_02_98_count": int(np.sum((y_raw_audit < 0.02) | (y_raw_audit > 0.98))),
+        "outside_02_98_pct": round(float(np.mean((y_raw_audit < 0.02) | (y_raw_audit > 0.98)) * 100.0), 2),
+        "duration_months": {
+            "min": round(float(np.nanmin(dur_raw_audit)), 2),
+            "p10": round(float(np.nanpercentile(dur_raw_audit, 10)), 2),
+            "q25": round(float(np.nanpercentile(dur_raw_audit, 25)), 2),
+            "median": round(float(np.nanmedian(dur_raw_audit)), 2),
+            "mean": round(float(np.nanmean(dur_raw_audit)), 2),
+            "q75": round(float(np.nanpercentile(dur_raw_audit, 75)), 2),
+            "max": round(float(np.nanmax(dur_raw_audit)), 2),
+            "exact_24m_count": int(np.sum(np.isclose(dur_raw_audit, 24.0))),
+            "exact_24m_pct": round(float(np.mean(np.isclose(dur_raw_audit, 24.0)) * 100.0), 2),
+            "range_12_36m_count": int(np.sum((dur_raw_audit >= 12.0) & (dur_raw_audit <= 36.0))),
+            "range_12_36m_pct": round(float(np.mean((dur_raw_audit >= 12.0) & (dur_raw_audit <= 36.0)) * 100.0), 2),
+        },
+    }
+
+    timings: dict[str, float] = {}
+
     # 1. Spatial Block CV (5 cohesive clusters across 112 sites)
+    t0 = time.perf_counter()
     blocks = make_spatial_blocks(df, n_blocks=5)
     df["spatial_block"] = blocks
     spatial_splits = [
@@ -799,31 +869,41 @@ def run_stage2_and_3_banin() -> dict[str, Any]:
         for b in sorted(np.unique(blocks))
     ]
     res_spatial = _evaluate_split_scheme(df, spatial_splits, run_baselines=True, collect_aoa_conformal=True)
+    treeshap_importance = res_spatial.pop("treeshap_feature_importance", [])
+    timings["spatial_block_cv_s"] = round(time.perf_counter() - t0, 2)
 
     # 2. Study-Group CV (125 studies -> 5 disjoint study folds)
+    t0 = time.perf_counter()
     gkf_study = GroupKFold(n_splits=5)
     study_splits = [
         (f"study_fold_{i}", tr, te)
         for i, (tr, te) in enumerate(gkf_study.split(df, df["survival_prop"], df["study"]))
     ]
     res_study = _evaluate_split_scheme(df, study_splits, run_baselines=True, collect_aoa_conformal=False)
+    timings["study_group_cv_s"] = round(time.perf_counter() - t0, 2)
 
     # 3. Leave-One-Country-Out (LOCO across all 9 countries incl. India)
+    t0 = time.perf_counter()
     all_countries = [str(c) for c in sorted(df["country"].dropna().unique())]
     loco_splits = [
         (f"LOCO_{cty}", np.where(df["country"] != cty)[0], np.where(df["country"] == cty)[0])
         for cty in all_countries
     ]
     res_loco = _evaluate_split_scheme(df, loco_splits, run_baselines=True, collect_aoa_conformal=True)
+    res_loco.pop("treeshap_feature_importance", None)
+    timings["loco_country_cv_s"] = round(time.perf_counter() - t0, 2)
 
     # 4. Naive Random CV (Diagnostic leakage check!)
+    t0 = time.perf_counter()
     kf_rand = KFold(n_splits=5, shuffle=True, random_state=PRIMARY_SEED)
     rand_splits = [
         (f"random_fold_{i}", tr, te) for i, (tr, te) in enumerate(kf_rand.split(df))
     ]
     res_random = _evaluate_split_scheme(df, rand_splits, run_baselines=True, collect_aoa_conformal=False)
+    timings["naive_random_cv_s"] = round(time.perf_counter() - t0, 2)
 
     # 5. Representation & Component Ablations (A1-A5) on Spatial Block CV
+    t0 = time.perf_counter()
     ablation_configs = {
         "A2_drop_treegoer_margins": ("exposure", "management", "climate", "topo_soil", "traits"),
         "A3_drop_soil_and_dem": ("exposure", "management", "climate", "traits", "treegoer_margins"),
@@ -847,8 +927,10 @@ def run_stage2_and_3_banin() -> dict[str, Any]:
         ablation_results[ab_name] = compute_survival_metrics(y_all, oof_p, w_all, coords_lat_lon=coords_all)
     # Include A1 (drop crossed Study/Species random effects = Monotonic_LightGBM from spatial CV!)
     ablation_results["A1_drop_gp_random_effects"] = res_spatial["models"]["monotonic_lgbm_a1_no_gp"]
+    timings["ablations_s"] = round(time.perf_counter() - t0, 2)
 
     # 6. Multi-seed Stability Verification (5 seeds on Spatial Block CV for Proposed ESCA-GPBoost BetaBinomial)
+    t0 = time.perf_counter()
     seed_briers = [res_spatial["models"]["esca_gpboost_betabinomial"]]
     for sd in RANDOM_SEEDS[1:]:
         print(f"    -> Multi-seed check seed={sd}", flush=True)
@@ -858,8 +940,10 @@ def run_stage2_and_3_banin() -> dict[str, Any]:
             oof_sd[te_idx] = r_sd["preds"]["esca_gpboost_betabinomial"]
         m_sd = compute_survival_metrics(df["survival_prop"].to_numpy(), oof_sd, df["n_monitored"].to_numpy(), coords_lat_lon=df[["lat_dec", "lon_dec"]].to_numpy(dtype=float))
         seed_briers.append(m_sd)
+    timings["multi_seed_s"] = round(time.perf_counter() - t0, 2)
 
     # 7. Stage 3 Conformal + AOA Strict Zero-Test-Leakage Nested Cross-Spatial Calibration & Test Evaluation
+    t0 = time.perf_counter()
     def _build_leakfree_cal_oof(cal_idx: np.ndarray, group_vals: np.ndarray, seed_offset: int) -> dict[str, np.ndarray]:
         n_cal = len(cal_idx)
         p_cal = np.zeros(n_cal)
@@ -905,38 +989,21 @@ def run_stage2_and_3_banin() -> dict[str, Any]:
     pooled_lo = {k: np.zeros(len(df)) for k in method_labels}
     pooled_hi = {k: np.zeros(len(df)) for k in method_labels}
 
+    alpha_grid = (0.10, 0.15, 0.20, 0.25, 0.30)
+    alpha_pooled_lo = {a: np.zeros(len(df)) for a in alpha_grid}
+    alpha_pooled_hi = {a: np.zeros(len(df)) for a in alpha_grid}
+    alpha_pooled_raw_lo = {a: np.zeros(len(df)) for a in alpha_grid}
+    alpha_pooled_raw_hi = {a: np.zeros(len(df)) for a in alpha_grid}
+    alpha_pooled_split_lo = {a: np.zeros(len(df)) for a in alpha_grid}
+    alpha_pooled_split_hi = {a: np.zeros(len(df)) for a in alpha_grid}
+
     for b in range(5):
         cal_idx = np.where(blocks != b)[0]
         test_idx = np.where(blocks == b)[0]
         cal_oof = _build_leakfree_cal_oof(cal_idx, blocks[cal_idx], seed_offset=100 * (b + 1))
 
-        cr10 = fit_and_eval_conformal_methods(
-            y_cal=y_all[cal_idx],
-            p_cal=cal_oof["p"],
-            std_cal=cal_oof["std"],
-            di_cal=cal_oof["di_ratio"],
-            y_test=y_all[test_idx],
-            p_test=oof_sp["oof_preds"]["esca_gpboost_betabinomial"][test_idx],
-            std_test=oof_sp["oof_bb_std"][test_idx],
-            di_test=di_ratio_sp[test_idx],
-            inside_aoa_test=oof_sp["oof_inside_aoa"][test_idx],
-            alpha=0.10,
-            aoa_threshold=1.0,
-            dur_cal=dur_all[cal_idx],
-            dur_test=dur_all[test_idx],
-            cal_groups=blocks[cal_idx],
-        )
-        esca_lo_full[test_idx] = cr10["esca_bounds"]["lower"]
-        esca_hi_full[test_idx] = cr10["esca_bounds"]["upper"]
-        for mk, (blo, bhi) in cr10["all_bounds"].items():
-            pooled_lo[mk][test_idx] = blo
-            pooled_hi[mk][test_idx] = bhi
-        conformal_all_blocks[f"block_{b}"] = {
-            k: v for k, v in cr10.items() if k not in ("esca_bounds", "all_bounds", "calibrator")
-        }
-        if b == 4:
-            conformal_spatial_block4["alpha_0.1"] = conformal_all_blocks["block_4"]
-            cr20 = fit_and_eval_conformal_methods(
+        for a_val in alpha_grid:
+            cr_a = fit_and_eval_conformal_methods(
                 y_cal=y_all[cal_idx],
                 p_cal=cal_oof["p"],
                 std_cal=cal_oof["std"],
@@ -946,15 +1013,34 @@ def run_stage2_and_3_banin() -> dict[str, Any]:
                 std_test=oof_sp["oof_bb_std"][test_idx],
                 di_test=di_ratio_sp[test_idx],
                 inside_aoa_test=oof_sp["oof_inside_aoa"][test_idx],
-                alpha=0.20,
+                alpha=a_val,
                 aoa_threshold=1.0,
                 dur_cal=dur_all[cal_idx],
                 dur_test=dur_all[test_idx],
                 cal_groups=blocks[cal_idx],
             )
-            conformal_spatial_block4["alpha_0.2"] = {
-                k: v for k, v in cr20.items() if k not in ("esca_bounds", "all_bounds", "calibrator")
-            }
+            alpha_pooled_lo[a_val][test_idx] = cr_a["esca_bounds"]["lower"]
+            alpha_pooled_hi[a_val][test_idx] = cr_a["esca_bounds"]["upper"]
+            alpha_pooled_raw_lo[a_val][test_idx] = cr_a["all_bounds"]["raw_gaussian_var"][0]
+            alpha_pooled_raw_hi[a_val][test_idx] = cr_a["all_bounds"]["raw_gaussian_var"][1]
+            alpha_pooled_split_lo[a_val][test_idx] = cr_a["all_bounds"]["split_conformal"][0]
+            alpha_pooled_split_hi[a_val][test_idx] = cr_a["all_bounds"]["split_conformal"][1]
+
+            if abs(a_val - 0.10) < 1e-9:
+                esca_lo_full[test_idx] = cr_a["esca_bounds"]["lower"]
+                esca_hi_full[test_idx] = cr_a["esca_bounds"]["upper"]
+                for mk, (blo, bhi) in cr_a["all_bounds"].items():
+                    pooled_lo[mk][test_idx] = blo
+                    pooled_hi[mk][test_idx] = bhi
+                conformal_all_blocks[f"block_{b}"] = {
+                    k: v for k, v in cr_a.items() if k not in ("esca_bounds", "all_bounds", "calibrator")
+                }
+                if b == 4:
+                    conformal_spatial_block4["alpha_0.1"] = conformal_all_blocks["block_4"]
+            elif b == 4 and abs(a_val - 0.20) < 1e-9:
+                conformal_spatial_block4["alpha_0.2"] = {
+                    k: v for k, v in cr_a.items() if k not in ("esca_bounds", "all_bounds", "calibrator")
+                }
 
     conformal_pooled_5fold = {
         "rows": len(df),
@@ -970,6 +1056,40 @@ def run_stage2_and_3_banin() -> dict[str, Any]:
             )
             for mk, mlabel in method_labels.items()
         },
+    }
+    alpha_frontier_pooled = {
+        f"{a_val:.2f}": {
+            "alpha": a_val,
+            "target_coverage": round(1.0 - a_val, 2),
+            "aoa_spatial_conformal": summarize_conformal_interval(
+                y_test=y_all,
+                p_test=oof_sp["oof_preds"]["esca_gpboost_betabinomial"],
+                lo=alpha_pooled_lo[a_val],
+                hi=alpha_pooled_hi[a_val],
+                inside_aoa_test=oof_sp["oof_inside_aoa"],
+                alpha=a_val,
+                label=method_labels["aoa_spatial_conformal"],
+            ),
+            "split_conformal": summarize_conformal_interval(
+                y_test=y_all,
+                p_test=oof_sp["oof_preds"]["esca_gpboost_betabinomial"],
+                lo=alpha_pooled_split_lo[a_val],
+                hi=alpha_pooled_split_hi[a_val],
+                inside_aoa_test=oof_sp["oof_inside_aoa"],
+                alpha=a_val,
+                label=method_labels["split_conformal"],
+            ),
+            "raw_gaussian_var": summarize_conformal_interval(
+                y_test=y_all,
+                p_test=oof_sp["oof_preds"]["esca_gpboost_betabinomial"],
+                lo=alpha_pooled_raw_lo[a_val],
+                hi=alpha_pooled_raw_hi[a_val],
+                inside_aoa_test=oof_sp["oof_inside_aoa"],
+                alpha=a_val,
+                label=method_labels["raw_gaussian_var"],
+            ),
+        }
+        for a_val in alpha_grid
     }
 
     # Evaluate Stage 3 Conformal transfer strictly onto held-out LOCO India without India inside calibration
@@ -1016,26 +1136,36 @@ def run_stage2_and_3_banin() -> dict[str, Any]:
     oof_out["inside_aoa"] = oof_sp["oof_inside_aoa"]
     oof_out["conformal90_lower"] = esca_lo_full
     oof_out["conformal90_upper"] = esca_hi_full
+    for mk in ("raw_gaussian_var", "split_conformal", "gpvar_conformal"):
+        oof_out[f"conf90_width_{mk}"] = pooled_hi[mk] - pooled_lo[mk]
     oof_out.to_parquet(ARTIFACTS_DIR / "banin_oof_predictions.parquet", index=False)
+
+    timings["stage3_nested_conformal_s"] = round(time.perf_counter() - t0, 2)
+    timings["total_stage2_3_s"] = round(time.perf_counter() - t_total, 2)
 
     report = {
         "dataset": "Banin et al. (2023) duration_months > 0 enriched cohorts",
         "rows": len(df),
+        "data_audit": data_audit,
+        "runtime_seconds": timings,
         "semivariogram": semivario,
         "spatial_block_cv": res_spatial,
         "study_group_cv": res_study,
         "loco_country_cv": res_loco,
         "naive_random_cv_leakage_control": res_random,
         "ablation_suite": ablation_results,
+        "treeshap_feature_importance": treeshap_importance,
         "multi_seed_stability": {
             "seeds": list(RANDOM_SEEDS),
             "per_seed": seed_briers,
             "brier_mean": round(float(np.mean([m["weighted_brier"] for m in seed_briers])), 5),
             "brier_std": round(float(np.std([m["weighted_brier"] for m in seed_briers])), 5),
+            "brier_std_sample_ddof1": round(float(np.std([m["weighted_brier"] for m in seed_briers], ddof=1)), 5),
         },
         "stage3_conformal_spatial_block4": conformal_spatial_block4,
         "stage3_conformal_all_blocks": conformal_all_blocks,
         "stage3_conformal_pooled_5fold": conformal_pooled_5fold,
+        "stage3_alpha_frontier_pooled": alpha_frontier_pooled,
         "stage3_conformal_loco_india": conformal_loco_india,
     }
     write_json(ARTIFACTS_DIR / "stage2_3_banin_results.json", report)
@@ -1043,9 +1173,10 @@ def run_stage2_and_3_banin() -> dict[str, Any]:
 
 
 def run_auxiliary_cohort_validation() -> dict[str, Any]:
-    """Validate ESCA-GPBoost + TreeGOER on native external benchmarks (ForestInnov 21,608 + Western Ghats 5,379)."""
+    """Run within-cohort equal-parity hierarchical benchmarks on ForestInnov, Western Ghats, and Wet Tropics AU."""
+    t_aux = time.perf_counter()
     ensure_directories()
-    out: dict[str, Any] = {}
+    out: dict[str, Any] = {"benchmark_scope": "within_cohort_equal_parity"}
 
     # 1. ForestInnov Cote d'Ivoire (n=21,608 individual seedlings across 49 plots, 16 spp, binary 1-yr Statut)
     fi = pd.read_parquet(PROCESSED_DIR / "forestinnov_enriched.parquet").reset_index(drop=True)
@@ -1272,6 +1403,7 @@ def run_auxiliary_cohort_validation() -> dict[str, Any]:
         "lightgbm": _bin_stats(y_ch, p_ch_lgb),
         "esca_gpboost_bernoulli_re": _bin_stats(y_ch, p_ch_gpb),
     }
+    out["runtime_seconds"] = round(time.perf_counter() - t_aux, 2)
 
     write_json(ARTIFACTS_DIR / "stage2_auxiliary_cohorts.json", out)
     return out

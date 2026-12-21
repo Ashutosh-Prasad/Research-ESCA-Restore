@@ -16,8 +16,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  *
  * Optional:
  *   Set geo.use-real-apis=true in application.properties to enable
- *   live calls to Open-Elevation, Open-Meteo, and SoilGrids.
- *   Leave false (default) to use the deterministic mock data pipeline.
+ *   live calls to Open-Elevation, Open-Meteo, SoilGrids, NASA POWER, and Overpass.
+ *   Setting false is reserved strictly for offline deterministic test runs.
  */
 @SpringBootApplication
 public class SmartLandAnalysisApplication {

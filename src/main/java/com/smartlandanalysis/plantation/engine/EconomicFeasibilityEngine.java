@@ -13,7 +13,7 @@ import java.util.Locale;
  * EconomicFeasibilityEngine — identifies land segments that are NOT worth
  * planting on, and explains why.
  *
- * Decision model (patent-relevant):
+ * Decision model:
  * ─────────────────────────────────────────────────────────────────────────────
  * A segment is declared economically INFEASIBLE when ANY of these hold:
  *

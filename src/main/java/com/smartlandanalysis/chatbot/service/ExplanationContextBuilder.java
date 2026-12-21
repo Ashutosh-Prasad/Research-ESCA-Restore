@@ -9,21 +9,21 @@ import java.util.stream.Collectors;
 
 /**
  * ExplanationContextBuilder — converts stored SuitabilityResult entities
- * into a compact, token-efficient text block injected into the AI prompt.
+ * into a compact, token-efficient text block injected into the narration prompt.
  *
- * Patent / novelty protection design:
+ * Separation of concerns:
  * ─────────────────────────────────────────────────────────────────────────
- * The AI chatbot does NOT perform any analysis or scoring. All analytical
- * intelligence (clustering, hybrid scoring, feasibility evaluation,
- * explainability) is computed entirely by the Java + Python engine layer.
+ * The optional chatbot does NOT perform any analysis or scoring. All analytical
+ * computation (evidential screening, survival modeling, conformal bounds,
+ * feasibility evaluation, and structured rationale) runs in the Java +
+ * ESCA-Restore Python service layer before narration.
  *
  * The chatbot's sole role is to:
  *   (a) Rephrase the structured engine output in conversational language
  *   (b) Answer follow-up questions using the context already computed
  *
- * This architecture preserves novelty because the patentable analytical
- * methodology is not derived from the AI model — it pre-exists the
- * chatbot call and is only narrated by it.
+ * Keeping narration decoupled from inference ensures numerical outputs remain
+ * reproducible and unaltered by language-model generation.
  * ─────────────────────────────────────────────────────────────────────────
  */
 @Component

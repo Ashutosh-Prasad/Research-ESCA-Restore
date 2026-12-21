@@ -9,7 +9,7 @@
 Model / Baseline & Macro-F1 $\uparrow$ & Balanced Acc. $\uparrow$ & ROC-AUC $\uparrow$ & Hazard FPR $\downarrow$ & Brier $\downarrow$ & ECE $\downarrow$ \\
 \midrule
 \multicolumn{7}{l}{\textit{Panel A: 4-Channel OSM Label Consistency Sanity Check (Includes Direct WorldCover Channels)}} \\
-Legacy Fixed-Vote (0.75/0.85/0.90) & 0.6573 & 0.7994 & 0.8885 & 0.4001 & 0.2286 & 0.3711 \\
+Fixed-Vote Reference (0.75/0.85/0.90) & 0.6573 & 0.7994 & 0.8885 & 0.4001 & 0.2286 & 0.3711 \\
 EO + SoilGrids + DEM Only (LightGBM) & 0.5038 & 0.5225 & 0.6348 & 0.0355 & 0.1745 & 0.1261 \\
 Early-Concatenation MLP (4 Channels) & 0.9997 & 0.9995 & 0.9999 & \textbf{0.0000} & 0.0003 & 0.0006 \\
 Early-Concatenation LightGBM (4 Channels) & \textbf{1.0000} & \textbf{1.0000} & \textbf{1.0000} & \textbf{0.0000} & \textbf{0.0000} & \textbf{0.0000} \\
@@ -22,7 +22,15 @@ MLP (OSM + SoilGrids + DEM/Climate) & 0.7028 & 0.7118 & 0.7676 & 0.2604 & 0.2148
 LightGBM (OSM + SoilGrids + DEM/Climate) & 0.7487 & \textbf{0.7549} & 0.8248 & 0.2072 & 0.1664 & 0.0796 \\
 ESCA 3-Ch Evidential Neural DST (Proposed) & \textbf{0.7517} & 0.7467 & \textbf{0.8317} & 0.1453 & \textbf{0.1529} & \textbf{0.0254} \\
 \midrule
-\multicolumn{7}{p{1.02\textwidth}}{\footnotesize Panel A (4-ch) OSM-vs-WorldCover Disagreement AUROC: DST Non-Commitment $= 0.7299$, Conflict/Ignorance $= 0.7555$ vs. MLP Entropy $= 0.7771$, LGBM Entropy $= 0.5013$ ($n=2668/9890$). Panel B (3-ch non-circular) Disagreement AUROC: DST Conflict/Ignorance $= 0.6877$, Non-Commitment $= 0.6915$ vs. MLP $= 0.5361$, LGBM $= 0.6015$.} \\
+\multicolumn{7}{l}{\textit{Panel C: Strict SoilGrids Mask-Free Sensitivity ($n=9890$; No soil\_masked\_flag or Soil NaN Masks)}} \\
+MLP (Mask-Free 3-Ch) & 0.7207 & 0.7246 & 0.7756 & 0.2181 & 0.1970 & 0.1270 \\
+LightGBM (Mask-Free 3-Ch) & \textbf{0.7480} & \textbf{0.7543} & 0.8245 & 0.2078 & 0.1663 & 0.0774 \\
+ESCA 3-Ch DST (Mask-Free) & 0.7422 & 0.7351 & \textbf{0.8263} & \textbf{0.1364} & \textbf{0.1559} & 0.0408 \\
+MLP (2-Ch OSM+Climate/DEM) & 0.6732 & 0.6706 & 0.7402 & 0.2057 & 0.2093 & 0.1089 \\
+LightGBM (2-Ch OSM+Climate/DEM) & 0.7309 & 0.7476 & 0.8064 & 0.2694 & 0.1846 & 0.1130 \\
+ESCA 2-Ch DST (OSM+Climate/DEM) & 0.7403 & 0.7417 & 0.8018 & 0.1896 & 0.1673 & \textbf{0.0266} \\
+\midrule
+\multicolumn{7}{p{1.02\textwidth}}{\footnotesize Panel A (4-ch) OSM-vs-WorldCover Disagreement AUROC: DST Non-Commitment $= 0.7299$, Conflict/Ignorance $= 0.7555$ vs. MLP Entropy $= 0.7771$, LGBM Entropy $= 0.5013$ ($n=2668/9890$). Panel B (3-ch w/ masks) Disagreement AUROC: DST Conflict/Ignorance $= 0.6877$, Non-Commitment $= 0.6915$ vs. MLP $= 0.5361$, LGBM $= 0.6015$. Panel C1 (mask-free 3-ch): DST C/I $= 0.6778$, NC $= 0.6702$ vs. LGBM $= 0.6116$. Panel C2 (2-ch no SoilGrids): DST C/I $= 0.6645$, NC $= 0.6708$ vs. LGBM $= 0.5508$.} \\
 \bottomrule
 \end{tabular}%
 }

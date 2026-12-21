@@ -8,12 +8,11 @@ import java.util.List;
 /**
  * Strategy interface for land segmentation algorithms.
  *
- * Patent relevance:
- *   The system does not hard-code a single segmentation approach.
- *   Instead, this interface allows multiple segmentation strategies to be
- *   plugged in — e.g., uniform grid, adaptive density grid, Voronoi
- *   tessellation, or watershed-based segmentation — without changing
- *   the upstream analysis pipeline.
+ * Modular design:
+ *   This interface decouples parcel discretization from downstream EO
+ *   screening and survival inference, allowing uniform grids, adaptive
+ *   density grids, or watershed polygons to be swapped without modifying
+ *   the analysis pipeline.
  *
  *   The current release ships AdaptiveGridSegmentation as the default.
  */

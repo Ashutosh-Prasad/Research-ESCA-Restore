@@ -12,28 +12,17 @@ import org.springframework.stereotype.Component;
 import java.util.Locale;
 
 /**
- * HybridScoringEngine — merges rule-based suitability scoring with ML
- * prediction from the RandomForest model into a single normalised score
- * on the 0–100 scale.
+ * HybridScoringEngine — scores segment–species suitability using the
+ * calibrated ESCA-GPBoost survival endpoint (`scoreWithEscaSurvival`) with
+ * hard physical surface and hazard vetoes.
  *
- * Scoring formula (patent-relevant):
- * ─────────────────────────────────────────────────────────────────────────────
- *   ruleScore  = SuitabilityScoringEngine output        (0–100)
- *   mlScore    = RandomForest /predict endpoint output   (0–100, scaled)
- *
- *   hybridScore = (α × ruleScore) + ((1−α) × mlScore)
- *
- *   where α (RULE_WEIGHT) defaults to 0.60, reflecting that rule-based
- *   agronomic constraints (soil type, temperature range, slope limits) are
- *   hard domain knowledge that should dominate the learned signal from the
- *   currently limited dataset.  As the dataset grows, α can be reduced
- *   programmatically, making the system self-improving.
+ * A deterministic rule-based blend (`computeHybridScore`, RULE_WEIGHT = 0.60)
+ * is retained solely as a fail-closed compatibility fallback when live ML
+ * survival inference is explicitly disabled in configuration.
  *
  * Confidence-aware penalty:
- *   hybridScore is multiplied by the segment's dataConfidence value (0–1)
- *   so that segments with incomplete or imputed geo-data are naturally
- *   ranked lower in the final output — no manual thresholding required.
- * ─────────────────────────────────────────────────────────────────────────────
+ *   Fallback blended scores are scaled by dataConfidence (0–1) so segments
+ *   with incomplete or missing EO inputs are ranked conservatively.
  */
 @Component
 public class HybridScoringEngine {
@@ -102,7 +91,7 @@ public class HybridScoringEngine {
 
     /**
      * Overload without confidence (defaults to 1.0 — full confidence).
-     * Used when confidence tracking is not available for legacy segments.
+     * Used when per-segment data confidence is not supplied by the caller.
      */
     public double computeHybridScore(LandSegment segment,
                                      FeatureVector vector,

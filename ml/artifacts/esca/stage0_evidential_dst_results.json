@@ -1,10 +1,72 @@
 {
   "dataset": "ml/esca/processed/stage0_eo_plantability.parquet",
   "rows": 9935,
+  "runtime_seconds": 206.91,
   "cv_protocol": "4-Fold Spatial Box GroupKFold across 12 Indian cities (no city leaks across train/test)",
+  "soilgrids_mask_audit": {
+    "total_rows": 9935,
+    "masked_count": 7284,
+    "masked_pct": 73.32,
+    "by_surface_type": {
+      "BUILDING": {
+        "count": 2050,
+        "masked_count": 1889,
+        "masked_pct": 92.15
+      },
+      "PLANTABLE": {
+        "count": 2050,
+        "masked_count": 1281,
+        "masked_pct": 62.49
+      },
+      "ROAD": {
+        "count": 2050,
+        "masked_count": 1697,
+        "masked_pct": 82.78
+      },
+      "URBAN": {
+        "count": 2043,
+        "masked_count": 1582,
+        "masked_pct": 77.44
+      },
+      "WATER": {
+        "count": 1742,
+        "masked_count": 835,
+        "masked_pct": 47.93
+      }
+    },
+    "by_osm_plantable_label": {
+      "0": {
+        "count": 7885,
+        "masked_count": 6003,
+        "masked_pct": 76.13
+      },
+      "1": {
+        "count": 2050,
+        "masked_count": 1281,
+        "masked_pct": 62.49
+      }
+    },
+    "by_eo_independent_label": {
+      "-1": {
+        "count": 45,
+        "masked_count": 29,
+        "masked_pct": 64.44
+      },
+      "0": {
+        "count": 6428,
+        "masked_count": 5555,
+        "masked_pct": 86.42
+      },
+      "1": {
+        "count": 3462,
+        "masked_count": 1700,
+        "masked_pct": 49.1
+      }
+    }
+  },
   "box_cv_osm_fusion_models": {
     "description": "Panel A: 4-channel consistency sanity check against OSM plantableLabel target (plus EO conflict extraction)",
-    "legacy_fixed_vote_075_085_090": {
+    "fixed_vote_reference_075_085_090": {
       "macro_f1": 0.6573,
       "balanced_acc": 0.7994,
       "hazard_fpr": 0.4001,
@@ -54,7 +116,7 @@
     }
   },
   "independent_10m_worldcover_truth_benchmark": {
-    "description": "Panel B: Predicting independent ESA WorldCover 10m + JRC GSW 30m physical plantability using ONLY OSM + SoilGrids + Climate/DEM (excluding WorldCover inputs)",
+    "description": "Panel B: Predicting independent ESA WorldCover 10m + JRC GSW 30m physical plantability using ONLY OSM + SoilGrids + Climate/DEM (excluding WorldCover/JRC inputs)",
     "comparable_rows": 9890,
     "raw_osm_tag_agreement": {
       "macro_f1": 0.6643,
@@ -97,6 +159,82 @@
       "auroc_dst_non_commitment": 0.6915,
       "auroc_mlp_entropy_proxy": 0.5361,
       "auroc_lgbm_entropy_proxy": 0.6015
+    }
+  },
+  "mask_free_soilgrids_sensitivity": {
+    "description": "Panel C: Strict SoilGrids mask-free sensitivity (C1 drops soil_masked_flag and all SoilGrids NaN indicators; C2 drops SoilGrids entirely)",
+    "comparable_rows": 9890,
+    "c1_3ch_no_soil_masks": {
+      "mlp_mask_free_3ch": {
+        "macro_f1": 0.7207,
+        "balanced_acc": 0.7246,
+        "hazard_fpr": 0.2181,
+        "roc_auc": 0.7756,
+        "brier": 0.197,
+        "ece": 0.127
+      },
+      "lgbm_mask_free_3ch": {
+        "macro_f1": 0.748,
+        "balanced_acc": 0.7543,
+        "hazard_fpr": 0.2078,
+        "roc_auc": 0.8245,
+        "brier": 0.1663,
+        "ece": 0.0774
+      },
+      "evidential_neural_dst_mask_free_3ch": {
+        "macro_f1": 0.7422,
+        "balanced_acc": 0.7351,
+        "hazard_fpr": 0.1364,
+        "roc_auc": 0.8263,
+        "brier": 0.1559,
+        "ece": 0.0408
+      },
+      "disagreement_localization_mask_free_3ch": {
+        "disagreement_count": 2668,
+        "total_comparable": 9890,
+        "auroc_dst_conflict_K": 0.6128,
+        "auroc_dst_vacuity_Theta": 0.6189,
+        "auroc_dst_conflict_ignorance": 0.6778,
+        "auroc_dst_non_commitment": 0.6702,
+        "auroc_mlp_entropy_proxy": 0.5575,
+        "auroc_lgbm_entropy_proxy": 0.6116
+      }
+    },
+    "c2_2ch_osm_climate_only": {
+      "mlp_2ch": {
+        "macro_f1": 0.6732,
+        "balanced_acc": 0.6706,
+        "hazard_fpr": 0.2057,
+        "roc_auc": 0.7402,
+        "brier": 0.2093,
+        "ece": 0.1089
+      },
+      "lgbm_2ch": {
+        "macro_f1": 0.7309,
+        "balanced_acc": 0.7476,
+        "hazard_fpr": 0.2694,
+        "roc_auc": 0.8064,
+        "brier": 0.1846,
+        "ece": 0.113
+      },
+      "evidential_neural_dst_2ch": {
+        "macro_f1": 0.7403,
+        "balanced_acc": 0.7417,
+        "hazard_fpr": 0.1896,
+        "roc_auc": 0.8018,
+        "brier": 0.1673,
+        "ece": 0.0266
+      },
+      "disagreement_localization_2ch": {
+        "disagreement_count": 2668,
+        "total_comparable": 9890,
+        "auroc_dst_conflict_K": 0.5759,
+        "auroc_dst_vacuity_Theta": 0.6533,
+        "auroc_dst_conflict_ignorance": 0.6645,
+        "auroc_dst_non_commitment": 0.6708,
+        "auroc_mlp_entropy_proxy": 0.5577,
+        "auroc_lgbm_entropy_proxy": 0.5508
+      }
     }
   },
   "cross_sensor_disagreement_localization": {

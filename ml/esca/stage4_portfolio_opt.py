@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from typing import Any
 
 import numpy as np
@@ -110,10 +111,15 @@ def solve_site_portfolio_nsga2(
     point_pred = site_df["pred_esca_gpboost_betabinomial"].to_numpy(dtype=float)
     opt_survival_obj = true_lcb if use_conformal_lower_bound else point_pred
     realized = site_df["survival_prop"].to_numpy(dtype=float)
+    stress_cols = ["extreme_p90_heat_exceed", "extreme_p10_dry_exceed", "extreme_p10_cmi_exceed"]
+    if site_df[stress_cols].isna().any().any():
+        raise ValueError(
+            "Missing TreeGOER climate-extreme stress values are not permitted (zero-stress imputation disabled)."
+        )
     stress = (
-        site_df["extreme_p90_heat_exceed"].fillna(0.0).to_numpy(dtype=float)
-        + site_df["extreme_p10_dry_exceed"].fillna(0.0).to_numpy(dtype=float)
-        + site_df["extreme_p10_cmi_exceed"].fillna(0.0).to_numpy(dtype=float)
+        site_df["extreme_p90_heat_exceed"].to_numpy(dtype=float)
+        + site_df["extreme_p10_dry_exceed"].to_numpy(dtype=float)
+        + site_df["extreme_p10_cmi_exceed"].to_numpy(dtype=float)
     )
     dmat = _build_species_trait_distance_matrix(site_df)
 
@@ -150,41 +156,19 @@ def solve_site_portfolio_nsga2(
     }
 
 
-def run_stage4_portfolio_benchmark() -> dict[str, Any]:
-    """Benchmark Top-1 Monoculture vs Equal-Weight vs Point-NSGA2 vs ESCA Conformal-LCB NSGA2 on multi-species sites."""
-    ensure_directories()
-    oof = pd.read_parquet(ARTIFACTS_DIR / "banin_oof_predictions.parquet")
-
-    # Aggregate unique (site_key, species_canonical) holding out species-site means on unseen spatial blocks
-    site_sp = (
-        oof.groupby(["site_key", "country", "species_canonical"], as_index=False)
-        .agg({
-            "survival_prop": "mean",
-            "pred_esca_gpboost_betabinomial": "mean",
-            "conformal90_lower": "mean",
-            "conformal90_upper": "mean",
-            "w_meanWD": "mean",
-            "is_n_fixing_family": "max",
-            "bio01_breadth_pct": "mean",
-            "bio12_breadth_pct": "mean",
-            "niche_z_bio05": "mean",
-            "niche_z_bio12": "mean",
-            "extreme_p90_heat_exceed": "mean",
-            "extreme_p10_dry_exceed": "mean",
-            "extreme_p10_cmi_exceed": "mean",
-        })
-    )
-
-    counts = site_sp.groupby("site_key").size()
-    multi_sites = counts[counts >= 5].index.tolist()
-
+def _eval_strategies_on_sites(
+    site_sp: pd.DataFrame,
+    multi_sites: list[str],
+    w_max: float = 0.45,
+) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+    """Run all 4 allocation strategies across `multi_sites` at given `w_max` with zero missing-stress imputation."""
     strategies: dict[str, list[dict[str, float]]] = {
         "top1_monoculture": [],
         "equal_weight_mixture": [],
         "point_nsga2_no_conformal": [],
-        "esca_conformal_nsga2_wmax45": [],
+        "esca_conformal_nsga2": [],
     }
-    site_details = []
+    site_details: list[dict[str, Any]] = []
 
     for sk in multi_sites:
         sdf = site_sp[site_sp["site_key"] == sk].reset_index(drop=True)
@@ -193,13 +177,12 @@ def run_stage4_portfolio_benchmark() -> dict[str, Any]:
         point_p = sdf["pred_esca_gpboost_betabinomial"].to_numpy(dtype=float)
         lcb = sdf["conformal90_lower"].to_numpy(dtype=float)
         stress = (
-            sdf["extreme_p90_heat_exceed"].fillna(0.0).to_numpy(dtype=float)
-            + sdf["extreme_p10_dry_exceed"].fillna(0.0).to_numpy(dtype=float)
-            + sdf["extreme_p10_cmi_exceed"].fillna(0.0).to_numpy(dtype=float)
+            sdf["extreme_p90_heat_exceed"].to_numpy(dtype=float)
+            + sdf["extreme_p10_dry_exceed"].to_numpy(dtype=float)
+            + sdf["extreme_p10_cmi_exceed"].to_numpy(dtype=float)
         )
         dmat = _build_species_trait_distance_matrix(sdf)
 
-        # 1. Top-1 Monoculture (pure highest point prediction)
         w_top1 = np.zeros(k)
         w_top1[int(np.argmax(point_p))] = 1.0
         strategies["top1_monoculture"].append({
@@ -214,7 +197,6 @@ def run_stage4_portfolio_benchmark() -> dict[str, Any]:
             "shortfall_vs_claimed": max(0.0, float(w_top1 @ point_p) - float(w_top1 @ realized)),
         })
 
-        # 2. Naive Uniform Equal Weight
         w_eq = np.full(k, 1.0 / k)
         strategies["equal_weight_mixture"].append({
             "realized": float(w_eq @ realized),
@@ -228,8 +210,7 @@ def run_stage4_portfolio_benchmark() -> dict[str, Any]:
             "shortfall_vs_claimed": max(0.0, float(w_eq @ point_p) - float(w_eq @ realized)),
         })
 
-        # 3. Point-Estimate NSGA-II
-        pt_opt = solve_site_portfolio_nsga2(sdf, w_max=0.45, seed=PRIMARY_SEED, use_conformal_lower_bound=False)
+        pt_opt = solve_site_portfolio_nsga2(sdf, w_max=w_max, seed=PRIMARY_SEED, use_conformal_lower_bound=False)
         strategies["point_nsga2_no_conformal"].append({
             "realized": pt_opt["realized_survival"],
             "lcb": pt_opt["predicted_lcb_survival"],
@@ -243,9 +224,8 @@ def run_stage4_portfolio_benchmark() -> dict[str, Any]:
             "shortfall_vs_claimed": max(0.0, pt_opt["claimed_objective_survival"] - pt_opt["realized_survival"]),
         })
 
-        # 4. Proposed ESCA Conformal-LCB NSGA-II (w_max=0.45)
-        esca_opt = solve_site_portfolio_nsga2(sdf, w_max=0.45, seed=PRIMARY_SEED, use_conformal_lower_bound=True)
-        strategies["esca_conformal_nsga2_wmax45"].append({
+        esca_opt = solve_site_portfolio_nsga2(sdf, w_max=w_max, seed=PRIMARY_SEED, use_conformal_lower_bound=True)
+        strategies["esca_conformal_nsga2"].append({
             "realized": esca_opt["realized_survival"],
             "lcb": esca_opt["predicted_lcb_survival"],
             "point": esca_opt["predicted_mean_survival"],
@@ -262,6 +242,7 @@ def run_stage4_portfolio_benchmark() -> dict[str, Any]:
             "site_key": sk,
             "country": str(sdf["country"].iloc[0]),
             "n_species": int(k),
+            "duration_spread_months": round(float(sdf["duration_spread"].iloc[0]), 2),
             "top1_realized": round(float(w_top1 @ realized), 4),
             "equal_realized": round(float(w_eq @ realized), 4),
             "esca_realized": round(esca_opt["realized_survival"], 4),
@@ -270,7 +251,7 @@ def run_stage4_portfolio_benchmark() -> dict[str, Any]:
             "esca_stress": round(esca_opt["climate_extreme_risk"], 4),
         })
 
-    summary = {}
+    summary: dict[str, Any] = {}
     for sname, rows in strategies.items():
         summary[sname] = {
             "n_multispecies_sites": len(rows),
@@ -285,11 +266,11 @@ def run_stage4_portfolio_benchmark() -> dict[str, Any]:
             "mean_point_overoptimism_shortfall": round(float(np.mean([r["shortfall_vs_point"] for r in rows])), 4),
             "mean_claimed_overoptimism_shortfall": round(float(np.mean([r["shortfall_vs_claimed"] for r in rows])), 4),
         }
-        if "hv" in rows[0]:
+        if rows and "hv" in rows[0]:
             summary[sname]["mean_normalized_hv"] = round(float(np.mean([r["hv"] for r in rows])), 4)
 
     wilcoxon_vs_esca: dict[str, Any] = {}
-    esca_rows = strategies["esca_conformal_nsga2_wmax45"]
+    esca_rows = strategies["esca_conformal_nsga2"]
     for baseline in ("top1_monoculture", "equal_weight_mixture", "point_nsga2_no_conformal"):
         b_rows = strategies[baseline]
         comp: dict[str, Any] = {}
@@ -301,11 +282,103 @@ def run_stage4_portfolio_benchmark() -> dict[str, Any]:
             comp[f"{metric}_diff_median"] = round(float(np.median(diff)), 4)
             comp[f"{metric}_p_two_sided"] = p_two
         wilcoxon_vs_esca[baseline] = comp
+    return summary, wilcoxon_vs_esca, site_details
+
+
+def run_stage4_portfolio_benchmark() -> dict[str, Any]:
+    """Benchmark Top-1 Monoculture vs Equal-Weight vs Point-NSGA2 vs ESCA Conformal-LCB NSGA2 on clean multi-species sites."""
+    t0 = time.perf_counter()
+    ensure_directories()
+    oof = pd.read_parquet(ARTIFACTS_DIR / "banin_oof_predictions.parquet").copy()
+
+    total_oof_rows = int(len(oof))
+    sp_clean = oof["species_canonical"].fillna("").astype(str).str.strip()
+    valid_sp_mask = (sp_clean != "") & (~sp_clean.str.upper().str.startswith("UNRESOLVED_"))
+    oof_named = oof.loc[valid_sp_mask].copy()
+    named_rows = int(len(oof_named))
+
+    stress_cols = ["extreme_p90_heat_exceed", "extreme_p10_dry_exceed", "extreme_p10_cmi_exceed"]
+    oof_complete = oof_named.dropna(subset=stress_cols).copy()
+    complete_stress_rows = int(len(oof_complete))
+
+    # Aggregate unique (site_key, species_canonical) strictly over named species with complete TreeGOER stress values
+    site_sp = (
+        oof_complete.groupby(["site_key", "country", "species_canonical"], as_index=False)
+        .agg({
+            "survival_prop": "mean",
+            "duration_months": "mean",
+            "pred_esca_gpboost_betabinomial": "mean",
+            "conformal90_lower": "mean",
+            "conformal90_upper": "mean",
+            "w_meanWD": "mean",
+            "is_n_fixing_family": "max",
+            "bio01_breadth_pct": "mean",
+            "bio12_breadth_pct": "mean",
+            "niche_z_bio05": "mean",
+            "niche_z_bio12": "mean",
+            "extreme_p90_heat_exceed": "mean",
+            "extreme_p10_dry_exceed": "mean",
+            "extreme_p10_cmi_exceed": "mean",
+        })
+    )
+    dur_spread_map = (
+        site_sp.groupby("site_key")["duration_months"]
+        .agg(lambda s: float(s.max() - s.min()))
+        .to_dict()
+    )
+    site_sp["duration_spread"] = site_sp["site_key"].map(dur_spread_map)
+
+    counts = site_sp.groupby("site_key").size()
+    multi_sites = sorted(counts[counts >= 5].index.tolist())
+    dur_matched_sites = [sk for sk in multi_sites if dur_spread_map[sk] <= 0.1]
+    spreads = [dur_spread_map[sk] for sk in multi_sites]
+
+    summary_45, wilcox_45, site_details = _eval_strategies_on_sites(site_sp, multi_sites, w_max=0.45)
+    # Preserve descriptive key `esca_conformal_nsga2_wmax45` for downstream API continuity
+    summary_45_keyed = {
+        ("esca_conformal_nsga2_wmax45" if k == "esca_conformal_nsga2" else k): v
+        for k, v in summary_45.items()
+    }
+
+    # Sensitivity sweep across w_max caps (0.35, 0.45, 0.60, 1.0)
+    wmax_sensitivity: dict[str, Any] = {}
+    for w_cap in (0.35, 0.45, 0.60, 1.0):
+        s_cap, w_cap_tests, _ = _eval_strategies_on_sites(site_sp, multi_sites, w_max=w_cap)
+        wmax_sensitivity[f"wmax_{int(round(w_cap * 100))}"] = {
+            "w_max": w_cap,
+            "esca_conformal_nsga2": s_cap["esca_conformal_nsga2"],
+            "point_nsga2_no_conformal": s_cap["point_nsga2_no_conformal"],
+            "wilcoxon_esca_vs_top1": w_cap_tests["top1_monoculture"],
+            "wilcoxon_esca_vs_point_nsga2": w_cap_tests["point_nsga2_no_conformal"],
+        }
+
+    # Duration-matched subset (sites where all candidate species share the same census duration, spread <= 0.1m)
+    dm_summary, dm_wilcox, _ = _eval_strategies_on_sites(site_sp, dur_matched_sites, w_max=0.45)
 
     report = {
+        "runtime_seconds": round(time.perf_counter() - t0, 2),
+        "hygiene_audit": {
+            "total_oof_rows": total_oof_rows,
+            "named_rows": named_rows,
+            "dropped_empty_or_unresolved_species_rows": total_oof_rows - named_rows,
+            "complete_stress_rows": complete_stress_rows,
+            "dropped_missing_stress_rows": named_rows - complete_stress_rows,
+            "zero_stress_imputation_used": False,
+            "n_sites_ge5_clean": len(multi_sites),
+            "n_duration_matched_sites_spread_le_0_1m": len(dur_matched_sites),
+            "duration_spread_median_months": round(float(np.median(spreads)), 2) if spreads else 0.0,
+            "duration_spread_max_months": round(float(np.max(spreads)), 2) if spreads else 0.0,
+        },
         "n_multispecies_heldout_sites": len(multi_sites),
-        "strategies": summary,
-        "wilcoxon_vs_esca": wilcoxon_vs_esca,
+        "strategies": summary_45_keyed,
+        "wilcoxon_vs_esca": wilcox_45,
+        "wmax_sensitivity": wmax_sensitivity,
+        "duration_matched_subset": {
+            "n_sites": len(dur_matched_sites),
+            "criterion": "duration_spread_months <= 0.1",
+            "strategies": dm_summary,
+            "wilcoxon_vs_esca": dm_wilcox,
+        },
         "site_examples": site_details[:15],
     }
     write_json(ARTIFACTS_DIR / "stage4_portfolio_results.json", report)

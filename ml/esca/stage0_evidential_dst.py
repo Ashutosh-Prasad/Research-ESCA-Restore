@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -225,9 +226,12 @@ def prepare_channel_tensors(
     fit_idx: np.ndarray,
     eval_idx: np.ndarray,
     channel_specs: dict[str, list[str]] | None = None,
+    include_missing_flags: bool = True,
+    no_missing_flag_channels: set[str] | None = None,
 ) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray], ChannelScalerPack]:
-    """Fit imputers + scalers strictly on training indices; add explicit missingness flags."""
+    """Fit imputers + scalers strictly on training indices; optionally append per-column missingness flags."""
     specs = channel_specs or CHANNEL_SPECS
+    skip_miss = no_missing_flag_channels or set()
     imputers: dict[str, SimpleImputer] = {}
     scalers: dict[str, StandardScaler] = {}
     dims: dict[str, int] = {}
@@ -239,10 +243,6 @@ def prepare_channel_tensors(
         raw_tr = df.iloc[fit_idx][avail_cols].astype(float).to_numpy()
         raw_ev = df.iloc[eval_idx][avail_cols].astype(float).to_numpy()
 
-        # Missingness mask per column if any train/eval NaN occurs
-        miss_tr = np.isnan(raw_tr).astype(np.float32)
-        miss_ev = np.isnan(raw_ev).astype(np.float32)
-
         imp = SimpleImputer(strategy="median", keep_empty_features=True)
         imp.fit(raw_tr)
         tr_imp = imp.transform(raw_tr)
@@ -252,8 +252,14 @@ def prepare_channel_tensors(
         tr_sc = sc.fit_transform(tr_imp)
         ev_sc = sc.transform(ev_imp)
 
-        tr_full = np.hstack([tr_sc, miss_tr]).astype(np.float32)
-        ev_full = np.hstack([ev_sc, miss_ev]).astype(np.float32)
+        if include_missing_flags and ch not in skip_miss:
+            miss_tr = np.isnan(raw_tr).astype(np.float32)
+            miss_ev = np.isnan(raw_ev).astype(np.float32)
+            tr_full = np.hstack([tr_sc, miss_tr]).astype(np.float32)
+            ev_full = np.hstack([ev_sc, miss_ev]).astype(np.float32)
+        else:
+            tr_full = tr_sc.astype(np.float32)
+            ev_full = ev_sc.astype(np.float32)
 
         imputers[ch] = imp
         scalers[ch] = sc
@@ -309,10 +315,8 @@ def train_evidential_dst_fold(
     return model, preds
 
 
-def legacy_fixed_vote_baseline(df: pd.DataFrame) -> np.ndarray:
-    """Replicate legacy fixed-weight voting baseline (0.75 OSM, 0.85 ESA, 0.90 JRC) for fair ablation."""
-    osm_p = df["plantableLabel"].astype(float).to_numpy()
-    # Non-leaking sensor proxy from raw OSM tags: blocked if road/building/water/imperv>=0.5
+def fixed_vote_reference_baseline(df: pd.DataFrame) -> np.ndarray:
+    """Historical fixed-weight voting reference (0.75 OSM, 0.85 ESA, 0.90 JRC) retained strictly as an ablation baseline."""
     osm_vote = np.where(
         (df["buildingNearby"] > 0)
         | (df["waterNearby"] > 0)
@@ -330,17 +334,134 @@ def legacy_fixed_vote_baseline(df: pd.DataFrame) -> np.ndarray:
     return weighted_p
 
 
-def run_stage0_benchmark() -> dict[str, Any]:
-    """Evaluate Stage 0 on 12-city geographic GroupKFold against BOTH EO WorldCover agreement & OSM labels.
+def _compute_soil_mask_audit(df: pd.DataFrame) -> dict[str, Any]:
+    """Summarize exact SoilGrids v2.0 built-up masking prevalence across surfaces and target classes."""
+    mf = df["soil_masked_flag"].astype(float)
+    by_surface = {
+        str(k): {
+            "count": int(len(g)),
+            "masked_count": int(g["soil_masked_flag"].sum()),
+            "masked_pct": round(float(g["soil_masked_flag"].mean() * 100.0), 2),
+        }
+        for k, g in df.groupby("surfaceType")
+    }
+    by_osm_label = {
+        str(int(k)): {
+            "count": int(len(g)),
+            "masked_count": int(g["soil_masked_flag"].sum()),
+            "masked_pct": round(float(g["soil_masked_flag"].mean() * 100.0), 2),
+        }
+        for k, g in df.groupby("plantableLabel")
+    }
+    by_eo_label = {
+        str(int(k)): {
+            "count": int(len(g)),
+            "masked_count": int(g["soil_masked_flag"].sum()),
+            "masked_pct": round(float(g["soil_masked_flag"].mean() * 100.0), 2),
+        }
+        for k, g in df.groupby("eo_independent_label")
+    }
+    return {
+        "total_rows": int(len(df)),
+        "masked_count": int(mf.sum()),
+        "masked_pct": round(float(mf.mean() * 100.0), 2),
+        "by_surface_type": by_surface,
+        "by_osm_plantable_label": by_osm_label,
+        "by_eo_independent_label": by_eo_label,
+    }
 
-    Two non-circular targets:
-      1. Primary Independent EO Surface Screening Target: `eo_independent_label` (ESA WorldCover 10m + JRC GSW 30m physical truth),
-         testing how well OSM + Soil + Topo + Climate predict true physical plantable vs built/water surfaces, WITHOUT passing WorldCover target channels as inputs!
-      2. Cross-Modal Fusion Benchmark: predicting `plantableLabel` using EO + Soil + Climate + Topo vs multi-channel learned DST fusion,
-         and evaluating whether learned conflict mass K and vacuity localize OSM-vs-WorldCover sensor disagreement errors!
-    """
+
+def _run_independent_eo_eval(
+    sub_df: pd.DataFrame,
+    gkf: GroupKFold,
+    channel_specs: dict[str, list[str]],
+    no_missing_flag_channels: set[str] | None = None,
+) -> dict[str, Any]:
+    """Run non-circular 4-fold city-box GroupKFold predicting ESA WorldCover+JRC truth."""
+    y_sub_eo = sub_df["eo_independent_label"].astype(int).to_numpy()
+    disagree_sub = sub_df["osm_eo_disagreement"].astype(int).to_numpy()
+    sub_groups = sub_df["region_name"].astype(str).to_numpy()
+    oof_dst = np.zeros(len(sub_df))
+    oof_k = np.zeros(len(sub_df))
+    oof_u = np.zeros(len(sub_df))
+    oof_nc = np.zeros(len(sub_df))
+    oof_mlp = np.zeros(len(sub_df))
+    oof_lgbm = np.zeros(len(sub_df))
+    for fold, (tr_idx, te_idx) in enumerate(gkf.split(sub_df, y_sub_eo, sub_groups)):
+        ch_tr, ch_te, pack_f = prepare_channel_tensors(
+            sub_df,
+            tr_idx,
+            te_idx,
+            channel_specs=channel_specs,
+            no_missing_flag_channels=no_missing_flag_channels,
+        )
+        _, pred_f = train_evidential_dst_fold(
+            ch_tr, y_sub_eo[tr_idx], ch_te, pack_f.dims, seed=PRIMARY_SEED + fold, epochs=70
+        )
+        oof_dst[te_idx] = pred_f["pignistic_p"]
+        oof_k[te_idx] = pred_f["conflict_mass"]
+        oof_u[te_idx] = pred_f["vacuity"]
+        bel_b = 1.0 - pred_f["plausibility_p"]
+        bel_p = pred_f["belief_p"]
+        oof_nc[te_idx] = 1.0 - np.maximum(bel_b, bel_p)
+        x_tr_cat = np.hstack([ch_tr[k] for k in channel_specs])
+        x_te_cat = np.hstack([ch_te[k] for k in channel_specs])
+        mlp_f = MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=150, random_state=PRIMARY_SEED + fold)
+        mlp_f.fit(x_tr_cat, y_sub_eo[tr_idx])
+        oof_mlp[te_idx] = mlp_f.predict_proba(x_te_cat)[:, 1]
+        if LGBMClassifier is not None:
+            clf_f = LGBMClassifier(n_estimators=200, learning_rate=0.05, random_state=PRIMARY_SEED + fold, verbose=-1)
+            clf_f.fit(x_tr_cat, y_sub_eo[tr_idx])
+            oof_lgbm[te_idx] = clf_f.predict_proba(x_te_cat)[:, 1]
+
+    def _m(y_t: np.ndarray, p_v: np.ndarray) -> dict[str, Any]:
+        pred = (p_v >= 0.5).astype(int)
+        fp = int(((y_t == 0) & (pred == 1)).sum())
+        tn = int(((y_t == 0) & (pred == 0)).sum())
+        return {
+            "macro_f1": round(float(f1_score(y_t, pred, average="macro")), 4),
+            "balanced_acc": round(float(balanced_accuracy_score(y_t, pred)), 4),
+            "hazard_fpr": round(float(fp / max(1, fp + tn)), 4),
+            "roc_auc": round(float(roc_auc_score(y_t, p_v)), 4),
+            "brier": round(float(brier_score_loss(y_t, np.clip(p_v, 0.0, 1.0))), 4),
+            "ece": round(float(compute_ece(y_t, np.clip(p_v, 0.0, 1.0))), 4),
+        }
+
+    disagreement: dict[str, Any] = {}
+    if len(np.unique(disagree_sub)) > 1:
+        ci = oof_k + (1.0 - oof_k) * oof_u
+        disagreement = {
+            "disagreement_count": int(disagree_sub.sum()),
+            "total_comparable": int(len(sub_df)),
+            "auroc_dst_conflict_K": round(float(roc_auc_score(disagree_sub, oof_k)), 4),
+            "auroc_dst_vacuity_Theta": round(float(roc_auc_score(disagree_sub, oof_u)), 4),
+            "auroc_dst_conflict_ignorance": round(float(roc_auc_score(disagree_sub, ci)), 4),
+            "auroc_dst_non_commitment": round(float(roc_auc_score(disagree_sub, oof_nc)), 4),
+            "auroc_mlp_entropy_proxy": round(
+                float(roc_auc_score(disagree_sub, 1.0 - np.abs(2.0 * oof_mlp - 1.0))), 4
+            ),
+            "auroc_lgbm_entropy_proxy": round(
+                float(roc_auc_score(disagree_sub, 1.0 - np.abs(2.0 * oof_lgbm - 1.0))), 4
+            ),
+        }
+    return {
+        "mlp": _m(y_sub_eo, oof_mlp),
+        "lgbm": _m(y_sub_eo, oof_lgbm),
+        "dst": _m(y_sub_eo, oof_dst),
+        "disagreement": disagreement,
+        "oof_dst": oof_dst,
+        "oof_k": oof_k,
+        "oof_u": oof_u,
+        "oof_nc": oof_nc,
+    }
+
+
+def run_stage0_benchmark() -> dict[str, Any]:
+    """Evaluate Stage 0 on 12-city geographic GroupKFold across Panels A, B, and C (mask-free sensitivity)."""
+    t0 = time.perf_counter()
     ensure_directories()
     df = pd.read_parquet(PROCESSED_DIR / "stage0_eo_plantability.parquet").reset_index(drop=True)
+    soil_mask_audit = _compute_soil_mask_audit(df)
 
     # Filter comparable subset where Sentinel WorldCover+JRC gives clear ground surface class (0 or 1)
     # Also retain all 9,935 rows for multi-sensor fusion & disagreement localization checks
@@ -418,9 +539,9 @@ def run_stage0_benchmark() -> dict[str, Any]:
             "ece": round(float(compute_ece(y_true, np.clip(p, 0.0, 1.0))), 4),
         }
 
-    # Physical EO ground-truth check (comparing OSM + Legacy Fixed Vote + Soil/Topo EO vs Independent WorldCover+JRC Truth)
+    # Physical EO ground-truth check (comparing OSM + Fixed-Vote Reference + Soil/Topo EO vs Independent WorldCover+JRC Truth)
     y_eo_truth = df.loc[mask_comp, "eo_independent_label"].astype(int).to_numpy()
-    legacy_vote_p = legacy_fixed_vote_baseline(df)
+    fixed_vote_p = fixed_vote_reference_baseline(df)
     osm_raw_p = df.loc[mask_comp, "plantableLabel"].astype(float).to_numpy()
 
     disagreement_auroc = {}
@@ -446,65 +567,37 @@ def run_stage0_benchmark() -> dict[str, Any]:
             "auroc_lgbm_entropy_proxy": round(float(roc_auc_score(disagree_y, lgbm_unc)), 4),
         }
 
-    # Physical independent EO prediction benchmark: predict ESA WorldCover+JRC physical class ONLY from OSM + SoilGrids + Climate/DEM
+    # Panel B (3-ch with SoilGrids masks), Panel C1 (strict mask-free 3-ch), and Panel C2 (2-ch OSM + Climate/DEM only)
     sub_df = df.loc[mask_comp].reset_index(drop=True)
-    y_sub_eo = sub_df["eo_independent_label"].astype(int).to_numpy()
-    disagree_sub = sub_df["osm_eo_disagreement"].astype(int).to_numpy()
-    sub_groups = sub_df["region_name"].astype(str).to_numpy()
     noncircular_specs = {k: CHANNEL_SPECS[k] for k in ("osm", "soil_uncertainty", "climate_topo")}
-    oof_osm_soil_to_eo_dst = np.zeros(len(sub_df))
-    oof_dst3_k = np.zeros(len(sub_df))
-    oof_dst3_u = np.zeros(len(sub_df))
-    oof_dst3_noncommit = np.zeros(len(sub_df))
-    oof_osm_soil_to_eo_mlp = np.zeros(len(sub_df))
-    oof_osm_soil_to_eo_lgbm = np.zeros(len(sub_df))
-    for fold, (tr_idx, te_idx) in enumerate(gkf.split(sub_df, y_sub_eo, sub_groups)):
-        # Train ONLY on non-WorldCover modalities (osm, soil_uncertainty, climate_topo) -> independent 10m physical WorldCover truth!
-        ch3, ch3_te, pack3 = prepare_channel_tensors(sub_df, tr_idx, te_idx, channel_specs=noncircular_specs)
-        _, pred3 = train_evidential_dst_fold(
-            ch3, y_sub_eo[tr_idx], ch3_te, pack3.dims, seed=PRIMARY_SEED + fold, epochs=70
-        )
-        oof_osm_soil_to_eo_dst[te_idx] = pred3["pignistic_p"]
-        oof_dst3_k[te_idx] = pred3["conflict_mass"]
-        oof_dst3_u[te_idx] = pred3["vacuity"]
-        bel3_b = 1.0 - pred3["plausibility_p"]
-        bel3_p = pred3["belief_p"]
-        oof_dst3_noncommit[te_idx] = 1.0 - np.maximum(bel3_b, bel3_p)
-        x3_tr = np.hstack([ch3[k] for k in noncircular_specs])
-        x3_te = np.hstack([ch3_te[k] for k in noncircular_specs])
-        mlp3 = MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=150, random_state=PRIMARY_SEED + fold)
-        mlp3.fit(x3_tr, y_sub_eo[tr_idx])
-        oof_osm_soil_to_eo_mlp[te_idx] = mlp3.predict_proba(x3_te)[:, 1]
-        if LGBMClassifier is not None:
-            clf3 = LGBMClassifier(n_estimators=200, learning_rate=0.05, random_state=PRIMARY_SEED + fold, verbose=-1)
-            clf3.fit(x3_tr, y_sub_eo[tr_idx])
-            oof_osm_soil_to_eo_lgbm[te_idx] = clf3.predict_proba(x3_te)[:, 1]
+    panel_b = _run_independent_eo_eval(sub_df, gkf, noncircular_specs)
 
-    disagreement_3ch: dict[str, Any] = {}
-    if len(np.unique(disagree_sub)) > 1:
-        dst3_ci = oof_dst3_k + (1.0 - oof_dst3_k) * oof_dst3_u
-        disagreement_3ch = {
-            "disagreement_count": int(disagree_sub.sum()),
-            "total_comparable": int(len(sub_df)),
-            "auroc_dst_conflict_K": round(float(roc_auc_score(disagree_sub, oof_dst3_k)), 4),
-            "auroc_dst_vacuity_Theta": round(float(roc_auc_score(disagree_sub, oof_dst3_u)), 4),
-            "auroc_dst_conflict_ignorance": round(float(roc_auc_score(disagree_sub, dst3_ci)), 4),
-            "auroc_dst_non_commitment": round(float(roc_auc_score(disagree_sub, oof_dst3_noncommit)), 4),
-            "auroc_mlp_entropy_proxy": round(
-                float(roc_auc_score(disagree_sub, 1.0 - np.abs(2.0 * oof_osm_soil_to_eo_mlp - 1.0))), 4
-            ),
-            "auroc_lgbm_entropy_proxy": round(
-                float(roc_auc_score(disagree_sub, 1.0 - np.abs(2.0 * oof_osm_soil_to_eo_lgbm - 1.0))), 4
-            ),
-        }
+    nomask_soil_cols = [c for c in CHANNEL_SPECS["soil_uncertainty"] if c != "soil_masked_flag"]
+    maskfree_specs = {
+        "osm": CHANNEL_SPECS["osm"],
+        "soil_uncertainty": nomask_soil_cols,
+        "climate_topo": CHANNEL_SPECS["climate_topo"],
+    }
+    panel_c_3ch = _run_independent_eo_eval(
+        sub_df, gkf, maskfree_specs, no_missing_flag_channels={"soil_uncertainty"}
+    )
 
+    two_ch_specs = {
+        "osm": CHANNEL_SPECS["osm"],
+        "climate_topo": CHANNEL_SPECS["climate_topo"],
+    }
+    panel_c_2ch = _run_independent_eo_eval(sub_df, gkf, two_ch_specs)
+
+    elapsed_s = round(time.perf_counter() - t0, 2)
     report = {
         "dataset": "ml/esca/processed/stage0_eo_plantability.parquet",
         "rows": len(df),
+        "runtime_seconds": elapsed_s,
         "cv_protocol": "4-Fold Spatial Box GroupKFold across 12 Indian cities (no city leaks across train/test)",
+        "soilgrids_mask_audit": soil_mask_audit,
         "box_cv_osm_fusion_models": {
             "description": "Panel A: 4-channel consistency sanity check against OSM plantableLabel target (plus EO conflict extraction)",
-            "legacy_fixed_vote_075_085_090": _cls_metrics(y_osm, legacy_vote_p),
+            "fixed_vote_reference_075_085_090": _cls_metrics(y_osm, fixed_vote_p),
             "physical_eo_soil_climate_only_lgbm": _cls_metrics(y_osm, oof_eo_only_p),
             "early_concat_mlp": _cls_metrics(y_osm, oof_mlp_p),
             "early_concat_lgbm": _cls_metrics(y_osm, oof_lgbm_p),
@@ -512,13 +605,29 @@ def run_stage0_benchmark() -> dict[str, Any]:
             "evidential_neural_dst_conflict_to_ignorance": _cls_metrics(y_osm, oof_dst_red_p),
         },
         "independent_10m_worldcover_truth_benchmark": {
-            "description": "Panel B: Predicting independent ESA WorldCover 10m + JRC GSW 30m physical plantability using ONLY OSM + SoilGrids + Climate/DEM (excluding WorldCover inputs)",
+            "description": "Panel B: Predicting independent ESA WorldCover 10m + JRC GSW 30m physical plantability using ONLY OSM + SoilGrids + Climate/DEM (excluding WorldCover/JRC inputs)",
             "comparable_rows": int(mask_comp.sum()),
             "raw_osm_tag_agreement": _cls_metrics(y_eo_truth, osm_raw_p),
-            "mlp_osm_soil_climate": _cls_metrics(y_eo_truth, oof_osm_soil_to_eo_mlp),
-            "lgbm_osm_soil_climate": _cls_metrics(y_eo_truth, oof_osm_soil_to_eo_lgbm),
-            "evidential_neural_dst_3channel": _cls_metrics(y_eo_truth, oof_osm_soil_to_eo_dst),
-            "disagreement_localization_3channel": disagreement_3ch,
+            "mlp_osm_soil_climate": panel_b["mlp"],
+            "lgbm_osm_soil_climate": panel_b["lgbm"],
+            "evidential_neural_dst_3channel": panel_b["dst"],
+            "disagreement_localization_3channel": panel_b["disagreement"],
+        },
+        "mask_free_soilgrids_sensitivity": {
+            "description": "Panel C: Strict SoilGrids mask-free sensitivity (C1 drops soil_masked_flag and all SoilGrids NaN indicators; C2 drops SoilGrids entirely)",
+            "comparable_rows": int(mask_comp.sum()),
+            "c1_3ch_no_soil_masks": {
+                "mlp_mask_free_3ch": panel_c_3ch["mlp"],
+                "lgbm_mask_free_3ch": panel_c_3ch["lgbm"],
+                "evidential_neural_dst_mask_free_3ch": panel_c_3ch["dst"],
+                "disagreement_localization_mask_free_3ch": panel_c_3ch["disagreement"],
+            },
+            "c2_2ch_osm_climate_only": {
+                "mlp_2ch": panel_c_2ch["mlp"],
+                "lgbm_2ch": panel_c_2ch["lgbm"],
+                "evidential_neural_dst_2ch": panel_c_2ch["dst"],
+                "disagreement_localization_2ch": panel_c_2ch["disagreement"],
+            },
         },
         "cross_sensor_disagreement_localization": disagreement_auroc,
     }
@@ -536,7 +645,7 @@ def run_stage0_benchmark() -> dict[str, Any]:
         "mlp_p": oof_mlp_p,
         "lgbm_p": oof_lgbm_p,
         "eo_only_lgbm_p": oof_eo_only_p,
-        "legacy_fixed_vote_p": legacy_vote_p,
+        "fixed_vote_reference_p": fixed_vote_p,
     })
     oof_df.to_parquet(ARTIFACTS_DIR / "stage0_oof_predictions.parquet", index=False)
     write_json(ARTIFACTS_DIR / "stage0_evidential_dst_results.json", report)

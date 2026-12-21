@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * AdaptiveGridSegmentation — core segmentation engine.
  *
- * Algorithm (patent-relevant):
+ * Algorithm:
  * ─────────────────────────────
  * 1. Determine the number of segments N adaptively based on area:
  *      N = clamp( floor(area_ha × DENSITY_FACTOR), MIN_SEGMENTS, MAX_SEGMENTS )

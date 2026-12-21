@@ -157,6 +157,42 @@ class EscaPipelineInvariantsTest(unittest.TestCase):
         met = compute_survival_metrics(np.array([0.8, 0.4, 0.6]), np.array([0.75, 0.45, 0.55]), np.array([10.0, 20.0, 15.0]))
         self.assertLess(met["weighted_brier"], 0.01)
 
+    def test_stage0_mask_free_and_stage4_no_zero_stress_imputation(self):
+        df = pd.DataFrame({
+            "imperviousScore": [0.1, 0.2, 0.3, 0.4, 0.5],
+            "soil_phh2o_mean": [6.5, np.nan, 7.0, 6.8, np.nan],
+        })
+        tr_idx = np.array([0, 1, 2, 3])
+        te_idx = np.array([4])
+        x_tr, x_te, _ = prepare_channel_tensors(
+            df,
+            tr_idx,
+            te_idx,
+            channel_specs={"osm": ["imperviousScore"], "soil_uncertainty": ["soil_phh2o_mean"]},
+            no_missing_flag_channels={"soil_uncertainty"},
+        )
+        # Soil channel has 1 standardized column and ZERO NaN missingness indicator columns
+        self.assertEqual(x_tr["soil_uncertainty"].shape[1], 1)
+        self.assertEqual(x_te["soil_uncertainty"].shape[1], 1)
+
+        bad_df = pd.DataFrame({
+            "species_canonical": ["Sp A", "Sp B", "Sp C"],
+            "conformal90_lower": [0.7, 0.6, 0.5],
+            "pred_esca_gpboost_betabinomial": [0.8, 0.7, 0.6],
+            "survival_prop": [0.75, 0.68, 0.55],
+            "w_meanWD": [0.5, 0.6, 0.7],
+            "is_n_fixing_family": [0, 1, 0],
+            "bio01_breadth_pct": [15.0, 20.0, 18.0],
+            "bio12_breadth_pct": [20.0, 25.0, 22.0],
+            "niche_z_bio05": [0.1, -0.2, 0.3],
+            "niche_z_bio12": [0.0, 0.2, -0.1],
+            "extreme_p90_heat_exceed": [0.1, np.nan, 0.2],
+            "extreme_p10_dry_exceed": [0.1, 0.0, 0.2],
+            "extreme_p10_cmi_exceed": [0.0, 0.1, 0.1],
+        })
+        with self.assertRaises(ValueError):
+            solve_site_portfolio_nsga2(bad_df, w_max=0.45, seed=42)
+
 
 if __name__ == "__main__":
     unittest.main()

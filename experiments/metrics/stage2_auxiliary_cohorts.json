@@ -1,4 +1,5 @@
 {
+  "benchmark_scope": "within_cohort_equal_parity",
   "forestinnov_plot_group_cv": {
     "rows": 21608,
     "plots": 49,
@@ -28,15 +29,15 @@
       "ece": 0.048
     },
     "esca_gpboost_bernoulli_re": {
-      "roc_auc": 0.8086,
-      "brier": 0.09528,
-      "logloss": 0.30963,
-      "ece": 0.0441
+      "roc_auc": 0.8083,
+      "brier": 0.09515,
+      "logloss": 0.3093,
+      "ece": 0.0437
     },
     "esca_gpboost_collinear_plot_re": {
-      "roc_auc": 0.6233,
+      "roc_auc": 0.6234,
       "brier": 0.10648,
-      "logloss": 0.36146,
+      "logloss": 0.36145,
       "ece": 0.0603
     }
   },
@@ -102,5 +103,6 @@
       "logloss": 0.64254,
       "ece": 0.0435
     }
-  }
+  },
+  "runtime_seconds": 81.9
 }

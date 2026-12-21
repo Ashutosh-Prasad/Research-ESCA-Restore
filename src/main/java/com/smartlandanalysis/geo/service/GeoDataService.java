@@ -726,13 +726,14 @@ public class GeoDataService {
         return "loamy";
     }
 
-    // ─── Mock data generator (deterministic, coordinate-seeded) ─────────────
+    // ─── Offline deterministic test fixture (never called when useRealApis=true) ───
 
     /**
-     * Generates deterministic mock geo-environmental data seeded by coordinates.
-     * Used when geo.use-real-apis=false (default/offline mode).
+     * Generates deterministic offline fixture data for unit/integration tests when
+     * {@code geo.use-real-apis=false}. Production deployments enable real APIs so
+     * runtime outages return {@link #generateUnavailableData} fail-closed instead.
      *
-     * Cross-validation flag is always false in mock mode
+     * Cross-validation flag is always false in offline fixture mode
      * (no independent source to compare against).
      */
     public RawGeoData generateMockData(GeoCoordinate coord) {
@@ -1125,8 +1126,9 @@ public class GeoDataService {
     }
 
     /**
-     * Computes elevation + slope from a local elevation gradient (more reliable than a single-point heuristic).
-     * Falls back to single-point elevation + legacy slope estimate if the elevation API is unavailable.
+     * Computes elevation + slope from a local 5-point elevation gradient.
+     * If gradient sampling fails, returns single-point elevation with slope=0.0 and verified=false
+     * (no synthetic single-elevation slope heuristic).
      */
     private ElevationSlope computeElevationAndSlope(GeoCoordinate coord) {
         try {
@@ -1171,21 +1173,9 @@ public class GeoDataService {
                 log.debug("Elevation evidence unavailable for {}: {}", coord, e.getMessage());
                 return new ElevationSlope(0.0, 0.0, false);
             }
-            double slope = estimateSlopeFromElevation(elevation);
-            return new ElevationSlope(elevation, slope, false);
+            // Fail-closed: do not synthesize slope from single-point elevation when gradient sampling fails
+            return new ElevationSlope(elevation, 0.0, false);
         }
-    }
-
-    /**
-     * Legacy slope estimate (single-elevation heuristic).
-     * Kept as a fallback when elevation gradient sampling fails.
-     */
-    private double computeSlopeDegrees(GeoCoordinate coord, double elevationAtCoord) {
-        return estimateSlopeFromElevation(elevationAtCoord);
-    }
-
-    private double estimateSlopeFromElevation(double elevation) {
-        return Math.min(22.0, elevation / 50.0 * 0.65);
     }
 
     private String inferHazardVerificationSource(

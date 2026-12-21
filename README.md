@@ -1,120 +1,90 @@
-<div align="center">
+# ESCA-Restore: Reproducible Research Codebase
 
-# ESCA-Restore: Evidential Screening, Spatial Survival Prediction, and Uncertainty-Aware Portfolio Optimization
+Official companion repository for:
 
-### End-to-end geospatial screening, hierarchical mixed-effects survival modeling, conformal uncertainty quantification, and multi-species portfolio optimization for forest restoration
+> **ESCA-Restore: Evidential Multi-Source Screening, Hierarchical Spatio-Taxonomic Survival Modeling, and Conformal-LCB Portfolio Optimization for Forest Restoration**  
+> Ashutosh Prasad, Priyan Mishra, and Jagadeesh Gopal  
+> School of Computer Science Engineering and Information Systems, Vellore Institute of Technology, Vellore 632014, India
 
-[![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![GPBoost](https://img.shields.io/badge/Survival-Beta--Binomial%20GPBoost-02569B)](https://github.com/fabsig/GPBoost)
-[![PyTorch](https://img.shields.io/badge/Stage%200-Evidential%20DST-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f.svg)](LICENSE)
-[![Reproducible](https://img.shields.io/badge/Research-Reproducible-7C3AED)](#reproduce-the-study)
+All experiments use strictly public, open-access empirical datasets and unauthenticated geospatial APIs (zero synthetic datasets, zero zero-stress imputation, zero hidden runtime mocks).
 
-**Research code, SHA-256 verified runtime artifacts, frozen experiment metrics, publication figures, and operational stack for ESCA-Restore.**
+---
 
-</div>
-
-![ESCA-Restore End-to-End Architecture](figures/fig1_esca_architecture.png)
-
-## Why this repository exists
-
-Forest-restoration planning tools routinely rely on uncalibrated weighted overlays and evaluate models under naive random splits that leak spatial autocorrelation across nearby trial sites. **ESCA-Restore** decouples physical surface availability from biological suitability and quantifies transfer risk across five stages:
-
-1. **Stage 0 — Evidential Multi-Source Screening:** Fuses OpenStreetMap, SoilGrids v2.0, Copernicus DEM/climate, and Earth-observation (ESA WorldCover / JRC Global Surface Water) evidence via an Evidential Neural Dempster–Shafer network exposing cross-source conflict and vacuity.
-2. **Stage 1 — Species-Niche Alignment:** Reconciles `752/907` woody taxa against TreeGOER CHELSA v2.1 environmental envelopes (`Q05–Q95`), standardized median-IQR niche margins, FAO-56 water balance, and terrain indices.
-3. **Stage 2 — Hierarchical Survival Prediction:** Estimates 24-month cohort survival using a Two-Step Empirical Profile Beta-Binomial GPBoost model with crossed study and species random effects under matched trial weighting (`w_train ∈ [1, 25]`, `w_eval ∈ [1, 200]`).
-4. **Stage 3 — Replicate-Masked AOA & Spatial Conformal Gate:** Applies TreeSHAP-weighted Area of Applicability diagnostics with site-replicate masking and internally cross-fitted spatial conformal calibration (`1 − α = 0.90`).
-5. **Stage 4 — Conformal-LCB NSGA-II Portfolio Optimization:** Balances conformal lower-bound survival, Rao quadratic functional diversity, and empirical climate-margin stress across multi-species restoration sites, integrated into a SHA-256 verified **Flask + Spring Boot + React** decision-support stack.
-
-## Results at a glance
-
-| Stage / Benchmark | Key Finding (Verified Test Output) |
-|---|---|
-| **Stage 0** Non-Circular Verification (`n = 9,890`) | 3-ch Evidential DST: **0.7517** Macro-F1, **0.8317** ROC-AUC, **0.1529** Brier, **0.0254** ECE (vs. `0.0796` LightGBM) |
-| **Stage 0** OSM–EO Conflict Localization (`n = 2,668 / 9,890`) | 3-ch Non-Commitment AUROC: **0.6915** (4-ch Conflict/Ignorance: **0.7555**) |
-| **Stage 2** Banin et al. Cohorts (`N = 3,377`, `112` sites) | Spatial-Block wBrier **0.07424** (5-seed `0.07442 ± 0.00015`), Study-Group **0.06816**, LOCO **0.07477**; Naive Random CV **0.03041** (`+0.04383` optimism bias) |
-| **Stage 2** External Tree Cohorts (`n = 32,553` trees) | Equal-parity plot/species CV across Western Ghats (`0.0287` ECE), Wet Tropics QLD (`0.6613` AUROC, `0.0435` ECE), and ForestInnov (`0.0441` species-RE ECE) |
-| **Stage 3** Spatial Conformal UQ (`1 − α = 0.90`) | Pooled 5-fold coverage restored from `78.03%` (raw GPBoost) to **91.00%** (`89.89%` in-AOA, `95.34%` out-AOA; `100.00%` single-species deferral at `α = 0.10`) |
-| **Stage 4** Multi-Species Portfolios (`N = 56` sites) | Conformal-LCB NSGA-II: **1.4685** stress (`−9.3%` vs. point NSGA-II, `p = 0.0121`), **0.1063** point shortfall vs. `0.1716` Top-1 (`p = 0.0037`), **0.4787** Rao diversity (`p = 7.55e-11`); mean realized survival differences (`0.6015`) are non-significant (`p = 0.611 / 0.948`) |
-
-See [`experiments/metrics/`](experiments/metrics/) and [`experiments/tables/`](experiments/tables/) for complete saved experimental outputs.
-
-## Repository structure
+## Repository Structure
 
 ```text
 Research-ESCA-Restore/
-├── data/                         # Verified species catalogs (Indian plantation & botanical metadata)
+├── README.md                 # Setup, dataset instructions, verified metrics & reproduction guide
+├── LICENSE                   # MIT License
+├── requirements.lock         # Exact pinned Python 3.13 environment (incl. pymoo==0.6.2)
+├── pom.xml                   # Spring Boot 3.3.5 backend build descriptor
+├── run-backend.ps1           # Windows backend launcher
+├── data/                     # Indian plantation catalog reconciled with TreeGOER Q05–Q95 bounds
 ├── experiments/
-│   ├── metrics/                  # Frozen JSON benchmark outputs across Stages 0–4 & external cohorts
-│   └── tables/                   # Publication LaTeX tables
-├── figures/                      # Publication figures (Fig. 1–4, PNG + vector SVG)
+│   ├── metrics/              # Stage 0–4 verified JSON outputs & audit summaries
+│   └── tables/               # Generated LaTeX booktabs tables (Tables 1–5)
+├── figures/                  # Publication figures (SVG + 300-DPI PNG, Figs. 0–4)
 ├── ml/
-│   ├── esca/                     # Core Stages 0–4 pipeline, remote archive fetcher, EO clients & inference
-│   ├── artifacts/esca/           # SHA-256 verified runtime models + cached evaluation bundles
-│   ├── app.py                    # Flask inference microservice (/esca/screen, /predict-survival, /optimize-portfolio)
-│   ├── plantability_dataset.csv  # Stage 0 Indian OSM-EO centroid screening dataset (N = 9,935)
-│   └── test_esca_*.py            # Mathematical invariant, zero-leakage & REST API unit tests
-├── src/                          # Section 7 Spring Boot backend & JUnit integration suite
-├── frontend/                     # Section 7 React decision UI source & tests
-├── pom.xml                       # Maven build configuration
-├── requirements.lock             # Exact pinned Python 3.13 environment
-└── README.md
+│   ├── app.py                # Fail-closed Flask ML microservice (SHA-256 verified)
+│   ├── requirements.txt      # Pinned Python dependencies
+│   ├── plantability_dataset.csv
+│   ├── artifacts/esca/       # Verified experiment JSONs + 5 SHA-256 locked runtime artifacts
+│   ├── esca/                 # Stage 0–4 pipeline source modules
+│   └── test_esca_*.py        # Unit, math-invariant, and Flask API integrity tests
+├── src/                      # Spring Boot backend (fail-closed EO clients & ESCA integration)
+└── frontend/                 # React 18 UI separating conformal bounds from rule-only fallbacks
 ```
 
-## Public data sources & provenance
+---
 
-All empirical observations derive from publicly archived ecological datasets and open-access Earth-observation services (not redistributed inside this repository where governed by upstream archives; fetched via `ml/esca/fetch_remote_datasets.py`):
-
-- **Banin et al. (2023)** Asian restoration survival cohorts — NERC EDS (`doi:10.5285/935781e1-9119-4673-bd09-3fc76ae627d5`)
-- **TreeGOER (2024)** Global woody species environmental envelopes — Zenodo (`doi:10.5281/zenodo.13132613`)
-- **Osuri et al. (2024)** Anamalai Hills functional traits — Zenodo (`doi:10.5281/zenodo.10643064`)
-- **ForestInnov / Konate et al. (2025)** Cote d'Ivoire survival trials — Zenodo (`doi:10.5281/zenodo.17045265`)
-- **Raman et al. (2024)** Western Ghats mixed-native restoration — Zenodo (`doi:10.5281/zenodo.10630501`)
-- **Charles et al. (2018)** Wet Tropics Queensland seedling survival — Dryad / Zenodo (`doi:10.5061/dryad.t1rv6`)
-- **Geospatial APIs:** Microsoft Planetary Computer STAC (ESA WorldCover 10 m, Copernicus GLO-30 DEM, JRC Global Surface Water), SoilGrids v2.0, NASA POWER, and CHELSA v2.1.
-
-## Reproduce the study
-
-### 1. Set up Python environment
+## Quick Start (Windows PowerShell)
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
+# 1. Install exact pinned environment (Python 3.13)
 python -m pip install -r requirements.lock
-```
 
-### 2. Run ESCA-Restore invariant & API tests
+# 2. Verify SHA-256 locked runtime & ESCA unit/API tests (16 tests)
+$env:PYTHONPATH = "."
+python -m unittest ml.test_esca_pipeline ml.test_esca_math ml.test_esca_api -v
 
-```powershell
-python -m unittest ml/test_esca_math.py ml/test_esca_pipeline.py ml/test_esca_api.py -v
-```
-
-### 3. Download remote archives & re-run full Stages 0–4 benchmark suite
-
-```powershell
-python -m ml.esca.fetch_remote_datasets
-python -m ml.esca.reconcile_catalogs_treegoer
-python -m ml.esca.build_enriched_datasets
-python -m ml.esca.run_all_experiments
-```
-
-### 4. Start the operational Flask runtime (optional)
-
-```powershell
+# 3. Start fail-closed Flask ML service (HTTP 503 if any SHA-256 digest mismatches)
 python ml/app.py
 ```
 
-### 5. Build / verify operational Spring Boot & React components (optional)
+---
 
-```powershell
-mvn "-Dspring.profiles.active=test" test
-npm --prefix frontend install
-npm --prefix frontend test -- --watchAll=false --runInBand
-```
+## Reproducing Benchmarks from Public Raw Datasets
 
-## Citation & competing-interest disclosure note
+Processed intermediate parquets are excluded from Git to keep this repository lightweight. To rebuild Stages 0–4 from scratch:
 
-If you build upon this codebase, please cite the accompanying manuscript (`ESCA-Restore: Evidential Screening, Spatial Survival Prediction, and Uncertainty-Aware Portfolio Optimization for Forest Restoration`, A. Prasad, P. Mishra, J. Gopal, Vellore Institute of Technology).
+1. **Auto-fetched public Zenodo & EO datasets** (script downloads automatically into `ml/esca/raw/`):
+   - **TreeGOER** (`10.5281/zenodo.13132613`), **ForestInnov** (`10.5281/zenodo.17045265`), **Western Ghats** (`10.5281/zenodo.10630501`), **Anamalai Traits** (`10.5281/zenodo.10643064`), and **Charles et al. 2018 Dryad/Zenodo** (`10.5061/dryad.t1rv6` / Zenodo `4963776`), plus Planetary Computer STAC (`esa-worldcover`, `jrc-gsw`, `cop-dem-glo-30`), ISRIC SoilGrids v2.0, NASA POWER, and CHELSA v2.1.
+2. **Manual NERC EDS download required** (registration gate prevents scripted download):
+   - **Banin et al. (2023)** (`https://doi.org/10.5285/935781e1-9119-4673-bd09-3fc76ae627d5`) — download the survival cohort archive from NERC EDS Environmental Information Data Centre and place under `ml/esca/raw/banin2023/` before running dataset enrichment.
+3. **Run full benchmark + artifact regeneration:**
+   ```powershell
+   $env:PYTHONPATH = "."
+   python -m ml.esca.fetch_remote_datasets
+   python -m ml.esca.build_enriched_datasets
+   python -m ml.esca.run_all_experiments
+   python -m ml.esca.train_production_artifacts
+   ```
 
-*Related Intellectual Property Note:* Co-inventors P. Mishra, A. Prasad, and J. Gopal are named on published Indian Patent Application No. **IN202641067692 A1** (Applicant: Vellore Institute of Technology, published 5 June 2026) concerning geospatial land segmentation and cluster-adaptive suitability scoring. The statistical survival, evidential DST fusion, conformal calibration, and Conformal-LCB portfolio methods implemented in `ml/esca/` represent distinct research contributions evaluated on public ecological archives.
+---
+
+## Verified Headline Metrics (`experiments/metrics/`)
+
+| Stage | Evaluation | Key Verified Metric |
+|---|---|---|
+| **Stage 0** (Panel B, `n=9,890`) | Non-circular 10 m WorldCover + 30 m JRC (optical excluded) | DST `Macro-F1=0.7517`, `ECE=0.0254` (LGBM `0.0796`), NC Disagreement `AUROC=0.6915` (LGBM `0.6015`) |
+| **Stage 0** (Panel C1, `n=9,890`) | Strict mask-free 3-ch (no `soil_masked_flag` / Soil NaN masks) | DST `Macro-F1=0.7422`, `ECE=0.0408` (LGBM `0.0774`), C/I Disagreement `AUROC=0.6778` (LGBM `0.6116`) |
+| **Stage 0** (Panel C2, `n=9,890`) | 2-ch OSM + Climate/DEM only (no SoilGrids) | DST `Macro-F1=0.7403`, `ECE=0.0266` (LGBM `0.1130`), NC Disagreement `AUROC=0.6708` (LGBM `0.5508`) |
+| **Stage 2** (`N=3,377` Banin) | 5-Fold Spatial Block CV (`w_train∈[1,25]`, `w_eval∈[1,200]`) | GPBoost Beta-Binomial `wBrier=0.07424` (clipped LGBM controls `0.07628` / `0.07567`; Null Mean `0.08252`, `p=0.1515`); Study `0.06816`; LOCO `0.07477`; Random bias `+0.04383`; A3 `0.07368` |
+| **Stage 3** (`N=3,377`, leak-isolated) | Cross-block nested conformal (`1−α=0.90` & `α∈[0.10,0.30]`) | Raw `78.03%` → ESCA **`91.00%`** (Winkler `1.0127`; Split `90.64%`, `1.0055`); `α=0.30`: `71.57%` cov., `97.54%` defer / `2.46%` rec. |
+| **Stage 4** (clean `N=51` sites) | Hygiene-audited NSGA-II (`w_max=0.45`, zero stress imputation) | Rao `0.4921` (`p=5.15e-10` vs Top-1), Pt.SF `0.1057` vs `0.1653` (`p=0.0179`), Stress `1.7957` vs Equal-Wt `2.4215` (`p=9.15e-08`); **vs Point NSGA-II: non-significant (`p=0.371–1.000`)** |
+| **Auxiliary** (within-cohort) | Equal-parity individual-tree benchmarks | ForestInnov `ECE=0.0437` (`n=21,608`); Western Ghats `ECE=0.0287`, `Brier=0.18481` (`n=4,288`); Wet Tropics AU `AUROC=0.6613`, `ECE=0.0435` (`n=6,657`) |
+
+---
+
+## Citation & License
+Released under the MIT License (`LICENSE`). Code and artifacts are provided strictly for reproducible scientific evaluation.

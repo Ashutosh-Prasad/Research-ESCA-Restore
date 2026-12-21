@@ -5,9 +5,10 @@ import com.smartlandanalysis.plantation.model.WeightVector;
 import org.springframework.stereotype.Component;
 
 /**
- * AdaptiveWeightEngine — produces cluster-aware feature weight vectors.
+ * AdaptiveWeightEngine — produces regime-aware feature weight vectors for
+ * the rule-based compatibility fallback engine.
  *
- * Design rationale (patent-relevant):
+ * Design rationale:
  * ────────────────────────────────────────────────────────────────────────────
  * A static weight vector (e.g. soil=0.3, temp=0.2, ...) applies uniform
  * importance to all environmental features regardless of the land's
@@ -76,8 +77,7 @@ public class AdaptiveWeightEngine {
     }
 
     /**
-     * Fallback overload without cluster (uses base weights).
-     * Kept for backward compatibility with legacy callers.
+     * Fallback overload without regime cluster (uses balanced base weights).
      */
     public WeightVector generateWeights(FeatureVector vector) {
         return normalise(W_SOIL, W_TEMP, W_RAIN, W_SLOPE, W_VEG);

@@ -329,10 +329,17 @@ class EscaRuntimeBundle:
         """Compute Pareto Conformal-LCB NSGA-II multi-species restoration mixture."""
         pool = candidate_species or sorted(self.species_db.keys())[:25]
         rows = []
+        excluded_missing_stress: list[str] = []
         for sp in pool:
             pr = self.predict_species_survival(site_env, sp, duration_months=duration_months)
             meta = self.species_db.get(pr["speciesResolved"], {})
             stress_sig = _extract_portfolio_stress(site_env, meta)
+            if any(
+                stress_sig.get(k) is None
+                for k in ("extreme_p90_heat_exceed", "extreme_p10_dry_exceed", "extreme_p10_cmi_exceed")
+            ):
+                excluded_missing_stress.append(pr["speciesResolved"])
+                continue
             rows.append({
                 "species_canonical": pr["speciesResolved"],
                 "pred_esca_gpboost_betabinomial": pr["predictedSurvivalProb"],
@@ -347,6 +354,11 @@ class EscaRuntimeBundle:
                 "insideAoa": pr["insideAoa"],
                 "decision": pr["threeWayDecision"],
             })
+        if len(rows) < 2:
+            raise ValueError(
+                "Insufficient candidate species with complete TreeGOER climate-extreme stress quantiles "
+                f"(found {len(rows)}; excluded {len(excluded_missing_stress)})."
+            )
         df_cand = pd.DataFrame(rows).sort_values("conformal90_lower", ascending=False).head(10).reset_index(drop=True)
         opt = solve_site_portfolio_nsga2(df_cand, w_max=w_max, seed=42, use_conformal_lower_bound=True)
         weights = opt["weights"].copy()
@@ -376,9 +388,9 @@ class EscaRuntimeBundle:
         lcb_vec = df_cand["conformal90_lower"].to_numpy(dtype=float)
         pred_vec = df_cand["pred_esca_gpboost_betabinomial"].to_numpy(dtype=float)
         stress_vec = (
-            df_cand["extreme_p90_heat_exceed"].fillna(0.0).to_numpy(dtype=float)
-            + df_cand["extreme_p10_dry_exceed"].fillna(0.0).to_numpy(dtype=float)
-            + df_cand["extreme_p10_cmi_exceed"].fillna(0.0).to_numpy(dtype=float)
+            df_cand["extreme_p90_heat_exceed"].to_numpy(dtype=float)
+            + df_cand["extreme_p10_dry_exceed"].to_numpy(dtype=float)
+            + df_cand["extreme_p10_cmi_exceed"].to_numpy(dtype=float)
         )
         dmat = _build_species_trait_distance_matrix(df_cand)
         allocation = [
@@ -398,6 +410,7 @@ class EscaRuntimeBundle:
             "expectedMeanSurvival": round(float(kept_w @ pred_vec), 4),
             "raoTraitDiversity": round(float(kept_w @ dmat @ kept_w), 4),
             "climateExtremeRisk": round(float(kept_w @ stress_vec), 4),
+            "excludedMissingStressSpecies": excluded_missing_stress,
             "allocation": allocation,
         }
 
@@ -437,8 +450,8 @@ def _physical_eo_observation_bpa(
     return torch.tensor([vec], dtype=torch.float32)
 
 
-def _extract_portfolio_stress(site_env: dict[str, Any], sp_meta: dict[str, Any]) -> dict[str, float]:
-    """Compute species-specific standardized heat, drought, and CMI exceedance signals for optimization."""
+def _extract_portfolio_stress(site_env: dict[str, Any], sp_meta: dict[str, Any]) -> dict[str, float | None]:
+    """Compute species-specific standardized heat, drought, and CMI exceedance signals (None if quantiles missing)."""
     t_mean = _first_num(site_env, "clim_temp_mean_c", "temperature")
     t_max = _f(site_env.get("clim_temp_warmest_max_c"))
     t_max_eff = t_max if t_max is not None else t_mean
@@ -461,23 +474,32 @@ def _extract_portfolio_stress(site_env: dict[str, Any], sp_meta: dict[str, Any])
     )
 
     q25_t, q75_t, q95_t = sp_meta.get("bio05_q25"), sp_meta.get("bio05_q75"), sp_meta.get("bio05_q95")
-    iqr_t = max((float(q75_t) - float(q25_t)) if (q75_t is not None and q25_t is not None) else 1.0, 0.5)
-    heat_ex = max(0.0, (float(t90) - float(q95_t)) / iqr_t) if (t90 is not None and q95_t is not None) else 0.0
+    heat_ex: float | None = None
+    if t90 is not None and q95_t is not None and q25_t is not None and q75_t is not None:
+        iqr_t = max(float(q75_t) - float(q25_t), 0.5)
+        heat_ex = max(0.0, (float(t90) - float(q95_t)) / iqr_t)
 
     q25_p, q75_p, q05_p = sp_meta.get("bio12_q25"), sp_meta.get("bio12_q75"), sp_meta.get("bio12_q05")
-    iqr_p = max((float(q75_p) - float(q25_p)) if (q75_p is not None and q25_p is not None) else 200.0, 50.0)
-    dry_ex = max(0.0, (float(q05_p) - float(p10)) / iqr_p) if (p10 is not None and q05_p is not None) else 0.0
+    dry_ex: float | None = None
+    if p10 is not None and q05_p is not None and q25_p is not None and q75_p is not None:
+        iqr_p = max(float(q75_p) - float(q25_p), 50.0)
+        dry_ex = max(0.0, (float(q05_p) - float(p10)) / iqr_p)
 
     c_q05, c_q95 = sp_meta.get("cmi_q05"), sp_meta.get("cmi_q95")
-    cmi_span = max((float(c_q95) - float(c_q05)) if (c_q95 is not None and c_q05 is not None) else 0.3, 0.05)
-    cmi_ex = max(0.0, (float(c_q05) - float(cmi10)) / cmi_span) if (cmi10 is not None and c_q05 is not None) else 0.0
+    cmi_ex: float | None = None
+    if cmi10 is not None and c_q05 is not None and c_q95 is not None:
+        cmi_span = max(float(c_q95) - float(c_q05), 0.05)
+        cmi_ex = max(0.0, (float(c_q05) - float(cmi10)) / cmi_span)
+    elif cmi10 is None and c_q05 is not None and c_q95 is not None:
+        # Fallback to zero ONLY when live API caller omits ET0/CMI while species envelope itself is valid
+        cmi_ex = 0.0
 
     return {
-        "niche_z_bio05": 0.0 if z05 is None else float(z05),
-        "niche_z_bio12": 0.0 if z12 is None else float(z12),
-        "extreme_p90_heat_exceed": float(heat_ex),
-        "extreme_p10_dry_exceed": float(dry_ex),
-        "extreme_p10_cmi_exceed": float(cmi_ex),
+        "niche_z_bio05": None if z05 is None else float(z05),
+        "niche_z_bio12": None if z12 is None else float(z12),
+        "extreme_p90_heat_exceed": heat_ex,
+        "extreme_p10_dry_exceed": dry_ex,
+        "extreme_p10_cmi_exceed": cmi_ex,
     }
 
 

@@ -10,6 +10,7 @@ xgboost==3.4.1
 catboost==1.2.10
 gpboost==1.8.0
 shap==0.54.1
+pymoo==0.6.2
 matplotlib==3.11.2
 pyproj==3.8.0
 rasterio==1.5.2

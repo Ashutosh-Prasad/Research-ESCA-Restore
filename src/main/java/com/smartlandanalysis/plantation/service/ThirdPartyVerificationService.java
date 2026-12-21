@@ -118,7 +118,7 @@ public class ThirdPartyVerificationService {
         public int sourcesAvailableCount;                // How many returned data
         public double agreementRatio;                    // 0-1: proportion that agree
         
-        // ── Legacy single confidence (backward compatible) ──────────────────────────
+        // ── Aggregate confidence (matches sourceEvidenceReliability) ───────────────
         public double confidenceScore;                   // 0-1: aggregate confidence (same as sourceEvidenceReliability)
         
         // ── Phase 3: 4-component confidence breakdown ──────────────────────────────
@@ -152,7 +152,7 @@ public class ThirdPartyVerificationService {
         public void recordAgreement(double ratio, double confidence) {
             this.agreementRatio = ratio;
             this.confidenceScore = confidence;
-            this.sourceEvidenceReliability = confidence;  // Keep Phase 3 in sync with legacy
+            this.sourceEvidenceReliability = confidence;  // Synchronized with aggregate confidence
         }
     }
 

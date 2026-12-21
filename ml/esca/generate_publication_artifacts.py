@@ -84,7 +84,7 @@ def generate_latex_tables() -> list[str]:
         ("ece", True),
     ]
     model_labels_0a = [
-        ("legacy_fixed_vote_075_085_090", "Legacy Fixed-Vote (0.75/0.85/0.90)"),
+        ("fixed_vote_reference_075_085_090", "Fixed-Vote Reference (0.75/0.85/0.90)"),
         ("physical_eo_soil_climate_only_lgbm", "EO + SoilGrids + DEM Only (LightGBM)"),
         ("early_concat_mlp", "Early-Concatenation MLP (4 Channels)"),
         ("early_concat_lgbm", "Early-Concatenation LightGBM (4 Channels)"),
@@ -137,8 +137,38 @@ def generate_latex_tables() -> list[str]:
                 f"{_fmt(wm['ece'], best_0b['ece'])} \\\\"
             )
 
+    pc = st0.get("mask_free_soilgrids_sensitivity", {})
+    pc1 = pc.get("c1_3ch_no_soil_masks", {})
+    pc2 = pc.get("c2_2ch_osm_climate_only", {})
+    if pc1:
+        c_rows = [
+            ("MLP (Mask-Free 3-Ch)", pc1["mlp_mask_free_3ch"]),
+            ("LightGBM (Mask-Free 3-Ch)", pc1["lgbm_mask_free_3ch"]),
+            ("ESCA 3-Ch DST (Mask-Free)", pc1["evidential_neural_dst_mask_free_3ch"]),
+        ]
+        if pc2:
+            c_rows.extend([
+                ("MLP (2-Ch OSM+Climate/DEM)", pc2["mlp_2ch"]),
+                ("LightGBM (2-Ch OSM+Climate/DEM)", pc2["lgbm_2ch"]),
+                ("ESCA 2-Ch DST (OSM+Climate/DEM)", pc2["evidential_neural_dst_2ch"]),
+            ])
+        best_c = _best_dict([m for _, m in c_rows], t1_specs)
+        t1_lines.extend([
+            "\\midrule",
+            f"\\multicolumn{{7}}{{l}}{{\\textit{{Panel C: Strict SoilGrids Mask-Free Sensitivity ($n={pc.get('comparable_rows', 0)}$; No soil\\_masked\\_flag or Soil NaN Masks)}}}} \\\\",
+        ])
+        for clbl, cm in c_rows:
+            t1_lines.append(
+                f"{_tex_escape(clbl)} & {_fmt(cm['macro_f1'], best_c['macro_f1'])} & "
+                f"{_fmt(cm['balanced_acc'], best_c['balanced_acc'])} & {_fmt(cm['roc_auc'], best_c['roc_auc'])} & "
+                f"{_fmt(cm['hazard_fpr'], best_c['hazard_fpr'])} & {_fmt(cm['brier'], best_c['brier'])} & "
+                f"{_fmt(cm['ece'], best_c['ece'])} \\\\"
+            )
+
     dis = st0.get("cross_sensor_disagreement_localization", {})
     dis3 = wc.get("disagreement_localization_3channel", {})
+    dis_c1 = pc1.get("disagreement_localization_mask_free_3ch", {}) if pc1 else {}
+    dis_c2 = pc2.get("disagreement_localization_2ch", {}) if pc2 else {}
     notes_t1: list[str] = []
     if dis:
         notes_t1.append(
@@ -149,9 +179,21 @@ def generate_latex_tables() -> list[str]:
         )
     if dis3:
         notes_t1.append(
-            f"Panel B (3-ch non-circular) Disagreement AUROC: DST Conflict/Ignorance $= {dis3.get('auroc_dst_conflict_ignorance', 0):.4f}$, "
+            f"Panel B (3-ch w/ masks) Disagreement AUROC: DST Conflict/Ignorance $= {dis3.get('auroc_dst_conflict_ignorance', 0):.4f}$, "
             f"Non-Commitment $= {dis3.get('auroc_dst_non_commitment', 0):.4f}$ vs. "
             f"MLP $= {dis3.get('auroc_mlp_entropy_proxy', 0):.4f}$, LGBM $= {dis3.get('auroc_lgbm_entropy_proxy', 0):.4f}$."
+        )
+    if dis_c1:
+        notes_t1.append(
+            f"Panel C1 (mask-free 3-ch): DST C/I $= {dis_c1.get('auroc_dst_conflict_ignorance', 0):.4f}$, "
+            f"NC $= {dis_c1.get('auroc_dst_non_commitment', 0):.4f}$ vs. "
+            f"LGBM $= {dis_c1.get('auroc_lgbm_entropy_proxy', 0):.4f}$."
+        )
+    if dis_c2:
+        notes_t1.append(
+            f"Panel C2 (2-ch no SoilGrids): DST C/I $= {dis_c2.get('auroc_dst_conflict_ignorance', 0):.4f}$, "
+            f"NC $= {dis_c2.get('auroc_dst_non_commitment', 0):.4f}$ vs. "
+            f"LGBM $= {dis_c2.get('auroc_lgbm_entropy_proxy', 0):.4f}$."
         )
     if notes_t1:
         t1_lines.extend([
@@ -174,13 +216,16 @@ def generate_latex_tables() -> list[str]:
         ("random_forest", "Random Forest"),
         ("rfsp_hengl2018", "RFsp \\cite{hengl2018rfsp}"),
         ("lightgbm_flat", "LightGBM (CrossEntropy)"),
+        ("lightgbm_flat_clip02_98", "LightGBM (Clipped [0.02, 0.98])"),
         ("xgboost_logistic", "XGBoost (Logistic)"),
         ("catboost_crossentropy", "CatBoost (CrossEntropy)"),
         ("tabular_resnet_pytorch", "PyTorch TabularResNet"),
         ("monotonic_lgbm_a1_no_gp", "Monotonic LightGBM (A1: No Hier. RE)"),
+        ("monotonic_lgbm_clip02_98", "Monotonic LightGBM (Clipped [0.02, 0.98])"),
         ("esca_gpboost_binomial", "ESCA-GPBoost Binomial-Logit"),
         ("esca_gpboost_betabinomial", "ESCA-GPBoost Beta-Binomial (Proposed)"),
     ]
+    model_labels_2 = [item for item in model_labels_2 if item[0] in st23["spatial_block_cv"]["models"]]
     rows_sp = [st23["spatial_block_cv"]["models"][k] for k, _ in model_labels_2]
     rows_st = [st23["study_group_cv"]["models"][k] for k, _ in model_labels_2]
     rows_lc = [st23["loco_country_cv"]["models"][k] for k, _ in model_labels_2]
@@ -219,9 +264,11 @@ def generate_latex_tables() -> list[str]:
         )
     sp_prop = st23["spatial_block_cv"]["models"]["esca_gpboost_betabinomial"]["weighted_brier"]
     rd_prop = st23["naive_random_cv_leakage_control"]["models"]["esca_gpboost_betabinomial"]["weighted_brier"]
+    ms = st23["multi_seed_stability"]
+    sd_sample = ms.get("brier_std_sample_ddof1", float(np.std([m["weighted_brier"] for m in ms["per_seed"]], ddof=1)))
     t2_lines.extend([
         "\\midrule",
-        f"\\multicolumn{{9}}{{p{{1.02\\textwidth}}}}{{\\footnotesize Naive Random CV wBrier $= {rd_prop:.5f}$ vs. Spatial Block wBrier $= {sp_prop:.5f}$ (optimism leakage gap $= {sp_prop - rd_prop:+.5f}$). Multi-seed 5-fold wBrier mean $\\pm$ population SD ($\\text{{ddof}}=0$) $= {st23['multi_seed_stability']['brier_mean']:.5f} \\pm {st23['multi_seed_stability']['brier_std']:.5f}$ (sample SD $= 0.00017$). Bold marks best metric per column.}} \\\\",
+        f"\\multicolumn{{9}}{{p{{1.02\\textwidth}}}}{{\\footnotesize Naive Random CV wBrier $= {rd_prop:.5f}$ vs. Spatial Block wBrier $= {sp_prop:.5f}$ (optimism leakage gap $= {sp_prop - rd_prop:+.5f}$). Multi-seed 5-fold wBrier mean $\\pm$ population SD ($\\text{{ddof}}=0$) $= {ms['brier_mean']:.5f} \\pm {ms['brier_std']:.5f}$ (sample SD $= {sd_sample:.5f}$). Bold marks best metric per column.}} \\\\",
         "\\bottomrule",
         "\\end{tabular}%",
         "}",
@@ -401,11 +448,13 @@ def generate_latex_tables() -> list[str]:
     w4 = st4.get("wilcoxon_vs_esca", {})
     w_pt = w4.get("point_nsga2_no_conformal", {})
     w_t1 = w4.get("top1_monoculture", {})
+    hyg = st4.get("hygiene_audit", {})
+    dm = st4.get("duration_matched_subset", {})
     t5_lines.extend([
         "\\midrule",
-        f"\\multicolumn{{7}}{{p{{1.02\\textwidth}}}}{{\\footnotesize Downside vs. LCB reports $\\max(0, \\text{{LCB}} - y)$ whereas Pt. Shortfall reports $\\max(0, \\hat{{p}} - y)$. Two-sided Wilcoxon vs. ESCA ($N={st4['n_multispecies_heldout_sites']}$, 55 with $\\ge 5$ named taxa + 1 site with 4 named + unresolved record): vs. Top-1 (Realized $p={w_t1.get('realized_p_two_sided', 1.0):.2e}$, Rao $p={w_t1.get('rao_p_two_sided', 1.0):.2e}$, Stress $p={w_t1.get('stress_p_two_sided', 1.0):.2e}$, Pt. Shortfall $p={w_t1.get('shortfall_vs_point_p_two_sided', 1.0):.2e}$); vs. Point NSGA-II (Realized $p={w_pt.get('realized_p_two_sided', 1.0):.2e}$, Stress $p={w_pt.get('stress_p_two_sided', 1.0):.2e}$).}} \\\\",
+        f"\\multicolumn{{7}}{{p{{1.02\\textwidth}}}}{{\\footnotesize Strict clean subset ($N={st4['n_multispecies_heldout_sites']}$ sites $\\ge 5$ named taxa with complete TreeGOER stress; dropped {hyg.get('dropped_empty_or_unresolved_species_rows', 0)} unresolved-species rows and {hyg.get('dropped_missing_stress_rows', 0)} missing-stress rows; zero imputation; {dm.get('n_sites', 0)} duration-matched sites with spread $\\le 0.1$ mo). Downside vs. LCB reports $\\max(0, \\text{{LCB}} - y)$ whereas Pt. Shortfall reports $\\max(0, \\hat{{p}} - y)$. Two-sided Wilcoxon vs. ESCA: vs. Top-1 (Realized $p={w_t1.get('realized_p_two_sided', 1.0):.2e}$, Rao $p={w_t1.get('rao_p_two_sided', 1.0):.2e}$, Stress $p={w_t1.get('stress_p_two_sided', 1.0):.2e}$, Pt. Shortfall $p={w_t1.get('shortfall_vs_point_p_two_sided', 1.0):.2e}$); vs. Point NSGA-II (Realized $p={w_pt.get('realized_p_two_sided', 1.0):.2e}$, Rao $p={w_pt.get('rao_p_two_sided', 1.0):.2e}$, Stress $p={w_pt.get('stress_p_two_sided', 1.0):.2e}$, Pt. Shortfall $p={w_pt.get('shortfall_vs_point_p_two_sided', 1.0):.2e}$).}} \\\\",
         "\\midrule",
-        "\\multicolumn{7}{l}{\\textit{Panel B: External Individual-Tree Survival Generalization Benchmarks (Equal Covariate/OHE Parity)}} \\\\",
+        "\\multicolumn{7}{l}{\\textit{Panel B: Within-Cohort Equal-Parity Individual-Tree Survival Benchmarks (Not Zero-Shot Banin Transfer)}} \\\\",
         "Cohort / CV Regime & Model & ROC-AUC $\\uparrow$ & Brier $\\downarrow$ & LogLoss $\\downarrow$ & ECE $\\downarrow$ & Notes \\\\",
         "\\midrule",
     ])
@@ -516,19 +565,19 @@ def _generate_architecture_diagram() -> list[Path]:
     _box(
         3.25, 3.05, 2.65, 1.90,
         "Stage 0: Evidential DST",
-        "3-Ch Prior + Live EO BPAs\n(OSM, Soil Uncert., Climate/DEM)\nDempster Conflict K_tot & m(Ω)\nGate: PLANTABLE,\nAUDIT_CONFLICT, or BLOCKED",
+        "3-Ch Prior + Live EO BPAs\n(OSM, Soil Uncert., Climate/DEM)\nDempster Conflict $K_{\\mathrm{tot}}$ & $m(\\Omega)$\nGate: PLANTABLE,\nAUDIT_CONFLICT, or BLOCKED",
         "#e6f4ea", "#137333",
     )
     _box(
         6.35, 3.05, 2.65, 1.90,
         "Stage 1: Niche & Physics",
-        "TreeGOER Taxonomic Lookup\n(752/907 Binomials; Q05-Q95)\nStd. Median-IQR z-Margins\nMax Climate Tail Exceedance\nFAO-56 AI, CMI, Horn, TRI, TPI",
+        "TreeGOER Taxonomic Lookup\n(752/907 Binomials; $Q_{05}$–$Q_{95}$)\nStd. Median-IQR $z$-Margins\nMax Climate Tail Exceedance\nFAO-56 AI, CMI, Horn, TRI, TPI",
         "#e8f0fe", "#1a73e8",
     )
     _box(
         9.45, 3.05, 2.50, 1.90,
         "Stage 2: Survival GPBoost",
-        "Empirical Profile Beta-Binomial\n(w <= 25 Matched Trial Caps)\nMonotone Niche-Tail Boosting\nCrossed Study + Species RE\nOutputs Mean mu_hat & Std s_hat",
+        "Empirical Profile Beta-Binomial\n($w \\leq 25$ Matched Trial Caps)\nMonotone Niche-Tail Boosting\nCrossed Study + Species RE\nOutputs Mean $\\hat{\\mu}$ & Std $\\hat{s}$",
         "#fef7e0", "#b06000",
     )
 
@@ -540,13 +589,13 @@ def _generate_architecture_diagram() -> list[Path]:
     _box(
         0.25, 0.72, 3.55, 1.75,
         "Stage 3: AOA + Conformal Gate",
-        "Site-Replicate-Masked TreeSHAP DI\nCross-Block Leak-Isolated Cal. OOF\nNested-CV Shrunk Multiplier (gamma, beta)\nThree-Way Deferral Gate:\nRECOMMEND / DEFER_FIELD_AUDIT / UNSUITABLE",
+        "Site-Replicate-Masked TreeSHAP DI\nCross-Block Leak-Isolated Cal. OOF\nNested-CV Shrunk Multiplier ($\\gamma, \\beta$)\nThree-Way Deferral Gate:\nRECOMMEND / DEFER_FIELD_AUDIT / UNSUITABLE",
         "#fce8e6", "#c5221f",
     )
     _box(
         4.25, 0.72, 3.65, 1.75,
         "Stage 4: Conformal-LCB NSGA-II",
-        "Capped-Simplex Pareto Front (w_max=0.45)\nMax Conformal LCB Survival L^(0.90)\nMax Rao Functional Trait Diversity\nMin Extreme P90/P10 Climate Stress\nNormalized Utopia Knee Portfolio",
+        "Capped-Simplex Pareto Front ($w_{\\max}=0.45$)\nMax Conformal LCB Survival $L^{(0.90)}$\nMax Rao Functional Trait Diversity\nMin Extreme P90/P10 Climate Stress\nNormalized Utopia Knee Portfolio",
         "#f3e8fd", "#7627bb",
     )
     _box(
@@ -612,7 +661,7 @@ def generate_figures() -> list[str]:
     sv = st23["semivariogram"]
     axes[0].plot(sv["lags_km"], sv["semivariance"], "o-", color="#1b4965", lw=2, label="Empirical semivariance")
     axes[0].axhline(sv["sill_variance"], color="#d95f02", ls="--", lw=1.5, label=f"Sill var ({sv['sill_variance']:.4f})")
-    axes[0].axvline(sv["practical_range_km"], color="#1b9e77", ls=":", lw=1.8, label=f"Range ({sv['practical_range_km']:.0f} km)")
+    axes[0].axvline(sv["practical_range_km"], color="#1b9e77", ls=":", lw=1.8, label=f"First-lag bin ({sv['practical_range_km']:.0f} km)")
     axes[0].set_xlabel("Great-Circle Haversine Distance Lag (km)")
     axes[0].set_ylabel("Empirical Semivariance $\\hat{\\gamma}(h)$")
     axes[0].set_title("A. Spatial Autocorrelation Across 112 Sites", pad=10)
@@ -633,7 +682,7 @@ def generate_figures() -> list[str]:
     ]
     x = np.arange(len(regimes))
     w = 0.36
-    b1 = axes[1].bar(x - w / 2, lgb_scores, width=w, color="#8da0cb", label="LightGBM (Flat, w<=25)")
+    b1 = axes[1].bar(x - w / 2, lgb_scores, width=w, color="#8da0cb", label=r"LightGBM (Flat, $w \leq 25$)")
     b2 = axes[1].bar(x + w / 2, gpb_scores, width=w, color="#1b4965", label="ESCA-GPBoost Beta-Binomial")
     for bars in (b1, b2):
         for bar in bars:
@@ -679,7 +728,7 @@ def generate_figures() -> list[str]:
         patch.set_facecolor(color)
         patch.set_alpha(0.85)
     axes[0].set_ylabel("Dempster-Shafer Uncertainty Score")
-    axes[0].set_title("A. 4-Ch Conflict $K_{\\mathrm{tot}}$ vs. Total $K_{\\mathrm{tot}}+(1-K_{\\mathrm{tot}})m(\\Omega)$", pad=10)
+    axes[0].set_title("A. 4-Ch Conflict $K_{\\mathrm{tot}}$ vs. Total (Outliers Hidden)", pad=10)
     axes[0].legend(
         handles=bp["boxes"][:4],
         labels=[
@@ -693,25 +742,34 @@ def generate_figures() -> list[str]:
 
     y = oof2["survival_prop"].to_numpy()
     p = oof2["pred_esca_gpboost_betabinomial"].to_numpy()
-    width = (oof2["conformal90_upper"] - oof2["conformal90_lower"]).to_numpy()
+    esca_width = (oof2["conformal90_upper"] - oof2["conformal90_lower"]).to_numpy()
     std_raw = oof2["gpboost_bb_std"].to_numpy()
     z90 = float(norm.ppf(0.95))
-    raw_width = np.clip(p + z90 * std_raw, 0.0, 1.0) - np.clip(p - z90 * std_raw, 0.0, 1.0)
-    for name, score, color, ls in [
-        ("ESCA AOA-Conformal Width (Leak-Isolated)", width, "#1b4965", "-"),
+    raw_width = (
+        oof2["conf90_width_raw_gaussian_var"].to_numpy()
+        if "conf90_width_raw_gaussian_var" in oof2.columns
+        else np.clip(p + z90 * std_raw, 0.0, 1.0) - np.clip(p - z90 * std_raw, 0.0, 1.0)
+    )
+    curve_specs = [
+        ("ESCA AOA-Conformal (Proposed)", esca_width, "#1b4965", "-"),
         ("Raw GPBoost Variance Band", raw_width, "#d95f02", "--"),
-    ]:
+    ]
+    if "conf90_width_split_conformal" in oof2.columns:
+        curve_specs.append(("Split Conformal (MAPIE-style)", oof2["conf90_width_split_conformal"].to_numpy(), "#7570b3", ":"))
+    if "conf90_width_gpvar_conformal" in oof2.columns:
+        curve_specs.append(("GP-Variance Conformal", oof2["conf90_width_gpvar_conformal"].to_numpy(), "#1b9e77", "-."))
+    for name, score, color, ls in curve_specs:
         ord_idx = np.argsort(score)
         se_ord = (y[ord_idx] - p[ord_idx]) ** 2
         covs = np.arange(1, len(se_ord) + 1) / len(se_ord)
         cum_risk = np.cumsum(se_ord) / np.arange(1, len(se_ord) + 1)
         m = covs >= 0.20
         aurc_val = float(np.trapezoid(cum_risk[m], covs[m]))
-        axes[1].plot(covs[m], cum_risk[m], ls=ls, color=color, lw=2, label=f"{name} (AURC[0.2,1]={aurc_val:.5f})")
-    axes[1].set_xlabel("Selective Coverage Fraction (Accepted Cohorts, >=0.20)")
+        axes[1].plot(covs[m], cum_risk[m], ls=ls, color=color, lw=1.9, label=f"{name} ($\\mathrm{{AURC}}_{{[0.2,1]}}={aurc_val:.5f}$)")
+    axes[1].set_xlabel(r"Selective Coverage Fraction (Accepted Cohorts, $\geq 0.20$)")
     axes[1].set_ylabel("Selective Mean Squared Error $\\downarrow$")
     axes[1].set_title("B. Pooled 5-Fold Leak-Isolated Risk-Coverage Curve", pad=10)
-    axes[1].legend(frameon=False, fontsize=8.0, loc="upper center", bbox_to_anchor=(0.5, -0.20), ncol=1)
+    axes[1].legend(frameon=False, fontsize=7.6, loc="upper center", bbox_to_anchor=(0.5, -0.20), ncol=1)
     fig.tight_layout()
     fig.subplots_adjust(bottom=0.25)
     for ext in ("svg", "png"):
@@ -721,14 +779,14 @@ def generate_figures() -> list[str]:
     plt.close(fig)
 
     # ------------------------------------------------------------------
-    # Figure 3: Stage 4 Multi-Objective Portfolio Comparison (2 Panels)
+    # Figure 3: Stage 4 Multi-Objective Portfolio Comparison (3 Separate-Scale Panels)
     # ------------------------------------------------------------------
-    fig, axes = plt.subplots(1, 2, figsize=(11.6, 5.1))
+    fig, axes = plt.subplots(1, 3, figsize=(13.8, 4.9))
     strat_specs = [
-        ("top1_monoculture", "Top-1 Mono.", "#d95f02", "X", (16, 12)),
-        ("equal_weight_mixture", "Equal-Weight", "#7570b3", "s", (-90, -14)),
-        ("point_nsga2_no_conformal", "Point NSGA-II", "#e7298a", "^", (-112, -10)),
-        ("esca_conformal_nsga2_wmax45", "ESCA Conf.-LCB", "#1b4965", "o", (-118, 18)),
+        ("top1_monoculture", "Top-1\nMono.", "#d95f02", "X", (12, 10)),
+        ("equal_weight_mixture", "Equal-\nWeight", "#7570b3", "s", (-48, -22)),
+        ("point_nsga2_no_conformal", "Point\nNSGA-II", "#e7298a", "^", (-46, 12)),
+        ("esca_conformal_nsga2_wmax45", "ESCA\nConf.-LCB", "#1b4965", "o", (-62, -26)),
     ]
     xs_pt, ys_pt = [], []
     for key, label, color, marker, offset in strat_specs:
@@ -736,51 +794,114 @@ def generate_figures() -> list[str]:
         xv, yv = m["mean_rao_trait_diversity"], m["mean_realized_survival"]
         xs_pt.append(xv)
         ys_pt.append(yv)
-        axes[0].scatter(xv, yv, s=115, color=color, marker=marker, zorder=4, label=label)
+        axes[0].scatter(xv, yv, s=110, color=color, marker=marker, zorder=4, label=label.replace("\n", " "))
         axes[0].annotate(
-            label,
+            label.replace("\n", " "),
             (xv, yv),
             xytext=offset,
             textcoords="offset points",
-            fontsize=8.3,
+            fontsize=7.7,
             fontweight="bold" if key == "esca_conformal_nsga2_wmax45" else "normal",
             arrowprops=dict(arrowstyle="-", color="#627d98", lw=0.8),
         )
-    axes[0].set_xlim(-0.04, max(xs_pt) + 0.04)
+    axes[0].set_xlim(-0.05, max(xs_pt) + 0.06)
     axes[0].set_ylim(min(ys_pt) - 0.006, max(ys_pt) + 0.006)
     axes[0].set_xlabel("Rao Functional-Trait Complementarity $\\uparrow$")
     axes[0].set_ylabel("Mean Realized Survival $\\uparrow$")
-    axes[0].set_title(f"A. Diversity vs. Realized Survival (N={st4['n_multispecies_heldout_sites']} Sites)", pad=10)
-    axes[0].legend(frameon=False, fontsize=8.2, loc="upper center", bbox_to_anchor=(0.5, -0.20), ncol=2)
+    axes[0].set_title(f"A. Diversity vs. Survival ($N={st4['n_multispecies_heldout_sites']}$)", pad=10)
+    axes[0].legend(frameon=False, fontsize=7.6, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2)
 
     skeys = [s[0] for s in strat_specs]
     slabels = [s[1] for s in strat_specs]
     p10_vals = [st4["strategies"][k]["p10_worst_site_realized_survival"] for k in skeys]
-    stress_vals = [st4["strategies"][k]["mean_climate_extreme_stress"] for k in skeys]
     short_vals = [st4["strategies"][k]["mean_point_overoptimism_shortfall"] for k in skeys]
+    stress_vals = [st4["strategies"][k]["mean_climate_extreme_stress"] for k in skeys]
     bx = np.arange(len(skeys))
-    bw = 0.25
-    rb1 = axes[1].bar(bx - bw, p10_vals, width=bw, color="#1b9e77", label="P10 Worst-Site Surv. $\\uparrow$")
-    rb2 = axes[1].bar(bx, stress_vals, width=bw, color="#d95f02", label="Climate Extreme Stress $\\downarrow$")
-    rb3 = axes[1].bar(bx + bw, short_vals, width=bw, color="#7570b3", label="Point Over-Opt. Shortfall $\\downarrow$")
-    for bars in (rb1, rb2, rb3):
+    bw = 0.34
+    rb1 = axes[1].bar(bx - bw / 2, p10_vals, width=bw, color="#1b9e77", label="P10 Worst-Site Surv. $\\uparrow$")
+    rb2 = axes[1].bar(bx + bw / 2, short_vals, width=bw, color="#7570b3", label="Pt. Over-Opt. Shortfall $\\downarrow$")
+    for bars in (rb1, rb2):
         for bar in bars:
             h = bar.get_height()
             lbl_3 = str(Decimal(str(h)).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP))
-            axes[1].text(bar.get_x() + bar.get_width() / 2, h + 0.025, lbl_3, ha="center", va="bottom", fontsize=7.2)
+            axes[1].text(bar.get_x() + bar.get_width() / 2, h + 0.008, lbl_3, ha="center", va="bottom", fontsize=7.2)
     axes[1].set_xticks(bx)
-    axes[1].set_xticklabels(slabels, fontsize=8.5)
-    axes[1].set_ylabel("Value (Probability / Stress Units)")
-    axes[1].set_ylim(0.0, max(max(p10_vals), max(stress_vals), max(short_vals)) * 1.16)
-    axes[1].set_title("B. Worst-Site Tail Resilience, Stress & Shortfall", pad=10)
-    axes[1].legend(frameon=False, fontsize=8.0, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=2)
+    axes[1].set_xticklabels(slabels, fontsize=8.1)
+    axes[1].set_ylabel("Probability Scale [0, 1]")
+    axes[1].set_ylim(0.0, max(max(p10_vals), max(short_vals)) * 1.24)
+    axes[1].set_title("B. P10 Survival & Shortfall (Prob. Scale)", pad=10)
+    axes[1].legend(frameon=False, fontsize=7.6, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=1)
+
+    rb3 = axes[2].bar(bx, stress_vals, width=0.50, color=["#d95f02", "#7570b3", "#e7298a", "#1b4965"])
+    for bar in rb3:
+        h = bar.get_height()
+        lbl_3 = str(Decimal(str(h)).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP))
+        axes[2].text(bar.get_x() + bar.get_width() / 2, h + 0.04, lbl_3, ha="center", va="bottom", fontsize=7.4)
+    axes[2].set_xticks(bx)
+    axes[2].set_xticklabels(slabels, fontsize=8.1)
+    axes[2].set_ylabel("Mean Climate-Extreme Stress Units $\\downarrow$")
+    axes[2].set_ylim(0.0, max(stress_vals) * 1.20)
+    axes[2].set_title("C. Extreme Climate Tail Risk (Stress Units)", pad=10)
     fig.tight_layout()
-    fig.subplots_adjust(bottom=0.25)
+    fig.subplots_adjust(bottom=0.27)
     for ext in ("svg", "png"):
         out3 = FIGURES_DIR / f"fig3_portfolio_tradeoff.{ext}"
         fig.savefig(out3, dpi=300, bbox_inches="tight", pad_inches=0.14)
         saved_paths.append(out3)
     plt.close(fig)
+
+    # ------------------------------------------------------------------
+    # Figure 4: TreeSHAP Top-15 Feature Importance & Stage 3 Alpha Frontier
+    # ------------------------------------------------------------------
+    shap_top = st23.get("treeshap_feature_importance", [])[:15]
+    alpha_f = st23.get("stage3_alpha_frontier_pooled", {})
+    if shap_top and alpha_f:
+        fig, axes = plt.subplots(1, 2, figsize=(12.6, 5.2))
+        feat_names_plot = [r["feature"] for r in reversed(shap_top)]
+        feat_means = [r["mean_norm_abs_shap"] for r in reversed(shap_top)]
+        feat_stds = [r["std_norm_abs_shap"] for r in reversed(shap_top)]
+        y_pos = np.arange(len(feat_names_plot))
+        axes[0].barh(y_pos, feat_means, xerr=feat_stds, color="#1b4965", alpha=0.88, capsize=2.5)
+        axes[0].set_yticks(y_pos)
+        axes[0].set_yticklabels(feat_names_plot, fontsize=7.8)
+        axes[0].set_xlabel(r"Mean Normalized $|{\mathrm{SHAP}}|$ Importance (5 Spatial Folds)")
+        axes[0].set_title("A. Top-15 TreeSHAP Predictors (AOA Weights)", pad=10)
+
+        a_keys = sorted(alpha_f.keys(), key=lambda k: float(k))
+        alphas = [float(alpha_f[k]["alpha"]) for k in a_keys]
+        targets = [1.0 - a for a in alphas]
+        esca_cov = [alpha_f[k]["aoa_spatial_conformal"]["marginal_coverage"] for k in a_keys]
+        raw_cov = [alpha_f[k]["raw_gaussian_var"]["marginal_coverage"] for k in a_keys]
+        esca_defer = [alpha_f[k]["aoa_spatial_conformal"]["three_way_defer_pct"] for k in a_keys]
+        esca_rec = [alpha_f[k]["aoa_spatial_conformal"]["three_way_recommend_pct"] for k in a_keys]
+        esca_exc = [alpha_f[k]["aoa_spatial_conformal"]["three_way_exclude_pct"] for k in a_keys]
+
+        ax_r = axes[1].twinx()
+        ax_r.spines["top"].set_visible(False)
+        l1 = axes[1].plot(alphas, targets, "k--", lw=1.2, label=r"Target $1-\alpha$")
+        l2 = axes[1].plot(alphas, esca_cov, "o-", color="#1b4965", lw=2.0, label="ESCA Coverage")
+        l3 = axes[1].plot(alphas, raw_cov, "s:", color="#d95f02", lw=1.7, label="Raw GPBoost Coverage")
+        l4 = ax_r.plot(alphas, esca_defer, "^-.", color="#7570b3", lw=1.8, label="Defer % (right axis)")
+        l5 = ax_r.plot(alphas, esca_rec, "v--", color="#1b9e77", lw=1.4, label="Recommend % (right)")
+        l6 = ax_r.plot(alphas, esca_exc, "d:", color="#e7298a", lw=1.4, label="Exclude % (right)")
+
+        axes[1].set_xlabel(r"Conformal Miscoverage Level $\alpha$")
+        axes[1].set_ylabel("Empirical / Target Coverage")
+        axes[1].set_ylim(0.25, 1.02)
+        ax_r.set_ylabel("Three-Way Decision Share (%)")
+        ax_r.set_ylim(0.0, 105.0)
+        axes[1].set_xticks(alphas)
+        axes[1].set_title(r"B. Risk-Level Frontier ($\alpha \in [0.10, 0.30]$, Pooled $N=3,377$)", pad=10)
+        lines = l1 + l2 + l3 + l4 + l5 + l6
+        labels = [ln.get_label() for ln in lines]
+        axes[1].legend(lines, labels, frameon=False, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=3)
+        fig.tight_layout()
+        fig.subplots_adjust(bottom=0.25)
+        for ext in ("svg", "png"):
+            out4 = FIGURES_DIR / f"fig4_treeshap_and_alpha_frontier.{ext}"
+            fig.savefig(out4, dpi=300, bbox_inches="tight", pad_inches=0.14)
+            saved_paths.append(out4)
+        plt.close(fig)
 
     _mirror_to_manuscript(saved_paths, MANUSCRIPT_FIGURES_DIR)
     return [str(p) for p in saved_paths]
