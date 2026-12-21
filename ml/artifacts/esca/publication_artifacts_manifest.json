@@ -1,0 +1,19 @@
+{
+  "tables": [
+    "ml/artifacts/esca/tables/table_1_stage0_dst.tex",
+    "ml/artifacts/esca/tables/table_2_stage2_survival_benchmarks.tex",
+    "ml/artifacts/esca/tables/table_3_ablations.tex",
+    "ml/artifacts/esca/tables/table_4_conformal.tex",
+    "ml/artifacts/esca/tables/table_5_portfolio_and_external.tex"
+  ],
+  "figures": [
+    "ml/artifacts/esca/figures/fig0_esca_architecture.svg",
+    "ml/artifacts/esca/figures/fig0_esca_architecture.png",
+    "ml/artifacts/esca/figures/fig1_spatial_variogram_and_cv.svg",
+    "ml/artifacts/esca/figures/fig1_spatial_variogram_and_cv.png",
+    "ml/artifacts/esca/figures/fig2_dst_conflict_and_risk_coverage.svg",
+    "ml/artifacts/esca/figures/fig2_dst_conflict_and_risk_coverage.png",
+    "ml/artifacts/esca/figures/fig3_portfolio_tradeoff.svg",
+    "ml/artifacts/esca/figures/fig3_portfolio_tradeoff.png"
+  ]
+}

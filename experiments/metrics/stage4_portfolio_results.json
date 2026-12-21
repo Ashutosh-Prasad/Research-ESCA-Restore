@@ -1,0 +1,258 @@
+{
+  "n_multispecies_heldout_sites": 56,
+  "strategies": {
+    "top1_monoculture": {
+      "n_multispecies_sites": 56,
+      "mean_realized_survival": 0.5963,
+      "p10_worst_site_realized_survival": 0.224,
+      "mean_conformal_lower_bound": 0.2516,
+      "mean_point_predicted_survival": 0.6991,
+      "mean_claimed_objective_survival": 0.6991,
+      "mean_rao_trait_diversity": 0.0,
+      "mean_climate_extreme_stress": 2.3239,
+      "mean_downside_shortfall": 0.0194,
+      "mean_point_overoptimism_shortfall": 0.1716,
+      "mean_claimed_overoptimism_shortfall": 0.1716
+    },
+    "equal_weight_mixture": {
+      "n_multispecies_sites": 56,
+      "mean_realized_survival": 0.5931,
+      "p10_worst_site_realized_survival": 0.3532,
+      "mean_conformal_lower_bound": 0.1901,
+      "mean_point_predicted_survival": 0.6374,
+      "mean_claimed_objective_survival": 0.6374,
+      "mean_rao_trait_diversity": 0.4652,
+      "mean_climate_extreme_stress": 2.1149,
+      "mean_downside_shortfall": 0.0063,
+      "mean_point_overoptimism_shortfall": 0.0992,
+      "mean_claimed_overoptimism_shortfall": 0.0992
+    },
+    "point_nsga2_no_conformal": {
+      "n_multispecies_sites": 56,
+      "mean_realized_survival": 0.5989,
+      "p10_worst_site_realized_survival": 0.4014,
+      "mean_conformal_lower_bound": 0.2089,
+      "mean_point_predicted_survival": 0.6576,
+      "mean_claimed_objective_survival": 0.6576,
+      "mean_rao_trait_diversity": 0.4845,
+      "mean_climate_extreme_stress": 1.6187,
+      "mean_downside_shortfall": 0.0075,
+      "mean_point_overoptimism_shortfall": 0.1066,
+      "mean_claimed_overoptimism_shortfall": 0.1066,
+      "mean_normalized_hv": 0.8117
+    },
+    "esca_conformal_nsga2_wmax45": {
+      "n_multispecies_sites": 56,
+      "mean_realized_survival": 0.6015,
+      "p10_worst_site_realized_survival": 0.3926,
+      "mean_conformal_lower_bound": 0.2099,
+      "mean_point_predicted_survival": 0.6569,
+      "mean_claimed_objective_survival": 0.2099,
+      "mean_rao_trait_diversity": 0.4787,
+      "mean_climate_extreme_stress": 1.4685,
+      "mean_downside_shortfall": 0.0076,
+      "mean_point_overoptimism_shortfall": 0.1063,
+      "mean_claimed_overoptimism_shortfall": 0.0076,
+      "mean_normalized_hv": 0.8168
+    }
+  },
+  "wilcoxon_vs_esca": {
+    "top1_monoculture": {
+      "realized_diff_median": -0.0041,
+      "realized_p_two_sided": 0.9479696367375848,
+      "rao_diff_median": 0.4837,
+      "rao_p_two_sided": 7.547498213151496e-11,
+      "stress_diff_median": -0.0238,
+      "stress_p_two_sided": 0.19463929842365535,
+      "shortfall_vs_point_diff_median": 0.0,
+      "shortfall_vs_point_p_two_sided": 0.0036922889414401344
+    },
+    "equal_weight_mixture": {
+      "realized_diff_median": 0.0112,
+      "realized_p_two_sided": 0.36093050587175546,
+      "rao_diff_median": 0.0044,
+      "rao_p_two_sided": 0.14651244142577108,
+      "stress_diff_median": -0.3004,
+      "stress_p_two_sided": 1.3043975761800733e-08,
+      "shortfall_vs_point_diff_median": 0.0,
+      "shortfall_vs_point_p_two_sided": 0.07190333008390941
+    },
+    "point_nsga2_no_conformal": {
+      "realized_diff_median": 0.0,
+      "realized_p_two_sided": 0.6105888230253922,
+      "rao_diff_median": 0.0,
+      "rao_p_two_sided": 0.05475798171408572,
+      "stress_diff_median": 0.0,
+      "stress_p_two_sided": 0.012058422847016505,
+      "shortfall_vs_point_diff_median": 0.0,
+      "shortfall_vs_point_p_two_sided": 0.35197884167136195
+    }
+  },
+  "site_examples": [
+    {
+      "site_key": "-0.6000,111.6500",
+      "country": "Indonesia",
+      "n_species": 22,
+      "top1_realized": 0.4916,
+      "equal_realized": 0.6373,
+      "esca_realized": 0.594,
+      "esca_rao": 0.3917,
+      "top1_stress": 0.2878,
+      "esca_stress": 0.1232
+    },
+    {
+      "site_key": "-0.9500,103.3389",
+      "country": "Indonesia",
+      "n_species": 9,
+      "top1_realized": 0.38,
+      "equal_realized": 0.7189,
+      "esca_realized": 0.7774,
+      "esca_rao": 0.4045,
+      "top1_stress": 0.9797,
+      "esca_stress": 2.9502
+    },
+    {
+      "site_key": "-0.9833,116.9500",
+      "country": "Indonesia",
+      "n_species": 11,
+      "top1_realized": 0.89,
+      "equal_realized": 0.7393,
+      "esca_realized": 0.7729,
+      "esca_rao": 0.4858,
+      "top1_stress": 0.3324,
+      "esca_stress": 0.3112
+    },
+    {
+      "site_key": "-1.0122,116.9075",
+      "country": "Indonesia",
+      "n_species": 10,
+      "top1_realized": 0.9,
+      "equal_realized": 0.8438,
+      "esca_realized": 0.8319,
+      "esca_rao": 0.457,
+      "top1_stress": 0.8655,
+      "esca_stress": 0.1979
+    },
+    {
+      "site_key": "-1.1333,103.5667",
+      "country": "Indonesia",
+      "n_species": 7,
+      "top1_realized": 0.6201,
+      "equal_realized": 0.6563,
+      "esca_realized": 0.68,
+      "esca_rao": 0.5119,
+      "top1_stress": 0.0,
+      "esca_stress": 0.5887
+    },
+    {
+      "site_key": "-1.1544,103.5650",
+      "country": "Indonesia",
+      "n_species": 6,
+      "top1_realized": 0.8661,
+      "equal_realized": 0.6969,
+      "esca_realized": 0.6575,
+      "esca_rao": 0.5326,
+      "top1_stress": 0.7346,
+      "esca_stress": 0.1411
+    },
+    {
+      "site_key": "-1.3600,103.8900",
+      "country": "Indonesia",
+      "n_species": 28,
+      "top1_realized": 0.333,
+      "equal_realized": 0.3868,
+      "esca_realized": 0.3715,
+      "esca_rao": 0.4362,
+      "top1_stress": 0.0,
+      "esca_stress": 1.3507
+    },
+    {
+      "site_key": "-1.5150,113.4489",
+      "country": "Indonesia",
+      "n_species": 7,
+      "top1_realized": 0.6979,
+      "equal_realized": 0.6021,
+      "esca_realized": 0.542,
+      "esca_rao": 0.5578,
+      "top1_stress": 0.6253,
+      "esca_stress": 1.0018
+    },
+    {
+      "site_key": "-1.6600,102.8400",
+      "country": "Indonesia",
+      "n_species": 10,
+      "top1_realized": 0.821,
+      "equal_realized": 0.3491,
+      "esca_realized": 0.6252,
+      "esca_rao": 0.5239,
+      "top1_stress": 0.0,
+      "esca_stress": 0.4542
+    },
+    {
+      "site_key": "-1.9833,106.1000",
+      "country": "Indonesia",
+      "n_species": 9,
+      "top1_realized": 0.8454,
+      "equal_realized": 0.7776,
+      "esca_realized": 0.8543,
+      "esca_rao": 0.552,
+      "top1_stress": 0.0,
+      "esca_stress": 0.0
+    },
+    {
+      "site_key": "-2.0958,103.3464",
+      "country": "Indonesia",
+      "n_species": 36,
+      "top1_realized": 0.26,
+      "equal_realized": 0.3778,
+      "esca_realized": 0.357,
+      "esca_rao": 0.5671,
+      "top1_stress": 0.8346,
+      "esca_stress": 0.4337
+    },
+    {
+      "site_key": "-2.2094,113.8900",
+      "country": "Indonesia",
+      "n_species": 5,
+      "top1_realized": 0.2337,
+      "equal_realized": 0.5057,
+      "esca_realized": 0.4523,
+      "esca_rao": 0.5628,
+      "top1_stress": 0.0,
+      "esca_stress": 0.385
+    },
+    {
+      "site_key": "-2.2372,114.4853",
+      "country": "Indonesia",
+      "n_species": 6,
+      "top1_realized": 0.01,
+      "equal_realized": 0.0085,
+      "esca_realized": 0.0087,
+      "esca_rao": 0.3596,
+      "top1_stress": 2.8254,
+      "esca_stress": 1.8876
+    },
+    {
+      "site_key": "-2.2397,114.4853",
+      "country": "Indonesia",
+      "n_species": 6,
+      "top1_realized": 0.01,
+      "equal_realized": 0.0097,
+      "esca_realized": 0.01,
+      "esca_rao": 0.4781,
+      "top1_stress": 3.5842,
+      "esca_stress": 1.5122
+    },
+    {
+      "site_key": "-2.2886,114.0325",
+      "country": "Indonesia",
+      "n_species": 8,
+      "top1_realized": 0.5699,
+      "equal_realized": 0.846,
+      "esca_realized": 0.8817,
+      "esca_rao": 0.5043,
+      "top1_stress": 13.1405,
+      "esca_stress": 6.1926
+    }
+  ]
+}

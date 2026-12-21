@@ -1,0 +1,29 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Stage 0 Geospatial Surface Screening under 4-Fold City-Box Spatial GroupKFold (12 Indian Cities, $N=9935$) and Non-Circular 10m ESA WorldCover Verification.}
+\label{tab:stage0_dst}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Model / Baseline & Macro-F1 $\uparrow$ & Balanced Acc. $\uparrow$ & ROC-AUC $\uparrow$ & Hazard FPR $\downarrow$ & Brier $\downarrow$ & ECE $\downarrow$ \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel A: 4-Channel OSM Label Consistency Sanity Check (Includes Direct WorldCover Channels)}} \\
+Legacy Fixed-Vote (0.75/0.85/0.90) & 0.6573 & 0.7994 & 0.8885 & 0.4001 & 0.2286 & 0.3711 \\
+EO + SoilGrids + DEM Only (LightGBM) & 0.5038 & 0.5225 & 0.6348 & 0.0355 & 0.1745 & 0.1261 \\
+Early-Concatenation MLP (4 Channels) & 0.9997 & 0.9995 & 0.9999 & \textbf{0.0000} & 0.0003 & 0.0006 \\
+Early-Concatenation LightGBM (4 Channels) & \textbf{1.0000} & \textbf{1.0000} & \textbf{1.0000} & \textbf{0.0000} & \textbf{0.0000} & \textbf{0.0000} \\
+Evidential Neural DST (Ignorance-Redist.) & \textbf{1.0000} & \textbf{1.0000} & \textbf{1.0000} & \textbf{0.0000} & 0.0016 & 0.0363 \\
+ESCA Evidential Neural DST (Dempster, 4-Ch) & \textbf{1.0000} & \textbf{1.0000} & \textbf{1.0000} & \textbf{0.0000} & 0.0016 & 0.0371 \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel B: Non-Circular 10m ESA WorldCover + JRC GSW Verification ($n=9890$; WorldCover/JRC Inputs Excluded)}} \\
+Raw OSM Surface Tags Only & 0.6643 & 0.6564 & 0.6564 & \textbf{0.0974} & 0.2698 & 0.2698 \\
+MLP (OSM + SoilGrids + DEM/Climate) & 0.7028 & 0.7118 & 0.7676 & 0.2604 & 0.2148 & 0.1530 \\
+LightGBM (OSM + SoilGrids + DEM/Climate) & 0.7487 & \textbf{0.7549} & 0.8248 & 0.2072 & 0.1664 & 0.0796 \\
+ESCA 3-Ch Evidential Neural DST (Proposed) & \textbf{0.7517} & 0.7467 & \textbf{0.8317} & 0.1453 & \textbf{0.1529} & \textbf{0.0254} \\
+\midrule
+\multicolumn{7}{p{1.02\textwidth}}{\footnotesize Panel A (4-ch) OSM-vs-WorldCover Disagreement AUROC: DST Non-Commitment $= 0.7299$, Conflict/Ignorance $= 0.7555$ vs. MLP Entropy $= 0.7771$, LGBM Entropy $= 0.5013$ ($n=2668/9890$). Panel B (3-ch non-circular) Disagreement AUROC: DST Conflict/Ignorance $= 0.6877$, Non-Commitment $= 0.6915$ vs. MLP $= 0.5361$, LGBM $= 0.6015$.} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

@@ -1,0 +1,59 @@
+{
+  "treegoer_index_path": "ml/esca/processed/treegoer_matched_envelopes.parquet",
+  "total_unique_project_binomials": 907,
+  "total_matched_to_treegoer": 752,
+  "overall_match_rate": 0.8291,
+  "dataset_match_coverage": {
+    "banin": {
+      "total_unique_binomials": 504,
+      "treegoer_matched_count": 464,
+      "match_rate": 0.9206
+    },
+    "forestinnov": {
+      "total_unique_binomials": 16,
+      "treegoer_matched_count": 15,
+      "match_rate": 0.9375
+    },
+    "western_ghats": {
+      "total_unique_binomials": 107,
+      "treegoer_matched_count": 74,
+      "match_rate": 0.6916
+    },
+    "anamalai": {
+      "total_unique_binomials": 248,
+      "treegoer_matched_count": 197,
+      "match_rate": 0.7944
+    },
+    "eastern_himalaya": {
+      "total_unique_binomials": 13,
+      "treegoer_matched_count": 12,
+      "match_rate": 0.9231
+    },
+    "sebangau": {
+      "total_unique_binomials": 20,
+      "treegoer_matched_count": 19,
+      "match_rate": 0.95
+    },
+    "indian_catalog": {
+      "total_unique_binomials": 165,
+      "treegoer_matched_count": 145,
+      "match_rate": 0.8788
+    },
+    "charles_2018": {
+      "total_unique_binomials": 25,
+      "treegoer_matched_count": 0,
+      "match_rate": 0.0
+    },
+    "acacia_koa": {
+      "total_unique_binomials": 1,
+      "treegoer_matched_count": 1,
+      "match_rate": 1.0
+    }
+  },
+  "remote_checksums": {
+    "TreeGOER_Taxonomy.txt": "a05e2ff2ecca6471c11fc48a06f0c6e28aa812d4ac87f303a1d9af860dd353af",
+    "TreeGOER_CMI_2024.txt": "75525d81d7b8488c21e41f031884065dab4e8a61af4ad4f024ea66b2dd1427b1",
+    "TreeGOER_Tmo10_2024.txt": "fad69d1ae639d3b9ff75c9dab9ce6a8be3b9c4bbf4c9a0ecdcfaa0f4f4f40a98",
+    "AK_SURV.csv": "9f22fdd9821fefc3c6df62522a81fc91410c930dd2c2e38f8efa00401d7bd1ea"
+  }
+}

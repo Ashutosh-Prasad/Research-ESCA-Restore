@@ -1,0 +1,106 @@
+{
+  "forestinnov_plot_group_cv": {
+    "rows": 21608,
+    "plots": 49,
+    "species": 16,
+    "positive_rate": 0.1165,
+    "collinear_re_variance": {
+      "fold0_plot_re_var": 14.75615,
+      "mean_plot_re_var": 12.9092,
+      "mean_species_re_var": 3.47606
+    },
+    "logistic_regression": {
+      "roc_auc": 0.8093,
+      "brier": 0.0856,
+      "logloss": 0.29599,
+      "ece": 0.0462
+    },
+    "xgboost": {
+      "roc_auc": 0.8292,
+      "brier": 0.08911,
+      "logloss": 0.31254,
+      "ece": 0.0539
+    },
+    "lightgbm": {
+      "roc_auc": 0.8224,
+      "brier": 0.08839,
+      "logloss": 0.31554,
+      "ece": 0.048
+    },
+    "esca_gpboost_bernoulli_re": {
+      "roc_auc": 0.8086,
+      "brier": 0.09528,
+      "logloss": 0.30963,
+      "ece": 0.0441
+    },
+    "esca_gpboost_collinear_plot_re": {
+      "roc_auc": 0.6233,
+      "brier": 0.10648,
+      "logloss": 0.36146,
+      "ece": 0.0603
+    }
+  },
+  "western_ghats_cross_species_12m_cv": {
+    "rows": 4288,
+    "species": 103,
+    "plots": 8,
+    "feature_parity": "plot OHE provided to LogReg/XGB/LGBM; plot+species RE in GPBoost",
+    "logistic_regression": {
+      "roc_auc": 0.7148,
+      "brier": 0.18636,
+      "logloss": 0.55084,
+      "ece": 0.0361
+    },
+    "xgboost": {
+      "roc_auc": 0.7005,
+      "brier": 0.19035,
+      "logloss": 0.56011,
+      "ece": 0.0423
+    },
+    "lightgbm": {
+      "roc_auc": 0.7066,
+      "brier": 0.18857,
+      "logloss": 0.55761,
+      "ece": 0.0629
+    },
+    "esca_gpboost_re": {
+      "roc_auc": 0.7122,
+      "brier": 0.18481,
+      "logloss": 0.54636,
+      "ece": 0.0287
+    }
+  },
+  "charles_2018_31m_wet_tropics_plot_cv": {
+    "rows": 6657,
+    "plots": 48,
+    "species": 25,
+    "location": "Atherton Tableland, Wet Tropics, Queensland, Australia",
+    "treegoer_matched_species": 0,
+    "feature_parity": "species OHE provided to LogReg/XGB/LGBM; plot.code+species RE in GPBoost",
+    "positive_rate": 0.5324,
+    "logistic_regression": {
+      "roc_auc": 0.6464,
+      "brier": 0.23647,
+      "logloss": 0.67135,
+      "ece": 0.0699
+    },
+    "xgboost": {
+      "roc_auc": 0.6502,
+      "brier": 0.23766,
+      "logloss": 0.67356,
+      "ece": 0.0624
+    },
+    "lightgbm": {
+      "roc_auc": 0.6442,
+      "brier": 0.23755,
+      "logloss": 0.6712,
+      "ece": 0.0586
+    },
+    "esca_gpboost_bernoulli_re": {
+      "roc_auc": 0.6613,
+      "brier": 0.22597,
+      "logloss": 0.64254,
+      "ece": 0.0435
+    }
+  }
+}

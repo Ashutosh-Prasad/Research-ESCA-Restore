@@ -1,0 +1,32 @@
+{
+  "manifest_version": "3.0.0",
+  "generated_at": "2026-12-18T10:15:00Z",
+  "description": "Cryptographic bindings for verified non-synthetic ESCA-Restore inputs.",
+  "governance": "Zero synthetic tolerance. Only verifiable open-access empirical datasets and curated TreeGOER/ICFRE references are registered.",
+  "canonical_inputs": {
+    "plantability_dataset.csv": {
+      "rel_path": "ml/plantability_dataset.csv",
+      "sha256": "b4a41c4138d7e0bb2e7b7b3293139754d860738dc78fd4cd9c980283d1063fa7",
+      "size_bytes": 2289625,
+      "row_count": 9935,
+      "evidence_class": "Class C (Weak-Label Earth Observation Proxy)",
+      "scientific_role": "OpenStreetMap feature centroids across 12 Indian cities for cross-modal DST conflict benchmarking."
+    },
+    "indian_plantation_species_catalog.json": {
+      "rel_path": "data/indian_plantation_species_catalog.json",
+      "sha256": "c5a9ce2e7ba9814e06362c6cc2a79174e0261abdd50afb01d507ff2155ee3ef9",
+      "size_bytes": 313318,
+      "taxa_count": 165,
+      "evidence_class": "Class B (TreeGOER + ICFRE/FSI Botanical Reference)",
+      "scientific_role": "Botanical and bioclimatic knowledge base reconciled with TreeGOER (Kindt 2023) CHELSA v2.1 Q05-Q95 envelopes and ICFRE/FSI monographs."
+    },
+    "plants.json": {
+      "rel_path": "src/main/resources/plants.json",
+      "sha256": "83af7f7c7b459188ff0b18c1a034e3b58f9deb4d3cc2e081448e7b81ff0c703f",
+      "size_bytes": 38022,
+      "taxa_count": 42,
+      "evidence_class": "Class B (TreeGOER + FAO/ICAR Agronomic Reference)",
+      "scientific_role": "Runtime plant profiles reconciled with TreeGOER CHELSA v2.1 empirical occurrence quantiles for woody species."
+    }
+  }
+}

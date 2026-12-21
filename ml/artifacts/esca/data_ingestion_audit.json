@@ -1,0 +1,247 @@
+{
+  "taxonomic_reconciliation": {
+    "treegoer_index_path": "ml/esca/processed/treegoer_matched_envelopes.parquet",
+    "total_unique_project_binomials": 907,
+    "total_matched_to_treegoer": 752,
+    "overall_match_rate": 0.8291,
+    "dataset_match_coverage": {
+      "banin": {
+        "total_unique_binomials": 504,
+        "treegoer_matched_count": 464,
+        "match_rate": 0.9206
+      },
+      "forestinnov": {
+        "total_unique_binomials": 16,
+        "treegoer_matched_count": 15,
+        "match_rate": 0.9375
+      },
+      "western_ghats": {
+        "total_unique_binomials": 107,
+        "treegoer_matched_count": 74,
+        "match_rate": 0.6916
+      },
+      "anamalai": {
+        "total_unique_binomials": 248,
+        "treegoer_matched_count": 197,
+        "match_rate": 0.7944
+      },
+      "eastern_himalaya": {
+        "total_unique_binomials": 13,
+        "treegoer_matched_count": 12,
+        "match_rate": 0.9231
+      },
+      "sebangau": {
+        "total_unique_binomials": 20,
+        "treegoer_matched_count": 19,
+        "match_rate": 0.95
+      },
+      "indian_catalog": {
+        "total_unique_binomials": 165,
+        "treegoer_matched_count": 145,
+        "match_rate": 0.8788
+      },
+      "charles_2018": {
+        "total_unique_binomials": 25,
+        "treegoer_matched_count": 0,
+        "match_rate": 0.0
+      },
+      "acacia_koa": {
+        "total_unique_binomials": 1,
+        "treegoer_matched_count": 1,
+        "match_rate": 1.0
+      }
+    },
+    "remote_checksums": {
+      "TreeGOER_Taxonomy.txt": "a05e2ff2ecca6471c11fc48a06f0c6e28aa812d4ac87f303a1d9af860dd353af",
+      "TreeGOER_CMI_2024.txt": "75525d81d7b8488c21e41f031884065dab4e8a61af4ad4f024ea66b2dd1427b1",
+      "TreeGOER_Tmo10_2024.txt": "fad69d1ae639d3b9ff75c9dab9ce6a8be3b9c4bbf4c9a0ecdcfaa0f4f4f40a98",
+      "AK_SURV.csv": "9f22fdd9821fefc3c6df62522a81fc91410c930dd2c2e38f8efa00401d7bd1ea"
+    }
+  },
+  "stage0_eo_plantability": {
+    "rows": 9935,
+    "regions": 12,
+    "plantable_positive_rate": 0.2063,
+    "eo_worldcover_coverage": 1.0,
+    "jrc_gsw_coverage": 1.0,
+    "cop_dem_coverage": 0.9985,
+    "soilgrids_unmasked_rate": 0.2668,
+    "osm_vs_eo_comparable_rows": 9890,
+    "osm_vs_eo_disagreement_rate": 0.2698,
+    "output_path": "ml/esca/processed/stage0_eo_plantability.parquet"
+  },
+  "banin_enriched_cohorts": {
+    "rows": 3377,
+    "unique_sites": 112,
+    "unique_studies": 125,
+    "unique_countries": 9,
+    "unique_species": 505,
+    "treegoer_row_match_rate": 0.9038,
+    "soilgrids_row_coverage": 0.8928,
+    "chelsa_row_coverage": 1.0,
+    "power_row_coverage": 1.0,
+    "dem_row_coverage": 1.0,
+    "feature_missing_rates": {
+      "clim_temp_mean_c": 0.0,
+      "clim_precip_annual_mm": 0.0071,
+      "clim_ai_fao": 0.0071,
+      "power_t2m_c": 0.0,
+      "power_et0_annual_mm": 0.0,
+      "dem_elev_m": 0.0,
+      "dem_slope_deg": 0.0,
+      "soil_phh2o_mean": 0.1072,
+      "soil_clay_mean": 0.1072,
+      "soil_soc_mean": 0.1072,
+      "niche_z_bio01": 0.1223,
+      "niche_z_bio12": 0.1259,
+      "niche_tail_cmi": 0.1259,
+      "extreme_p90_heat_exceed": 0.1223,
+      "ana_seed_size": 0.9582
+    },
+    "output_path": "ml/esca/processed/banin_enriched_cohorts.parquet"
+  },
+  "auxiliary_benchmarks": {
+    "forestinnov": {
+      "rows": 21608,
+      "plots": 49,
+      "species": 16,
+      "survival_rate": 0.1165,
+      "treegoer_row_match_rate": 0.9375,
+      "path": "ml/esca/processed/forestinnov_enriched.parquet"
+    },
+    "western_ghats": {
+      "rows": 5379,
+      "plots": 9,
+      "species": 107,
+      "month12_valid": 4288,
+      "month24_valid": 4288,
+      "anamalai_trait_row_match": 0.7252,
+      "treegoer_row_match_rate": 0.7394,
+      "path": "ml/esca/processed/western_ghats_enriched.parquet"
+    },
+    "charles_2018": {
+      "rows": 6657,
+      "cols": [
+        "plot.code",
+        "block",
+        "plot",
+        "spac",
+        "div",
+        "Unique.ID",
+        "plot_x",
+        "plot_y",
+        "species",
+        "fam",
+        "Mort.april 11",
+        "Mort.sept 11",
+        "Mort. april 12",
+        "Mort. Aug 12",
+        "Mort.Jan 13",
+        "Mort. July 13",
+        "aspect",
+        "slope",
+        "planter",
+        "Days of sun",
+        "wood.density",
+        "forest dist",
+        "Surv.0.to.4.months",
+        "Surv.4.to.9.months",
+        "Surv.4.to.16.months",
+        "Surv.9.to.16.months",
+        "Surv.9.to.31.months",
+        "Surv.16.to.31.months",
+        "Surv.at.apri.11",
+        "Surv.at.sept.11",
+        "Surv.at.april.12",
+        "Surv.at.aug.12",
+        "Surv.at.jan.13",
+        "Surv.at.july.13",
+        "wood density",
+        "Maximum tree height (m)",
+        "Seed mass",
+        "Successional stage",
+        "dispersal vector"
+      ],
+      "trait_rows": 25,
+      "trait_match_rate": 1.0,
+      "path": "ml/esca/processed/charles_2018_enriched.parquet"
+    },
+    "acacia_koa": {
+      "surv_rows": 4871,
+      "surv_cols": [
+        "Data",
+        "Install",
+        "Plot",
+        "ID",
+        "t.0",
+        "t.1",
+        "Age.0",
+        "Age.1",
+        "BA.AK.0",
+        "BA.AK.1",
+        "BA.perc.0",
+        "BA.perc.1",
+        "BAL.0",
+        "BAL.1",
+        "BAPH.0",
+        "BAPH.1",
+        "DBH.0",
+        "DBH.1",
+        "DBH.max.0",
+        "DBH.max.1",
+        "EXPF.0",
+        "EXPF.1",
+        "HT.0",
+        "HT.1",
+        "HT.max.0",
+        "HT.max.1",
+        "pBA.AK.0",
+        "pBA.AK.1",
+        "QMD.0",
+        "QMD.1",
+        "rDBH.0",
+        "rDBH.1",
+        "rHT.0",
+        "rHT.1",
+        "SDI.0",
+        "SDI.1",
+        "SPP.0",
+        "SPP.1",
+        "Status.0",
+        "Status.1",
+        "TPH.0",
+        "TPH.1",
+        "Tree",
+        "dDBH",
+        "dHT",
+        "Origin",
+        "OriginYR",
+        "BYI",
+        "HT.DBH.0",
+        "HT.DBH.1",
+        "YIP",
+        "dDBH.ann",
+        "HCB.0",
+        "HCB.1",
+        "CL.0",
+        "CL.1",
+        "CR.0",
+        "CR.1",
+        "Planted",
+        "Alive",
+        "spans_removal"
+      ],
+      "geo_rows": 320,
+      "geo_cols": [
+        "Data",
+        "Install",
+        "Plot",
+        "Origin",
+        "OriginYR",
+        "BYI",
+        "ID"
+      ],
+      "path": "ml/esca/processed/acacia_koa_surv.parquet"
+    }
+  }
+}

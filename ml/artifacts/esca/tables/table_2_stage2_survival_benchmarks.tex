@@ -1,0 +1,30 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Multi-Regime Out-of-Distribution Survival Evaluation on Enriched Banin et al. (2023) Cohorts ($N=3377$, 112 Sites, 125 Studies, 504 Named Binomials, 9 Countries; Matched $w_{\text{train}} \in [1,25]$, $w_{\text{eval}} \in [1,200]$ Across All Models).}
+\label{tab:stage2_baselines}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{3}{c}{5-Fold Spatial Block CV} & \multicolumn{2}{c}{5-Fold Study-Group CV} & \multicolumn{2}{c}{LOCO (9 Countries)} & \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8}
+Model & wBrier $\downarrow$ & wLogLoss $\downarrow$ & $\rho$ $\uparrow$ & wBrier $\downarrow$ & $\rho$ $\uparrow$ & wBrier $\downarrow$ & $\rho$ $\uparrow$ & Res. Moran $I$ (Sp.) \\
+\midrule
+Null Weighted Mean & 0.08252 & 0.65870 & -0.0810 & 0.08263 & -0.2018 & 0.08304 & -0.1387 & 0.6367 \\
+Regularized Binomial GLM & 0.16893 & 1.22652 & 0.1103 & 0.11205 & 0.2139 & 0.15529 & 0.1906 & 0.6490 \\
+Random Forest & 0.07635 & 0.65079 & 0.2768 & 0.08167 & 0.2198 & 0.08030 & 0.3041 & 0.5541 \\
+RFsp \cite{hengl2018rfsp} & 0.07714 & 0.65175 & 0.2589 & 0.08137 & 0.2146 & 0.08020 & 0.3132 & 0.6062 \\
+LightGBM (CrossEntropy) & 0.07548 & 0.64840 & 0.3190 & 0.07987 & 0.2465 & 0.08031 & 0.3414 & 0.5342 \\
+XGBoost (Logistic) & 0.08164 & 0.66274 & 0.2925 & 0.07835 & 0.2476 & 0.08386 & 0.2982 & 0.6222 \\
+CatBoost (CrossEntropy) & 0.07774 & 0.64894 & 0.2463 & 0.08081 & 0.1760 & 0.07594 & 0.3096 & 0.6073 \\
+PyTorch TabularResNet & 0.10650 & 0.88192 & 0.2042 & 0.09434 & 0.2222 & 0.10186 & 0.1985 & 0.5584 \\
+Monotonic LightGBM (A1: No Hier. RE) & 0.07577 & 0.64878 & \textbf{0.3197} & 0.07961 & 0.2418 & 0.07926 & \textbf{0.3508} & 0.5157 \\
+ESCA-GPBoost Binomial-Logit & 0.07859 & 0.65178 & 0.2647 & 0.07024 & \textbf{0.3937} & 0.07511 & 0.3346 & 0.6574 \\
+\textbf{ESCA-GPBoost Beta-Binomial (Proposed)} & \textbf{0.07424} & \textbf{0.64013} & 0.2887 & \textbf{0.06816} & 0.3740 & \textbf{0.07477} & 0.3074 & 0.6786 \\
+\midrule
+\multicolumn{9}{p{1.02\textwidth}}{\footnotesize Naive Random CV wBrier $= 0.03041$ vs. Spatial Block wBrier $= 0.07424$ (optimism leakage gap $= +0.04383$). Multi-seed 5-fold wBrier mean $\pm$ population SD ($\text{ddof}=0$) $= 0.07442 \pm 0.00015$ (sample SD $= 0.00017$). Bold marks best metric per column.} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
