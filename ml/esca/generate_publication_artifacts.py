@@ -658,11 +658,21 @@ def generate_figures() -> list[str]:
     # Figure 1: Empirical Semivariogram & Multi-Regime wBrier Comparison
     # ------------------------------------------------------------------
     fig, axes = plt.subplots(1, 2, figsize=(11.6, 5.0))
+    sv_fine = st23.get("semivariogram_fine_km")
     sv = st23["semivariogram"]
-    axes[0].plot(sv["lags_km"], sv["semivariance"], "o-", color="#1b4965", lw=2, label="Empirical semivariance")
-    axes[0].axhline(sv["sill_variance"], color="#d95f02", ls="--", lw=1.5, label=f"Sill var ({sv['sill_variance']:.4f})")
-    axes[0].axvline(sv["practical_range_km"], color="#1b9e77", ls=":", lw=1.8, label=f"First-lag bin ({sv['practical_range_km']:.0f} km)")
-    axes[0].set_xlabel("Great-Circle Haversine Distance Lag (km)")
+    if sv_fine:
+        axes[0].plot(sv_fine["midpoints_km"], sv_fine["semivariance"], "o-", color="#1b4965", lw=2, label="Empirical semivariance (fine bins)")
+        axes[0].set_xscale("log")
+        axes[0].axhline(sv_fine["sill_variance"], color="#d95f02", ls="--", lw=1.5, label=f"Sill var ({sv_fine['sill_variance']:.4f})")
+        axes[0].axvline(17.5, color="#1b9e77", ls=":", lw=1.8, label="Range crossover (~10–25 km)")
+        axes[0].set_xlabel("Great-Circle Haversine Distance Lag (km, log scale)")
+        axes[0].set_xticks([5, 17.5, 37.5, 75, 150, 350, 750, 1500])
+        axes[0].set_xticklabels(["5", "18", "38", "75", "150", "350", "750", "1500"], fontsize=7.8)
+    else:
+        axes[0].plot(sv["lags_km"], sv["semivariance"], "o-", color="#1b4965", lw=2, label="Empirical semivariance")
+        axes[0].axhline(sv["sill_variance"], color="#d95f02", ls="--", lw=1.5, label=f"Sill var ({sv['sill_variance']:.4f})")
+        axes[0].axvline(sv["practical_range_km"], color="#1b9e77", ls=":", lw=1.8, label=f"First-lag bin ({sv['practical_range_km']:.0f} km)")
+        axes[0].set_xlabel("Great-Circle Haversine Distance Lag (km)")
     axes[0].set_ylabel("Empirical Semivariance $\\hat{\\gamma}(h)$")
     axes[0].set_title("A. Spatial Autocorrelation Across 112 Sites", pad=10)
     axes[0].legend(frameon=False, fontsize=8.3, loc="upper center", bbox_to_anchor=(0.5, -0.20), ncol=2)
@@ -910,7 +920,10 @@ def generate_figures() -> list[str]:
 def generate_all() -> dict[str, Any]:
     tables = generate_latex_tables()
     figures = generate_figures()
-    manifest = {"tables": tables, "figures": figures}
+    manifest = {
+        "tables": [str(Path(p).relative_to(PROJECT_ROOT)).replace("\\", "/") for p in tables],
+        "figures": [str(Path(p).relative_to(PROJECT_ROOT)).replace("\\", "/") for p in figures],
+    }
     (ARTIFACTS_DIR / "publication_artifacts_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return manifest
 

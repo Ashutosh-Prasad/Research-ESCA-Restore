@@ -30,9 +30,9 @@ public class HybridScoringEngine {
     private static final Logger log = LoggerFactory.getLogger(HybridScoringEngine.class);
 
     /**
-     * Weight given to the rule-based score vs the ML score.
+     * Weight given to the rule-based score vs the ML score in the compatibility fallback path.
      * Range: 0.0 (pure ML) → 1.0 (pure rules).
-     * Default: 0.60 (rules dominate while dataset is small).
+     * Default: 0.60 (retained solely when ESCA-Restore calibrated survival scoring is disabled).
      */
     private static final double RULE_WEIGHT = 0.60;
     private static final double ML_WEIGHT   = 1.0 - RULE_WEIGHT;

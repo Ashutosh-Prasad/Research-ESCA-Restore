@@ -246,5 +246,59 @@
     "auroc_dst_non_commitment": 0.7299,
     "auroc_mlp_entropy_proxy": 0.7771,
     "auroc_lgbm_entropy_proxy": 0.5013
+  },
+  "calibrated_lgbm_baselines": {
+    "panel_b_3ch_with_masks": {
+      "temp_scaled": {
+        "macro_f1": 0.7487,
+        "balanced_acc": 0.7549,
+        "roc_auc": 0.8245,
+        "hazard_fpr": 0.2072,
+        "brier": 0.1651,
+        "ece": 0.0793
+      },
+      "platt": {
+        "macro_f1": 0.7378,
+        "balanced_acc": 0.7318,
+        "roc_auc": 0.8204,
+        "hazard_fpr": 0.1459,
+        "brier": 0.1593,
+        "ece": 0.0294
+      },
+      "isotonic": {
+        "macro_f1": 0.7448,
+        "balanced_acc": 0.7431,
+        "roc_auc": 0.8185,
+        "hazard_fpr": 0.1694,
+        "brier": 0.1607,
+        "ece": 0.0385
+      }
+    },
+    "panel_c1_3ch_mask_free": {
+      "temp_scaled": {
+        "macro_f1": 0.748,
+        "balanced_acc": 0.7543,
+        "roc_auc": 0.8229,
+        "hazard_fpr": 0.2078,
+        "brier": 0.1662,
+        "ece": 0.0812
+      },
+      "platt": {
+        "macro_f1": 0.7395,
+        "balanced_acc": 0.7341,
+        "roc_auc": 0.8186,
+        "hazard_fpr": 0.1497,
+        "brier": 0.1602,
+        "ece": 0.026
+      },
+      "isotonic": {
+        "macro_f1": 0.7467,
+        "balanced_acc": 0.7472,
+        "roc_auc": 0.814,
+        "hazard_fpr": 0.1803,
+        "brier": 0.1628,
+        "ece": 0.0293
+      }
+    }
   }
 }

@@ -1,21 +1,21 @@
 {
   "tables": [
-    "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\artifacts\\esca\\tables\\table_1_stage0_dst.tex",
-    "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\artifacts\\esca\\tables\\table_2_stage2_survival_benchmarks.tex",
-    "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\artifacts\\esca\\tables\\table_3_ablations.tex",
-    "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\artifacts\\esca\\tables\\table_4_conformal.tex",
-    "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\artifacts\\esca\\tables\\table_5_portfolio_and_external.tex"
+    "ml/artifacts/esca/tables/table_1_stage0_dst.tex",
+    "ml/artifacts/esca/tables/table_2_stage2_survival_benchmarks.tex",
+    "ml/artifacts/esca/tables/table_3_ablations.tex",
+    "ml/artifacts/esca/tables/table_4_conformal.tex",
+    "ml/artifacts/esca/tables/table_5_portfolio_and_external.tex"
   ],
   "figures": [
-    "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\artifacts\\esca\\figures\\fig0_esca_architecture.svg",
-    "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\artifacts\\esca\\figures\\fig0_esca_architecture.png",
-    "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\artifacts\\esca\\figures\\fig1_spatial_variogram_and_cv.svg",
-    "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\artifacts\\esca\\figures\\fig1_spatial_variogram_and_cv.png",
-    "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\artifacts\\esca\\figures\\fig2_dst_conflict_and_risk_coverage.svg",
-    "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\artifacts\\esca\\figures\\fig2_dst_conflict_and_risk_coverage.png",
-    "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\artifacts\\esca\\figures\\fig3_portfolio_tradeoff.svg",
-    "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\artifacts\\esca\\figures\\fig3_portfolio_tradeoff.png",
-    "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\artifacts\\esca\\figures\\fig4_treeshap_and_alpha_frontier.svg",
-    "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\artifacts\\esca\\figures\\fig4_treeshap_and_alpha_frontier.png"
+    "ml/artifacts/esca/figures/fig0_esca_architecture.svg",
+    "ml/artifacts/esca/figures/fig0_esca_architecture.png",
+    "ml/artifacts/esca/figures/fig1_spatial_variogram_and_cv.svg",
+    "ml/artifacts/esca/figures/fig1_spatial_variogram_and_cv.png",
+    "ml/artifacts/esca/figures/fig2_dst_conflict_and_risk_coverage.svg",
+    "ml/artifacts/esca/figures/fig2_dst_conflict_and_risk_coverage.png",
+    "ml/artifacts/esca/figures/fig3_portfolio_tradeoff.svg",
+    "ml/artifacts/esca/figures/fig3_portfolio_tradeoff.png",
+    "ml/artifacts/esca/figures/fig4_treeshap_and_alpha_frontier.svg",
+    "ml/artifacts/esca/figures/fig4_treeshap_and_alpha_frontier.png"
   ]
 }

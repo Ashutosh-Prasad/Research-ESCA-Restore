@@ -39,6 +39,27 @@
       "brier": 0.10648,
       "logloss": 0.36145,
       "ece": 0.0603
+    },
+    "feature_parity": "species OHE added as equal-parity controls alongside no-OHE baselines; transferred species RE in GPBoost",
+    "species_ohe_controls": {
+      "logistic_regression_sp_ohe": {
+        "roc_auc": 0.8556,
+        "brier": 0.08234,
+        "logloss": 0.27535,
+        "ece": 0.0366
+      },
+      "xgboost_sp_ohe": {
+        "roc_auc": 0.8415,
+        "brier": 0.08445,
+        "logloss": 0.2919,
+        "ece": 0.0378
+      },
+      "lightgbm_sp_ohe": {
+        "roc_auc": 0.8357,
+        "brier": 0.08549,
+        "logloss": 0.29518,
+        "ece": 0.0407
+      }
     }
   },
   "western_ghats_cross_species_12m_cv": {
@@ -69,7 +90,9 @@
       "brier": 0.18481,
       "logloss": 0.54636,
       "ece": 0.0287
-    }
+    },
+    "total_rows_before_month12_filter": 5379,
+    "dropped_missing_month12_rows": 1091
   },
   "charles_2018_31m_wet_tropics_plot_cv": {
     "rows": 6657,

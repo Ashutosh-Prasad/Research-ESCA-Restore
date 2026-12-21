@@ -14,9 +14,24 @@ import java.util.Map;
  */
 public class JwtUtil {
 
-    private static final String SECRET_KEY = "smartland-secret-key-2024-plantation-optimization";
+    // Load signing secret from environment/property; generate an ephemeral 256-bit key if unset (zero hardcoded secrets)
+    private static final String SECRET_KEY = resolveSecretKey();
     private static final long TOKEN_EXPIRY_MINUTES = 10;  // 10 minutes default
     private static final ObjectMapper objectMapper = new ObjectMapper();
+
+    private static String resolveSecretKey() {
+        String envKey = System.getenv("JWT_SECRET");
+        if (envKey != null && !envKey.isBlank()) {
+            return envKey.trim();
+        }
+        String propKey = System.getProperty("jwt.secret");
+        if (propKey != null && !propKey.isBlank()) {
+            return propKey.trim();
+        }
+        byte[] randomBytes = new byte[32];
+        new java.security.SecureRandom().nextBytes(randomBytes);
+        return Base64.getEncoder().encodeToString(randomBytes);
+    }
 
     /**
      * Generate a JWT token for a user.

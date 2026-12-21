@@ -500,8 +500,9 @@ def _train_predict_all_models_fold(
 
     try:
         preds["esca_gpboost_betabinomial"], gpb_bb_std = _fit_pred_bb(25.0, 0.04, 5)
-    except Exception:
+    except Exception as exc:
         # Rare GPBoost Laplace Nelder-Mead step retry with conservative trial cap & shallower learning rate
+        print(f"    [WARN] GPBoost BB retry triggered (seed={seed}, cap=15, lr=0.03, depth=4): {exc}", flush=True)
         preds["esca_gpboost_betabinomial"], gpb_bb_std = _fit_pred_bb(15.0, 0.03, 4)
 
     # Compute TreeSHAP importances strictly on training data from fixed-effects LightGBM proxy

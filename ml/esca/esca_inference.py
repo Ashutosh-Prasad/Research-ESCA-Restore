@@ -49,8 +49,8 @@ class EscaRuntimeBundle:
             "species_db_sha256": runtime_dir / "esca_species_db.json",
         }
         for manifest_key, file_path in expected_hashes.items():
-            if manifest_key in self.manifest and _sha256_file(file_path) != self.manifest[manifest_key]:
-                raise RuntimeError(f"SHA-256 verification failed for {file_path.name}")
+            if manifest_key not in self.manifest or not file_path.exists() or _sha256_file(file_path) != self.manifest[manifest_key]:
+                raise RuntimeError(f"SHA-256 verification failed or missing manifest key for {file_path.name}")
 
         ckpt = torch.load(st0_path, map_location="cpu", weights_only=False)
         self.dst_model = EvidentialNeuralDST(ckpt["channel_dims"], hidden_dim=24)
@@ -514,6 +514,9 @@ def _sha256_file(path: Path) -> str:
 def _load_common_species_aliases(species_db: dict[str, Any]) -> dict[str, str]:
     db_lower = {k.lower(): k for k in species_db}
     aliases: dict[str, str] = {}
+    # Known orthographic synonym between runtime plants.json and TreeGOER spelling
+    if "swietenia mahogani" in db_lower:
+        aliases["swietenia mahagoni"] = db_lower["swietenia mahogani"]
     plants_path = PROJECT_ROOT / "src" / "main" / "resources" / "plants.json"
     if plants_path.exists():
         for row in json.loads(plants_path.read_text(encoding="utf-8")):

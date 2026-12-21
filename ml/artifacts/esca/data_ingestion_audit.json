@@ -1,6 +1,6 @@
 {
   "taxonomic_reconciliation": {
-    "treegoer_index_path": "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\esca\\processed\\treegoer_matched_envelopes.parquet",
+    "treegoer_index_path": "ml\\esca\\processed\\treegoer_matched_envelopes.parquet",
     "total_unique_project_binomials": 907,
     "total_matched_to_treegoer": 752,
     "overall_match_rate": 0.8291,
@@ -68,7 +68,7 @@
     "soilgrids_unmasked_rate": 0.2668,
     "osm_vs_eo_comparable_rows": 9890,
     "osm_vs_eo_disagreement_rate": 0.2698,
-    "output_path": "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\esca\\processed\\stage0_eo_plantability.parquet"
+    "output_path": "ml\\esca\\processed\\stage0_eo_plantability.parquet"
   },
   "banin_enriched_cohorts": {
     "rows": 3377,
@@ -98,7 +98,7 @@
       "extreme_p90_heat_exceed": 0.1223,
       "ana_seed_size": 0.9582
     },
-    "output_path": "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\esca\\processed\\banin_enriched_cohorts.parquet"
+    "output_path": "ml\\esca\\processed\\banin_enriched_cohorts.parquet"
   },
   "auxiliary_benchmarks": {
     "forestinnov": {
@@ -107,7 +107,7 @@
       "species": 16,
       "survival_rate": 0.1165,
       "treegoer_row_match_rate": 0.9375,
-      "path": "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\esca\\processed\\forestinnov_enriched.parquet"
+      "path": "ml\\esca\\processed\\forestinnov_enriched.parquet"
     },
     "western_ghats": {
       "rows": 5379,
@@ -117,7 +117,7 @@
       "month24_valid": 4288,
       "anamalai_trait_row_match": 0.7252,
       "treegoer_row_match_rate": 0.7394,
-      "path": "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\esca\\processed\\western_ghats_enriched.parquet"
+      "path": "ml\\esca\\processed\\western_ghats_enriched.parquet"
     },
     "charles_2018": {
       "rows": 6657,
@@ -164,7 +164,7 @@
       ],
       "trait_rows": 25,
       "trait_match_rate": 1.0,
-      "path": "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\esca\\processed\\charles_2018_enriched.parquet"
+      "path": "ml\\esca\\processed\\charles_2018_enriched.parquet"
     },
     "acacia_koa": {
       "surv_rows": 4871,
@@ -241,7 +241,7 @@
         "BYI",
         "ID"
       ],
-      "path": "C:\\Users\\ashut\\Desktop\\project\\smart-land-analysis\\ml\\esca\\processed\\acacia_koa_surv.parquet"
+      "path": "ml\\esca\\processed\\acacia_koa_surv.parquet"
     }
   }
 }
