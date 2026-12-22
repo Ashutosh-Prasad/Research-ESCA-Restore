@@ -9,12 +9,12 @@
 \multicolumn{7}{l}{\textit{Panel A: Stage 4 Species Portfolio Allocation (All Metrics Computed Uniformly Across Strategies)}} \\
 Allocation Strategy & Realized $\uparrow$ & P10 Site $\uparrow$ & Rao Div. $\uparrow$ & Stress $\downarrow$ & Pt. Shortfall $\downarrow$ & Downside vs. LCB $\downarrow$ \\
 \midrule
-Top-1 Point-Estimate Monoculture & 0.6032 & 0.2143 & 0.0000 & 2.5674 & 0.1653 & 0.0196 \\
+Top-1 Point-Estimate Monoculture & 0.6032 & 0.2143 & 0.0000 & 2.5674 & 0.1653 & 0.0197 \\
 Equal-Weight Species Mixture & 0.5979 & 0.3791 & 0.4761 & 2.4215 & \textbf{0.0943} & \textbf{0.0069} \\
 NSGA-II (Point Estimate Only) & \textbf{0.6047} & \textbf{0.3839} & 0.4908 & 1.8175 & 0.1064 & 0.0078 \\
-\textbf{ESCA Conformal-LCB NSGA-II ($w_{\max}=0.45$)} & 0.6008 & \textbf{0.3839} & \textbf{0.4921} & \textbf{1.7957} & 0.1057 & 0.0078 \\
+\textbf{ESCA Conformal-LCB NSGA-II ($w_{\max}=0.45$)} & 0.6002 & \textbf{0.3839} & \textbf{0.4928} & \textbf{1.7948} & 0.1059 & 0.0078 \\
 \midrule
-\multicolumn{7}{p{1.02\textwidth}}{\footnotesize Strict clean subset ($N=51$ sites $\ge 5$ named taxa with complete TreeGOER stress; dropped 82 unresolved-species rows and 331 missing-stress rows; zero imputation; 35 duration-matched sites with spread $\le 0.1$ mo). Downside vs. LCB reports $\max(0, \text{LCB} - y)$ whereas Pt. Shortfall reports $\max(0, \hat{p} - y)$. Two-sided Wilcoxon vs. ESCA: vs. Top-1 (Realized $p=6.00e-01$, Rao $p=5.15e-10$, Stress $p=2.77e-01$, Pt. Shortfall $p=1.79e-02$); vs. Point NSGA-II (Realized $p=3.71e-01$, Rao $p=6.29e-01$, Stress $p=7.81e-01$, Pt. Shortfall $p=1.00e+00$).} \\
+\multicolumn{7}{p{1.02\textwidth}}{\footnotesize Strict clean subset ($N=51$ sites $\ge 5$ named taxa with complete TreeGOER stress; dropped 82 unresolved-species rows and 331 missing-stress rows; no zero-stress imputation; 35 duration-matched sites with spread $\le 0.1$ mo). Downside vs. LCB reports $\max(0, \text{LCB} - y)$ whereas Pt. Shortfall reports $\max(0, \hat{p} - y)$. Two-sided Wilcoxon vs. ESCA (Holm-Bonferroni 12-test adj.): vs. Top-1 (Realized $p=6.06e-01$, Rao $p=5.15e-10$ / adj. $6.17e-09$, Stress $p=2.30e-01$, Pt. Shortfall $p=1.63e-02$ / adj. $1.63e-01$); vs. Point NSGA-II (Realized $p=5.86e-01$, Rao $p=7.19e-01$, Stress $p=9.92e-01$, Pt. Shortfall $p=8.07e-01$).} \\
 \midrule
 \multicolumn{7}{l}{\textit{Panel B: Within-Cohort Equal-Parity Individual-Tree Survival Benchmarks (Not Zero-Shot Banin Transfer)}} \\
 Cohort / CV Regime & Model & ROC-AUC $\uparrow$ & Brier $\downarrow$ & LogLoss $\downarrow$ & ECE $\downarrow$ & Notes \\
@@ -22,17 +22,17 @@ Cohort / CV Regime & Model & ROC-AUC $\uparrow$ & Brier $\downarrow$ & LogLoss $
 ForestInnov (Plot CV, $n=21608$, 49 plots) & Logistic Regression & 0.8093 & \textbf{0.08560} & \textbf{0.29599} & 0.0462 & 16 spp, Côte d'Ivoire \\
  & XGBoost & \textbf{0.8292} & 0.08911 & 0.31254 & 0.0539 &  \\
  & LightGBM & 0.8224 & 0.08839 & 0.31554 & 0.0480 &  \\
- & \textbf{ESCA-GPBoost (Species RE)} & 0.8083 & 0.09515 & 0.30930 & \textbf{0.0437} &  \\
+ & \textbf{ESCA-GPBoost (Species RE)} & 0.8079 & 0.09530 & 0.30970 & \textbf{0.0438} &  \\
 \midrule
 Western Ghats 12m (Species CV, $n=4288$) & Logistic Regression (+Plot OHE) & \textbf{0.7148} & 0.18636 & 0.55084 & 0.0361 & 103 spp, India (Anamalai+TreeGOER) \\
  & XGBoost (+Plot OHE) & 0.7005 & 0.19035 & 0.56011 & 0.0423 &  \\
  & LightGBM (+Plot OHE) & 0.7066 & 0.18857 & 0.55761 & 0.0629 &  \\
  & \textbf{ESCA-GPBoost (Plot+Sp RE)} & 0.7122 & \textbf{0.18481} & \textbf{0.54636} & \textbf{0.0287} &  \\
 \midrule
-Wet Tropics AU 31m (Plot CV, $n=6657$) & Logistic Regression (+Sp OHE) & 0.6464 & 0.23647 & 0.67135 & 0.0699 & 25 spp, QLD Australia (0 TreeGOER) \\
+Wet Tropics AU 31m (Plot CV, $n=6657$) & Logistic Regression (+Sp OHE) & 0.6464 & 0.23647 & 0.67135 & 0.0699 & 25 CSV codes (abstract: 24), QLD Australia (0 TreeGOER) \\
  & XGBoost (+Sp OHE) & 0.6502 & 0.23766 & 0.67356 & 0.0624 &  \\
  & LightGBM (+Sp OHE) & 0.6442 & 0.23755 & 0.67120 & 0.0586 &  \\
- & \textbf{ESCA-GPBoost (Plot+Sp RE)} & \textbf{0.6613} & \textbf{0.22597} & \textbf{0.64254} & \textbf{0.0435} &  \\
+ & \textbf{ESCA-GPBoost (Plot+Sp RE)} & \textbf{0.6614} & \textbf{0.22592} & \textbf{0.64243} & \textbf{0.0443} &  \\
 \midrule
 \multicolumn{7}{p{1.02\textwidth}}{\footnotesize ForestInnov collinear plot+species RE control yields AUROC $= 0.6234$ (ECE $= 0.0603$, mean $\text{Var}(\text{plot}) = 12.91$, fold-0 $= 14.76$ vs. $\text{Var}(\text{species}) = 3.48$).} \\
 \bottomrule

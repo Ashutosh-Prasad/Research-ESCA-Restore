@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm
 
-from ml.esca.config import ARTIFACTS_DIR, FIGURES_DIR, PROJECT_ROOT, TABLES_DIR, ensure_directories
+from ml.esca.config import ARTIFACTS_DIR, FIGURES_DIR, ML_DIR, PROJECT_ROOT, TABLES_DIR, ensure_directories
 
 MANUSCRIPT_DIR = PROJECT_ROOT / "Research" / "manuscript"
 MANUSCRIPT_TABLES_DIR = MANUSCRIPT_DIR / "tables"
@@ -57,6 +57,7 @@ def _mirror_to_manuscript(files: list[Path], dest_dir: Path) -> None:
 def generate_latex_tables() -> list[str]:
     """Generate publication-ready booktabs LaTeX tables strictly from computed JSON artifacts."""
     ensure_directories()
+    TABLES_DIR.mkdir(parents=True, exist_ok=True)
     MANUSCRIPT_TABLES_DIR.mkdir(parents=True, exist_ok=True)
     for stale_name in ("table_3_ablations_and_conformal.tex", "table_4_portfolio_and_external.tex"):
         for d in (TABLES_DIR, MANUSCRIPT_TABLES_DIR):
@@ -70,7 +71,10 @@ def generate_latex_tables() -> list[str]:
     st23 = json.loads((ARTIFACTS_DIR / "stage2_3_banin_results.json").read_text(encoding="utf-8"))
     st4 = json.loads((ARTIFACTS_DIR / "stage4_portfolio_results.json").read_text(encoding="utf-8"))
     aux = json.loads((ARTIFACTS_DIR / "stage2_auxiliary_cohorts.json").read_text(encoding="utf-8"))
-    ing = json.loads((ARTIFACTS_DIR / "data_ingestion_audit.json").read_text(encoding="utf-8"))
+    ing_path = ARTIFACTS_DIR / "data_ingestion_audit.json"
+    if not ing_path.exists():
+        ing_path = ML_DIR / "artifacts" / "esca" / "data_ingestion_audit.json"
+    ing = json.loads(ing_path.read_text(encoding="utf-8"))
 
     # ------------------------------------------------------------------
     # Table 1: Stage 0 Cross-Modal Screening & Non-Circular Verification
@@ -452,7 +456,7 @@ def generate_latex_tables() -> list[str]:
     dm = st4.get("duration_matched_subset", {})
     t5_lines.extend([
         "\\midrule",
-        f"\\multicolumn{{7}}{{p{{1.02\\textwidth}}}}{{\\footnotesize Strict clean subset ($N={st4['n_multispecies_heldout_sites']}$ sites $\\ge 5$ named taxa with complete TreeGOER stress; dropped {hyg.get('dropped_empty_or_unresolved_species_rows', 0)} unresolved-species rows and {hyg.get('dropped_missing_stress_rows', 0)} missing-stress rows; zero imputation; {dm.get('n_sites', 0)} duration-matched sites with spread $\\le 0.1$ mo). Downside vs. LCB reports $\\max(0, \\text{{LCB}} - y)$ whereas Pt. Shortfall reports $\\max(0, \\hat{{p}} - y)$. Two-sided Wilcoxon vs. ESCA: vs. Top-1 (Realized $p={w_t1.get('realized_p_two_sided', 1.0):.2e}$, Rao $p={w_t1.get('rao_p_two_sided', 1.0):.2e}$, Stress $p={w_t1.get('stress_p_two_sided', 1.0):.2e}$, Pt. Shortfall $p={w_t1.get('shortfall_vs_point_p_two_sided', 1.0):.2e}$); vs. Point NSGA-II (Realized $p={w_pt.get('realized_p_two_sided', 1.0):.2e}$, Rao $p={w_pt.get('rao_p_two_sided', 1.0):.2e}$, Stress $p={w_pt.get('stress_p_two_sided', 1.0):.2e}$, Pt. Shortfall $p={w_pt.get('shortfall_vs_point_p_two_sided', 1.0):.2e}$).}} \\\\",
+        f"\\multicolumn{{7}}{{p{{1.02\\textwidth}}}}{{\\footnotesize Strict clean subset ($N={st4['n_multispecies_heldout_sites']}$ sites $\\ge 5$ named taxa with complete TreeGOER stress; dropped {hyg.get('dropped_empty_or_unresolved_species_rows', 0)} unresolved-species rows and {hyg.get('dropped_missing_stress_rows', 0)} missing-stress rows; no zero-stress imputation; {dm.get('n_sites', 0)} duration-matched sites with spread $\\le 0.1$ mo). Downside vs. LCB reports $\\max(0, \\text{{LCB}} - y)$ whereas Pt. Shortfall reports $\\max(0, \\hat{{p}} - y)$. Two-sided Wilcoxon vs. ESCA (Holm-Bonferroni 12-test adj.): vs. Top-1 (Realized $p={w_t1.get('realized_p_two_sided', 1.0):.2e}$, Rao $p={w_t1.get('rao_p_two_sided', 1.0):.2e}$ / adj. ${w_t1.get('rao_p_two_sided_holm_family12', 1.0):.2e}$, Stress $p={w_t1.get('stress_p_two_sided', 1.0):.2e}$, Pt. Shortfall $p={w_t1.get('shortfall_vs_point_p_two_sided', 1.0):.2e}$ / adj. ${w_t1.get('shortfall_vs_point_p_two_sided_holm_family12', 1.0):.2e}$); vs. Point NSGA-II (Realized $p={w_pt.get('realized_p_two_sided', 1.0):.2e}$, Rao $p={w_pt.get('rao_p_two_sided', 1.0):.2e}$, Stress $p={w_pt.get('stress_p_two_sided', 1.0):.2e}$, Pt. Shortfall $p={w_pt.get('shortfall_vs_point_p_two_sided', 1.0):.2e}$).}} \\\\",
         "\\midrule",
         "\\multicolumn{7}{l}{\\textit{Panel B: Within-Cohort Equal-Parity Individual-Tree Survival Benchmarks (Not Zero-Shot Banin Transfer)}} \\\\",
         "Cohort / CV Regime & Model & ROC-AUC $\\uparrow$ & Brier $\\downarrow$ & LogLoss $\\downarrow$ & ECE $\\downarrow$ & Notes \\\\",
@@ -497,7 +501,7 @@ def generate_latex_tables() -> list[str]:
                 ("lightgbm", "LightGBM (+Sp OHE)"),
                 ("esca_gpboost_bernoulli_re", "ESCA-GPBoost (Plot+Sp RE)"),
             ],
-            f"{ch18['species']} spp, QLD Australia (0 TreeGOER)",
+            f"{ch18['species']} CSV codes (abstract: 24), QLD Australia (0 TreeGOER)",
         ))
 
     ext_specs = [("roc_auc", False), ("brier", True), ("logloss", True), ("ece", True)]
@@ -645,6 +649,7 @@ def _generate_architecture_diagram() -> list[Path]:
 def generate_figures() -> list[str]:
     """Generate clean publication-grade vector SVG and high-DPI PNG figures directly from observed outputs."""
     ensure_directories()
+    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     MANUSCRIPT_FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
     saved_paths: list[Path] = _generate_architecture_diagram()
@@ -661,7 +666,7 @@ def generate_figures() -> list[str]:
     sv_fine = st23.get("semivariogram_fine_km")
     sv = st23["semivariogram"]
     if sv_fine:
-        axes[0].plot(sv_fine["midpoints_km"], sv_fine["semivariance"], "o-", color="#1b4965", lw=2, label="Empirical semivariance (fine bins)")
+        axes[0].plot(sv_fine.get("midpoints_km") or sv_fine["lags_km"], sv_fine["semivariance"], "o-", color="#1b4965", lw=2, label="Empirical semivariance (fine bins)")
         axes[0].set_xscale("log")
         axes[0].axhline(sv_fine["sill_variance"], color="#d95f02", ls="--", lw=1.5, label=f"Sill var ({sv_fine['sill_variance']:.4f})")
         axes[0].axvline(17.5, color="#1b9e77", ls=":", lw=1.8, label="Range crossover (~10–25 km)")
@@ -917,12 +922,22 @@ def generate_figures() -> list[str]:
     return [str(p) for p in saved_paths]
 
 
+def _rel_manifest_path(p: str | Path) -> str:
+    pp = Path(p).resolve()
+    for base in (PROJECT_ROOT.resolve(), ARTIFACTS_DIR.resolve()):
+        try:
+            return str(pp.relative_to(base)).replace("\\", "/")
+        except ValueError:
+            continue
+    return pp.name
+
+
 def generate_all() -> dict[str, Any]:
     tables = generate_latex_tables()
     figures = generate_figures()
     manifest = {
-        "tables": [str(Path(p).relative_to(PROJECT_ROOT)).replace("\\", "/") for p in tables],
-        "figures": [str(Path(p).relative_to(PROJECT_ROOT)).replace("\\", "/") for p in figures],
+        "tables": [_rel_manifest_path(p) for p in tables],
+        "figures": [_rel_manifest_path(p) for p in figures],
     }
     (ARTIFACTS_DIR / "publication_artifacts_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return manifest

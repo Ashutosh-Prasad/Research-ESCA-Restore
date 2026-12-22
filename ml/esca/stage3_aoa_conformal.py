@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
+import math
 from typing import Any
 
 import numpy as np
@@ -104,12 +106,18 @@ def score_aoa(aoa: AOAResult, x_query: np.ndarray) -> tuple[np.ndarray, np.ndarr
 
 
 def finite_sample_conformal_quantile(scores: np.ndarray, alpha: float) -> float:
-    """Finite-sample corrected (1 - alpha)(n + 1)/n conformal quantile."""
-    n = len(scores)
+    """Exact finite-sample ceil((n + 1)(1 - alpha)) conformal order statistic."""
+    arr = np.asarray(scores, dtype=float)
+    n = len(arr)
     if n == 0:
         return 0.5
-    level = min(1.0, ((1.0 - alpha) * (n + 1)) / n)
-    return float(np.quantile(scores, level, method="higher"))
+    s_sorted = np.sort(arr)
+    k = math.ceil(Decimal(n + 1) * (Decimal("1") - Decimal(str(alpha))))
+    if k <= 0:
+        return float(s_sorted[0])
+    if k > n:
+        return float("inf")
+    return float(s_sorted[k - 1])
 
 
 def _build_difficulty_features(

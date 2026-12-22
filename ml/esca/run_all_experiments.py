@@ -37,6 +37,7 @@ def run_all_esca_experiments() -> dict[str, Any]:
     summary = {
         "elapsed_seconds": elapsed,
         "stage0_models": st0["box_cv_osm_fusion_models"],
+        "stage0_calibrated_lgbm_baselines": st0.get("calibrated_lgbm_baselines", {}),
         "stage0_independent_3channel": st0["independent_10m_worldcover_truth_benchmark"],
         "stage0_disagreement_3ch": st0["independent_10m_worldcover_truth_benchmark"]["disagreement_localization_3channel"],
         "stage0_mask_free_3ch": st0["mask_free_soilgrids_sensitivity"],

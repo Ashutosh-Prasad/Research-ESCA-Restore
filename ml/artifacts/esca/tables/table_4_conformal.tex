@@ -10,15 +10,15 @@ UQ Method & Marg. Cov. & Cov. (In-AOA) & Cov. (Out-AOA) & Mean Width & Winkler $
 \midrule
 \multicolumn{8}{l}{\textit{Panel A: Pooled 5-Fold Leak-Isolated Spatial CV ($N=3377$ Cohorts)}} \\
 Raw GPBoost Variance Band & 0.7803 & 0.7770 & 0.7933 & 0.6480 & 1.2434 & 0.06156 & 92.95\% \\
-Standard Split Conformal (MAPIE-style) & 0.9064 & 0.8981 & 0.9389 & 0.7980 & \textbf{1.0055} & \textbf{0.05971} & 100.00\% \\
-Locally Normalized GP-Variance Conformal & 0.9195 & 0.9074 & 0.9665 & 0.8101 & 1.0353 & 0.06026 & 98.49\% \\
-\textbf{ESCA AOA-Weighted Spatial Conformal (Proposed)} & 0.9100 & 0.8989 & 0.9534 & 0.8091 & 1.0127 & 0.06101 & 100.00\% \\
+Standard Split Conformal (MAPIE-style) & 0.9061 & 0.8978 & 0.9389 & 0.7977 & \textbf{1.0055} & \textbf{0.05968} & 100.00\% \\
+Locally Normalized GP-Variance Conformal & 0.9195 & 0.9074 & 0.9665 & 0.8098 & 1.0352 & 0.06025 & 98.49\% \\
+\textbf{ESCA AOA-Weighted Spatial Conformal (Proposed)} & 0.9097 & 0.8985 & 0.9534 & 0.8088 & 1.0127 & 0.06100 & 100.00\% \\
 \midrule
 \multicolumn{8}{l}{\textit{Panel B: Held-Out Spatial Block 4 ($n=808$, Nested Calibration on Blocks 0--3)}} \\
-Raw GPBoost Variance Band & 0.9245 & 0.9238 & 0.9524 & 0.8030 & \textbf{0.9078} & \textbf{0.05378} & 98.89\% \\
-Standard Split Conformal (MAPIE-style) & 0.9418 & 0.9416 & 0.9524 & 0.8438 & 0.9132 & 0.05452 & 100.00\% \\
-Locally Normalized GP-Variance Conformal & 0.9752 & 0.9746 & 1.0000 & 0.8998 & 0.9306 & \textbf{0.05378} & 99.26\% \\
-\textbf{ESCA AOA-Weighted Spatial Conformal (Proposed)} & 0.9468 & 0.9466 & 0.9524 & 0.8491 & 0.9132 & 0.05530 & 100.00\% \\
+Raw GPBoost Variance Band & 0.9245 & 0.9238 & 0.9524 & 0.8030 & \textbf{0.9078} & 0.05378 & 98.89\% \\
+Standard Split Conformal (MAPIE-style) & 0.9418 & 0.9416 & 0.9524 & 0.8430 & 0.9131 & 0.05439 & 100.00\% \\
+Locally Normalized GP-Variance Conformal & 0.9752 & 0.9746 & 1.0000 & 0.8985 & 0.9300 & \textbf{0.05376} & 99.26\% \\
+\textbf{ESCA AOA-Weighted Spatial Conformal (Proposed)} & 0.9468 & 0.9466 & 0.9524 & 0.8485 & 0.9130 & 0.05533 & 100.00\% \\
 \midrule
 \multicolumn{8}{l}{\textit{Panel C: Zero-Shot Leave-One-Country-Out Transfer onto India ($n=134$, Calibration Excludes India)}} \\
 Raw GPBoost Variance Band & 0.9851 & 0.9901 & 0.9697 & 0.7548 & \textbf{0.7670} & 0.02775 & 100.00\% \\
@@ -26,7 +26,7 @@ Standard Split Conformal (MAPIE-style) & 0.9851 & 0.9901 & 0.9697 & 0.8077 & 0.8
 Locally Normalized GP-Variance Conformal & 1.0000 & 1.0000 & 1.0000 & 0.9305 & 0.9305 & \textbf{0.02739} & 100.00\% \\
 \textbf{ESCA AOA-Weighted Spatial Conformal (Proposed)} & 0.9851 & 0.9901 & 0.9697 & 0.8077 & 0.8110 & 0.02777 & 100.00\% \\
 \midrule
-\multicolumn{8}{p{1.02\textwidth}}{\footnotesize Per-block $1-\alpha=0.90$ ESCA coverage: B0=0.838, B1=0.924, B2=0.918, B3=0.896, B4=0.947. Held-out Block 4 at $\alpha=0.20$: ESCA coverage $= 0.8391$ (width $= 0.7218$, Winkler $= 0.8272$; Raw GPBoost $= 0.7265$). AURC integrated unnormalized over coverage $\ge 0.20$.} \\
+\multicolumn{8}{p{1.02\textwidth}}{\footnotesize Per-block $1-\alpha=0.90$ ESCA coverage: B0=0.838, B1=0.920, B2=0.918, B3=0.896, B4=0.947. Held-out Block 4 at $\alpha=0.20$: ESCA coverage $= 0.8391$ (width $= 0.7201$, Winkler $= 0.8270$; Raw GPBoost $= 0.7265$). AURC integrated unnormalized over coverage $\ge 0.20$.} \\
 \bottomrule
 \end{tabular}%
 }

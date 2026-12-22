@@ -211,6 +211,65 @@ def fit_tabular_resnet(
     return np.clip(probs, 1e-4, 1.0 - 1e-4)
 
 
+def _holm_bonferroni(pvals: dict[str, float]) -> dict[str, float]:
+    """Exact Holm-Bonferroni step-down adjusted p-values for a family of hypothesis tests."""
+    m = len(pvals)
+    if m == 0:
+        return {}
+    items = sorted(pvals.items(), key=lambda kv: kv[1])
+    adj: dict[str, float] = {}
+    running_max = 0.0
+    for rank, (key, p) in enumerate(items):
+        val = min(1.0, (m - rank) * float(p))
+        running_max = max(running_max, val)
+        adj[key] = running_max
+    return adj
+
+
+def compute_banin_site_semivariogram_fine(df: pd.DataFrame) -> dict[str, Any]:
+    """Compute fine log-spaced Matheron empirical semivariogram (0-2000 km) over unique sites."""
+    sites = (
+        df.groupby("site_key", as_index=False)
+        .agg({"lat_dec": "first", "lon_dec": "first", "survival_prop": "mean"})
+    )
+    coords = list(zip(sites["lat_dec"], sites["lon_dec"]))
+    vals = sites["survival_prop"].to_numpy()
+    n = len(coords)
+    dists, half_sq = [], []
+    for i in range(n):
+        for j in range(i + 1, n):
+            dists.append(haversine_km(coords[i][0], coords[i][1], coords[j][0], coords[j][1]))
+            half_sq.append(0.5 * ((vals[i] - vals[j]) ** 2))
+    dists_arr = np.array(dists)
+    hsq_arr = np.array(half_sq)
+    sill = float(np.var(vals, ddof=1))
+    edges = [0, 10, 25, 50, 100, 200, 500, 1000, 2000]
+    bins_out: list[dict[str, Any]] = []
+    lags_km: list[float] = []
+    gamma_out: list[float] = []
+    counts_out: list[int] = []
+    for a, b in zip(edges[:-1], edges[1:]):
+        m = (dists_arr >= a) & (dists_arr < b)
+        if m.any():
+            mid = round(0.5 * (a + b), 1)
+            g = round(float(hsq_arr[m].mean()), 5)
+            cnt = int(m.sum())
+            bins_out.append({"lag_min_km": a, "lag_max_km": b, "midpoint_km": mid, "n_pairs": cnt, "gamma": g})
+            lags_km.append(mid)
+            gamma_out.append(g)
+            counts_out.append(cnt)
+    return {
+        "n_sites": n,
+        "sill_variance": round(sill, 5),
+        "edges_km": edges,
+        "midpoints_km": lags_km,
+        "lags_km": lags_km,
+        "semivariance": gamma_out,
+        "pair_counts": counts_out,
+        "bins": bins_out,
+    }
+
+
 def compute_banin_site_semivariogram(df: pd.DataFrame) -> dict[str, Any]:
     """Compute Matheron empirical semivariogram over unique site survival proportions."""
     sites = (
@@ -801,6 +860,14 @@ def _evaluate_split_scheme(
                     "significant_0_05": bool(p_w2 < 0.05),
                 }
 
+    # Apply exact Holm-Bonferroni correction across all baseline comparisons within this CV regime
+    holm_two = _holm_bonferroni({k: v["p_value_two_sided"] for k, v in wilcoxon_tests.items()})
+    holm_one = _holm_bonferroni({k: v["p_value_one_sided"] for k, v in wilcoxon_tests.items()})
+    for k, p_adj2 in holm_two.items():
+        wilcoxon_tests[k]["p_value_two_sided_holm"] = p_adj2
+        wilcoxon_tests[k]["p_value_one_sided_holm"] = holm_one[k]
+        wilcoxon_tests[k]["significant_0_05_holm"] = bool(p_adj2 < 0.05)
+
     out: dict[str, Any] = {
         "evaluated_rows": int(covered.sum()),
         "spatial_separation_km": {
@@ -835,6 +902,7 @@ def run_stage2_and_3_banin() -> dict[str, Any]:
     ensure_directories()
     df = pd.read_parquet(PROCESSED_DIR / "banin_enriched_cohorts.parquet").reset_index(drop=True)
     semivario = compute_banin_site_semivariogram(df)
+    semivario_fine = compute_banin_site_semivariogram_fine(df)
 
     y_raw_audit = df["survival_prop"].to_numpy(dtype=float)
     dur_raw_audit = df["duration_months"].to_numpy(dtype=float)
@@ -1150,6 +1218,7 @@ def run_stage2_and_3_banin() -> dict[str, Any]:
         "data_audit": data_audit,
         "runtime_seconds": timings,
         "semivariogram": semivario,
+        "semivariogram_fine_km": semivario_fine,
         "spatial_block_cv": res_spatial,
         "study_group_cv": res_study,
         "loco_country_cv": res_loco,
@@ -1196,6 +1265,9 @@ def run_auxiliary_cohort_validation() -> dict[str, Any]:
     p_lgb = np.zeros(len(fi))
     p_xgb = np.zeros(len(fi))
     p_lr = np.zeros(len(fi))
+    p_lr_ohe = np.zeros(len(fi))
+    p_lgb_ohe = np.zeros(len(fi))
+    p_xgb_ohe = np.zeros(len(fi))
     col_plot_vars: list[float] = []
     col_species_vars: list[float] = []
 
@@ -1205,7 +1277,7 @@ def run_auxiliary_cohort_validation() -> dict[str, Any]:
         xte = imp.transform(fi.iloc[te][num_cols].astype(float))
 
         sc = StandardScaler()
-        lr = LogisticRegression(C=1.0, max_iter=500)
+        lr = LogisticRegression(C=1.0, max_iter=1000)
         lr.fit(sc.fit_transform(xtr), y_fi[tr])
         p_lr[te] = lr.predict_proba(sc.transform(xte))[:, 1]
 
@@ -1218,6 +1290,23 @@ def run_auxiliary_cohort_validation() -> dict[str, Any]:
         xgb = XGBClassifier(n_estimators=180, learning_rate=0.04, max_depth=5, random_state=PRIMARY_SEED + f_i, eval_metric="logloss", verbosity=0)
         xgb.fit(xtr, y_fi[tr])
         p_xgb[te] = xgb.predict_proba(xte)[:, 1]
+
+        # Symmetric +Species OHE fixed-effect parity controls
+        ohe_sp_fi = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
+        sptr_o = ohe_sp_fi.fit_transform(fi.iloc[tr][["species_key"]].astype(str))
+        spte_o = ohe_sp_fi.transform(fi.iloc[te][["species_key"]].astype(str))
+        xtr_ohe = np.hstack([xtr, sptr_o])
+        xte_ohe = np.hstack([xte, spte_o])
+        sc_ohe = StandardScaler()
+        lr_ohe = LogisticRegression(C=1.0, max_iter=1000)
+        lr_ohe.fit(sc_ohe.fit_transform(xtr_ohe), y_fi[tr])
+        p_lr_ohe[te] = lr_ohe.predict_proba(sc_ohe.transform(xte_ohe))[:, 1]
+        lgb_ohe = LGBMClassifier(n_estimators=180, learning_rate=0.04, max_depth=5, random_state=PRIMARY_SEED + f_i, verbose=-1)
+        lgb_ohe.fit(xtr_ohe, y_fi[tr])
+        p_lgb_ohe[te] = lgb_ohe.predict_proba(xte_ohe)[:, 1]
+        xgb_ohe = XGBClassifier(n_estimators=180, learning_rate=0.04, max_depth=5, random_state=PRIMARY_SEED + f_i, eval_metric="logloss", verbosity=0)
+        xgb_ohe.fit(xtr_ohe, y_fi[tr])
+        p_xgb_ohe[te] = xgb_ohe.predict_proba(xte_ohe)[:, 1]
 
         # Properly specified transferable species RE under plot-group CV (plot RE is collinear with plot treatments)
         sp_tr = fi.iloc[tr][["species_key"]].astype(str).to_numpy()
@@ -1271,13 +1360,20 @@ def run_auxiliary_cohort_validation() -> dict[str, Any]:
         "logistic_regression": _bin_stats(y_fi, p_lr),
         "xgboost": _bin_stats(y_fi, p_xgb),
         "lightgbm": _bin_stats(y_fi, p_lgb),
+        "species_ohe_controls": {
+            "logistic_regression_sp_ohe": _bin_stats(y_fi, p_lr_ohe),
+            "xgboost_sp_ohe": _bin_stats(y_fi, p_xgb_ohe),
+            "lightgbm_sp_ohe": _bin_stats(y_fi, p_lgb_ohe),
+        },
         "esca_gpboost_bernoulli_re": _bin_stats(y_fi, p_gpb),
         "esca_gpboost_collinear_plot_re": _bin_stats(y_fi, p_gpb_collinear),
     }
 
     # 2. Western Ghats (India) Month-12 Cross-Species Generalization from Anamalai Traits + TreeGOER (equal plot OHE parity)
     wg = pd.read_parquet(PROCESSED_DIR / "western_ghats_enriched.parquet")
+    wg_total_rows = int(len(wg))
     wg_sub = wg[wg["month12"].notna()].copy().reset_index(drop=True)
+    wg_dropped_m12 = wg_total_rows - int(len(wg_sub))
     wg_cols = [c for c in ["Wden_final", "seed_size", "ad_ht", "bio01_q50", "bio05_q95", "bio06_q05", "bio12_q50", "bio15_q50", "cmi_q05", "cmi_q95"] if c in wg_sub.columns]
     y_wg12 = (wg_sub["month12"].astype(float) > 0).astype(int).to_numpy()
     sp_groups = wg_sub["species_canonical"].astype(str).to_numpy()
@@ -1298,7 +1394,7 @@ def run_auxiliary_cohort_validation() -> dict[str, Any]:
         xte_eq = np.hstack([xte, pte_ohe])
 
         sc_wg = StandardScaler()
-        lr_wg = LogisticRegression(C=1.0, max_iter=500)
+        lr_wg = LogisticRegression(C=1.0, max_iter=1000)
         lr_wg.fit(sc_wg.fit_transform(xtr_eq), y_wg12[tr])
         p_wg_lr[te] = lr_wg.predict_proba(sc_wg.transform(xte_eq))[:, 1]
 
@@ -1326,6 +1422,8 @@ def run_auxiliary_cohort_validation() -> dict[str, Any]:
         )
     out["western_ghats_cross_species_12m_cv"] = {
         "rows": len(wg_sub),
+        "total_rows_before_month12_filter": wg_total_rows,
+        "dropped_missing_month12_rows": wg_dropped_m12,
         "species": int(wg_sub["species_canonical"].nunique()),
         "plots": int(wg_sub["plot"].nunique()),
         "feature_parity": "plot OHE provided to LogReg/XGB/LGBM; plot+species RE in GPBoost",
@@ -1365,7 +1463,7 @@ def run_auxiliary_cohort_validation() -> dict[str, Any]:
         xte_eq = np.hstack([xte, spte_ohe])
 
         sc = StandardScaler()
-        lr = LogisticRegression(C=1.0, max_iter=500)
+        lr = LogisticRegression(C=1.0, max_iter=1000)
         lr.fit(sc.fit_transform(xtr_eq), y_ch[tr])
         p_ch_lr[te] = lr.predict_proba(sc.transform(xte_eq))[:, 1]
 
@@ -1395,6 +1493,8 @@ def run_auxiliary_cohort_validation() -> dict[str, Any]:
         "rows": len(ch),
         "plots": int(ch["plot.code"].nunique()),
         "species": int(ch["species"].nunique()),
+        "metadata_abstract_species_count": 24,
+        "species_code_note": "Released raw CSV and trait table contain 25 distinct two-letter species codes (incl. ND, family Lauraceae); source Zenodo/Dryad abstract states 24 native species.",
         "location": "Atherton Tableland, Wet Tropics, Queensland, Australia",
         "treegoer_matched_species": 0,
         "feature_parity": "species OHE provided to LogReg/XGB/LGBM; plot.code+species RE in GPBoost",

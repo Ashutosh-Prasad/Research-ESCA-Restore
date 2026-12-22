@@ -28,19 +28,6 @@
       "logloss": 0.31554,
       "ece": 0.048
     },
-    "esca_gpboost_bernoulli_re": {
-      "roc_auc": 0.8083,
-      "brier": 0.09515,
-      "logloss": 0.3093,
-      "ece": 0.0437
-    },
-    "esca_gpboost_collinear_plot_re": {
-      "roc_auc": 0.6234,
-      "brier": 0.10648,
-      "logloss": 0.36145,
-      "ece": 0.0603
-    },
-    "feature_parity": "species OHE added as equal-parity controls alongside no-OHE baselines; transferred species RE in GPBoost",
     "species_ohe_controls": {
       "logistic_regression_sp_ohe": {
         "roc_auc": 0.8556,
@@ -60,10 +47,24 @@
         "logloss": 0.29518,
         "ece": 0.0407
       }
+    },
+    "esca_gpboost_bernoulli_re": {
+      "roc_auc": 0.8079,
+      "brier": 0.0953,
+      "logloss": 0.3097,
+      "ece": 0.0438
+    },
+    "esca_gpboost_collinear_plot_re": {
+      "roc_auc": 0.6234,
+      "brier": 0.10648,
+      "logloss": 0.36145,
+      "ece": 0.0603
     }
   },
   "western_ghats_cross_species_12m_cv": {
     "rows": 4288,
+    "total_rows_before_month12_filter": 5379,
+    "dropped_missing_month12_rows": 1091,
     "species": 103,
     "plots": 8,
     "feature_parity": "plot OHE provided to LogReg/XGB/LGBM; plot+species RE in GPBoost",
@@ -90,14 +91,14 @@
       "brier": 0.18481,
       "logloss": 0.54636,
       "ece": 0.0287
-    },
-    "total_rows_before_month12_filter": 5379,
-    "dropped_missing_month12_rows": 1091
+    }
   },
   "charles_2018_31m_wet_tropics_plot_cv": {
     "rows": 6657,
     "plots": 48,
     "species": 25,
+    "metadata_abstract_species_count": 24,
+    "species_code_note": "Released raw CSV and trait table contain 25 distinct two-letter species codes (incl. ND, family Lauraceae); source Zenodo/Dryad abstract states 24 native species.",
     "location": "Atherton Tableland, Wet Tropics, Queensland, Australia",
     "treegoer_matched_species": 0,
     "feature_parity": "species OHE provided to LogReg/XGB/LGBM; plot.code+species RE in GPBoost",
@@ -121,11 +122,11 @@
       "ece": 0.0586
     },
     "esca_gpboost_bernoulli_re": {
-      "roc_auc": 0.6613,
-      "brier": 0.22597,
-      "logloss": 0.64254,
-      "ece": 0.0435
+      "roc_auc": 0.6614,
+      "brier": 0.22592,
+      "logloss": 0.64243,
+      "ece": 0.0443
     }
   },
-  "runtime_seconds": 81.9
+  "runtime_seconds": 138.1
 }

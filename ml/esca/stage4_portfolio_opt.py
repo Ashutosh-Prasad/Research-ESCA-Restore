@@ -156,6 +156,21 @@ def solve_site_portfolio_nsga2(
     }
 
 
+def _holm_bonferroni(pvals: dict[str, float]) -> dict[str, float]:
+    """Exact Holm-Bonferroni step-down adjusted p-values for a family of hypothesis tests."""
+    m = len(pvals)
+    if m == 0:
+        return {}
+    items = sorted(pvals.items(), key=lambda kv: kv[1])
+    adj: dict[str, float] = {}
+    running_max = 0.0
+    for rank, (key, p) in enumerate(items):
+        val = min(1.0, (m - rank) * float(p))
+        running_max = max(running_max, val)
+        adj[key] = running_max
+    return adj
+
+
 def _eval_strategies_on_sites(
     site_sp: pd.DataFrame,
     multi_sites: list[str],
@@ -282,6 +297,24 @@ def _eval_strategies_on_sites(
             comp[f"{metric}_diff_median"] = round(float(np.median(diff)), 4)
             comp[f"{metric}_p_two_sided"] = p_two
         wilcoxon_vs_esca[baseline] = comp
+    # Holm-Bonferroni corrections: (a) across all 12 tests (3 baselines x 4 metrics), (b) within each metric (3 baselines)
+    fam12_raw = {
+        f"{b}__{m}": wilcoxon_vs_esca[b][f"{m}_p_two_sided"]
+        for b in ("top1_monoculture", "equal_weight_mixture", "point_nsga2_no_conformal")
+        for m in ("realized", "rao", "stress", "shortfall_vs_point")
+    }
+    fam12_adj = _holm_bonferroni(fam12_raw)
+    for b in ("top1_monoculture", "equal_weight_mixture", "point_nsga2_no_conformal"):
+        for m in ("realized", "rao", "stress", "shortfall_vs_point"):
+            wilcoxon_vs_esca[b][f"{m}_p_two_sided_holm_family12"] = fam12_adj[f"{b}__{m}"]
+            wilcoxon_vs_esca[b][f"{m}_significant_0_05_holm_family12"] = bool(fam12_adj[f"{b}__{m}"] < 0.05)
+    for m in ("realized", "rao", "stress", "shortfall_vs_point"):
+        m3_adj = _holm_bonferroni({
+            b: wilcoxon_vs_esca[b][f"{m}_p_two_sided"]
+            for b in ("top1_monoculture", "equal_weight_mixture", "point_nsga2_no_conformal")
+        })
+        for b in ("top1_monoculture", "equal_weight_mixture", "point_nsga2_no_conformal"):
+            wilcoxon_vs_esca[b][f"{m}_p_two_sided_holm_metric3"] = m3_adj[b]
     return summary, wilcoxon_vs_esca, site_details
 
 

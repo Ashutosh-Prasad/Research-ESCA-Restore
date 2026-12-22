@@ -12,12 +12,15 @@ import pandas as pd
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from scipy.optimize import minimize_scalar
 from sklearn.impute import SimpleImputer
+from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     balanced_accuracy_score,
     brier_score_loss,
     f1_score,
+    log_loss,
     roc_auc_score,
 )
 from sklearn.model_selection import GroupKFold
@@ -406,7 +409,7 @@ def _run_independent_eo_eval(
         oof_nc[te_idx] = 1.0 - np.maximum(bel_b, bel_p)
         x_tr_cat = np.hstack([ch_tr[k] for k in channel_specs])
         x_te_cat = np.hstack([ch_te[k] for k in channel_specs])
-        mlp_f = MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=150, random_state=PRIMARY_SEED + fold)
+        mlp_f = MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=800, random_state=PRIMARY_SEED + fold)
         mlp_f.fit(x_tr_cat, y_sub_eo[tr_idx])
         oof_mlp[te_idx] = mlp_f.predict_proba(x_te_cat)[:, 1]
         if LGBMClassifier is not None:
@@ -505,7 +508,7 @@ def run_stage0_benchmark() -> dict[str, Any]:
         # Early-Concatenation MLP baseline (same standardized multi-channel input)
         all_tr = np.hstack([x_tr[k] for k in CHANNEL_SPECS])
         all_te = np.hstack([x_te[k] for k in CHANNEL_SPECS])
-        mlp = MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=150, random_state=PRIMARY_SEED + fold)
+        mlp = MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=800, random_state=PRIMARY_SEED + fold)
         mlp.fit(all_tr, y_osm[tr_idx])
         oof_mlp_p[te_idx] = mlp.predict_proba(all_te)[:, 1]
 
@@ -588,6 +591,52 @@ def run_stage0_benchmark() -> dict[str, Any]:
     }
     panel_c_2ch = _run_independent_eo_eval(sub_df, gkf, two_ch_specs)
 
+    # Nested-city post-hoc calibration controls on LightGBM (Panel B & Panel C1)
+    calibrated_lgbm_baselines: dict[str, Any] = {}
+    if LGBMClassifier is not None:
+        y_sub_eo = sub_df["eo_independent_label"].astype(int).to_numpy()
+        sub_groups = sub_df["region_name"].astype(str).to_numpy()
+        for cal_key, cal_specs, cal_nomask in (
+            ("panel_b_3ch_with_masks", noncircular_specs, set()),
+            ("panel_c1_3ch_mask_free", maskfree_specs, {"soil_uncertainty"}),
+        ):
+            oof_temp = np.zeros(len(sub_df))
+            oof_platt = np.zeros(len(sub_df))
+            oof_iso = np.zeros(len(sub_df))
+            for fold, (tr_idx, te_idx) in enumerate(gkf.split(sub_df, y_sub_eo, sub_groups)):
+                ch_tr_c, ch_te_c, _ = prepare_channel_tensors(
+                    sub_df, tr_idx, te_idx, channel_specs=cal_specs, no_missing_flag_channels=cal_nomask
+                )
+                xtr_c = np.hstack([ch_tr_c[k] for k in cal_specs])
+                xte_c = np.hstack([ch_te_c[k] for k in cal_specs])
+                inner_tr, inner_cal = next(GroupKFold(n_splits=3).split(xtr_c, y_sub_eo[tr_idx], sub_groups[tr_idx]))
+                clf_in = LGBMClassifier(n_estimators=200, learning_rate=0.05, random_state=PRIMARY_SEED + fold, verbose=-1)
+                clf_in.fit(xtr_c[inner_tr], y_sub_eo[tr_idx][inner_tr])
+                p_in = np.clip(clf_in.predict_proba(xtr_c[inner_cal])[:, 1], 1e-6, 1.0 - 1e-6)
+                l_in = np.log(p_in / (1.0 - p_in))
+                y_in = y_sub_eo[tr_idx][inner_cal]
+                res_t = minimize_scalar(
+                    lambda t: log_loss(y_in, 1.0 / (1.0 + np.exp(-l_in / t))),
+                    bounds=(0.2, 10.0),
+                    method="bounded",
+                )
+                t_opt = float(res_t.x)
+                platt_clf = LogisticRegression(C=100.0, max_iter=1000).fit(l_in.reshape(-1, 1), y_in)
+                iso_reg = IsotonicRegression(out_of_bounds="clip").fit(p_in, y_in)
+
+                clf_full = LGBMClassifier(n_estimators=200, learning_rate=0.05, random_state=PRIMARY_SEED + fold, verbose=-1)
+                clf_full.fit(xtr_c, y_sub_eo[tr_idx])
+                p_te_c = np.clip(clf_full.predict_proba(xte_c)[:, 1], 1e-6, 1.0 - 1e-6)
+                l_te_c = np.log(p_te_c / (1.0 - p_te_c))
+                oof_temp[te_idx] = 1.0 / (1.0 + np.exp(-l_te_c / t_opt))
+                oof_platt[te_idx] = platt_clf.predict_proba(l_te_c.reshape(-1, 1))[:, 1]
+                oof_iso[te_idx] = iso_reg.predict(p_te_c)
+            calibrated_lgbm_baselines[cal_key] = {
+                "temp_scaled": _cls_metrics(y_sub_eo, oof_temp),
+                "platt": _cls_metrics(y_sub_eo, oof_platt),
+                "isotonic": _cls_metrics(y_sub_eo, oof_iso),
+            }
+
     elapsed_s = round(time.perf_counter() - t0, 2)
     report = {
         "dataset": "ml/esca/processed/stage0_eo_plantability.parquet",
@@ -595,6 +644,7 @@ def run_stage0_benchmark() -> dict[str, Any]:
         "runtime_seconds": elapsed_s,
         "cv_protocol": "4-Fold Spatial Box GroupKFold across 12 Indian cities (no city leaks across train/test)",
         "soilgrids_mask_audit": soil_mask_audit,
+        "calibrated_lgbm_baselines": calibrated_lgbm_baselines,
         "box_cv_osm_fusion_models": {
             "description": "Panel A: 4-channel consistency sanity check against OSM plantableLabel target (plus EO conflict extraction)",
             "fixed_vote_reference_075_085_090": _cls_metrics(y_osm, fixed_vote_p),

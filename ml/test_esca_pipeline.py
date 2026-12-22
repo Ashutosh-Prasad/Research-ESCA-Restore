@@ -113,6 +113,13 @@ class EscaPipelineInvariantsTest(unittest.TestCase):
         q = finite_sample_conformal_quantile(np.linspace(0.0, 1.0, 100), alpha=0.10)
         self.assertTrue(0.89 <= q <= 0.92)
 
+        # Exact finite-sample ceil((n+1)(1-alpha)) order-statistic checks
+        self.assertEqual(finite_sample_conformal_quantile(np.arange(1, 20, dtype=float), alpha=0.10), 18.0)
+        self.assertEqual(finite_sample_conformal_quantile(np.arange(1, 100, dtype=float), alpha=0.10), 90.0)
+        self.assertEqual(finite_sample_conformal_quantile(np.arange(1, 101, dtype=float), alpha=0.10), 91.0)
+        self.assertEqual(finite_sample_conformal_quantile(np.arange(1, 2570, dtype=float), alpha=0.10), 2313.0)
+        self.assertEqual(finite_sample_conformal_quantile(np.arange(1, 6, dtype=float), alpha=0.05), float("inf"))
+
         # Nested-CV conformal calibrator with normalized AOA DI ratio
         cal = fit_esca_conformal_calibrator(
             y_cal=np.clip(0.65 + rng.normal(0.0, 0.12, 80), 0.0, 1.0),
@@ -192,6 +199,14 @@ class EscaPipelineInvariantsTest(unittest.TestCase):
         })
         with self.assertRaises(ValueError):
             solve_site_portfolio_nsga2(bad_df, w_max=0.45, seed=42)
+
+    def test_holm_bonferroni_stepdown_adjustment(self):
+        from ml.esca.stage2_survival_models import _holm_bonferroni
+        adj = _holm_bonferroni({"a": 0.01, "b": 0.04, "c": 0.03, "d": 0.20})
+        self.assertAlmostEqual(adj["a"], 0.04, places=12)
+        self.assertAlmostEqual(adj["c"], 0.09, places=12)
+        self.assertAlmostEqual(adj["b"], 0.09, places=12)
+        self.assertAlmostEqual(adj["d"], 0.20, places=12)
 
 
 if __name__ == "__main__":
