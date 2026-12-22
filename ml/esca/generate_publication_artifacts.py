@@ -798,10 +798,10 @@ def generate_figures() -> list[str]:
     # ------------------------------------------------------------------
     fig, axes = plt.subplots(1, 3, figsize=(13.8, 4.9))
     strat_specs = [
-        ("top1_monoculture", "Top-1\nMono.", "#d95f02", "X", (12, 10)),
-        ("equal_weight_mixture", "Equal-\nWeight", "#7570b3", "s", (-48, -22)),
-        ("point_nsga2_no_conformal", "Point\nNSGA-II", "#e7298a", "^", (-46, 12)),
-        ("esca_conformal_nsga2_wmax45", "ESCA\nConf.-LCB", "#1b4965", "o", (-62, -26)),
+        ("top1_monoculture", "Top-1\nMono.", "#d95f02", "X", (16, -2)),
+        ("equal_weight_mixture", "Equal-\nWeight", "#7570b3", "s", (-64, -28)),
+        ("point_nsga2_no_conformal", "Point\nNSGA-II", "#e7298a", "^", (-74, 16)),
+        ("esca_conformal_nsga2_wmax45", "ESCA\nConf.-LCB", "#1b4965", "o", (-112, 2)),
     ]
     xs_pt, ys_pt = [], []
     for key, label, color, marker, offset in strat_specs:
@@ -819,7 +819,8 @@ def generate_figures() -> list[str]:
             fontweight="bold" if key == "esca_conformal_nsga2_wmax45" else "normal",
             arrowprops=dict(arrowstyle="-", color="#627d98", lw=0.8),
         )
-    axes[0].set_xlim(-0.05, max(xs_pt) + 0.06)
+    axes[0].set_xlim(-0.05, max(xs_pt) + 0.08)
+    axes[0].set_ylim(min(ys_pt) - 0.0055, max(ys_pt) + 0.0055)
     axes[0].set_ylim(min(ys_pt) - 0.006, max(ys_pt) + 0.006)
     axes[0].set_xlabel("Rao Functional-Trait Complementarity $\\uparrow$")
     axes[0].set_ylabel("Mean Realized Survival $\\uparrow$")

@@ -1,0 +1,7 @@
+* text=auto
+ml/artifacts/esca/runtime/** binary
+*.pt binary
+*.pkl binary
+*.gpb binary
+*.parquet binary
+*.png binary

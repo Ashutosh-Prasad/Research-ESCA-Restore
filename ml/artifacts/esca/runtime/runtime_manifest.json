@@ -1,9 +1,9 @@
 {
   "stage0_model_sha256": "c17da23517cd5dbcd303206e69c5f14bc486f288b7817223dc0073b9992130a8",
   "stage0_preprocessors_sha256": "0b9eb679c2c5b2d32bff2207a615a00e7966cacb539728903fba6ae57d666cf4",
-  "gpboost_model_sha256": "1baae72d1d7b28b9334d9b2fd6cc874125d134a20a0df0c05acc59a013d3d923",
+  "gpboost_model_sha256": "54403d6d501ab7908ba97aa3b4d7dcca1c2c69ad2726eedd2788b67a2ec0b818",
   "survival_runtime_pack_sha256": "256a716e831b6adaa8eaffdec61fbf06aecfb831a39232ee7994393945519dde",
-  "species_db_sha256": "36bc5c6278264dd0cf6838f21044e8e4ac7624c8240f42d002f121956a69dab0",
+  "species_db_sha256": "a01034b236566775dc5365315c0a88535dc1501728117e4bfae07440b0ccf613",
   "stage0_channels": [
     "osm",
     "soil_uncertainty",

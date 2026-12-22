@@ -122,7 +122,8 @@ def json_sanitize(obj: Any) -> Any:
 
 
 def write_json(path: Path, payload: Any) -> None:
-    """Write strict RFC-8259 JSON without NaN/Infinity tokens."""
+    """Write strict RFC-8259 JSON without NaN/Infinity tokens using LF line endings."""
     path.parent.mkdir(parents=True, exist_ok=True)
     sanitized = json_sanitize(payload)
-    path.write_text(json.dumps(sanitized, indent=2, allow_nan=False), encoding="utf-8")
+    with path.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(sanitized, indent=2, allow_nan=False))
