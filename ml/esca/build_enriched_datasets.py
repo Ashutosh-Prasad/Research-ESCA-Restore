@@ -309,12 +309,14 @@ def build_banin_enriched_dataset(cache: GeoApiCache) -> dict[str, Any]:
         )
         if c in df.columns
     }
+    named_species = df["species_canonical"].fillna("").astype(str).str.strip()
     return {
         "rows": len(df),
         "unique_sites": int(df["site_key"].nunique()),
         "unique_studies": int(df["study"].nunique()),
         "unique_countries": int(df["country"].nunique()),
-        "unique_species": int(df["species_canonical"].nunique()),
+        "unique_species": int(named_species[named_species != ""].nunique()),
+        "unresolved_or_empty_species_rows": int((named_species == "").sum()),
         "treegoer_row_match_rate": round(float(df["treegoer_matched"].mean()), 4),
         "soilgrids_row_coverage": round(float(df["soil_phh2o_mean"].notna().mean()), 4),
         "chelsa_row_coverage": round(float(df["clim_temp_mean_c"].notna().mean()), 4),

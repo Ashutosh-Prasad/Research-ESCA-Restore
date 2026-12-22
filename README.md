@@ -1,15 +1,15 @@
 # ESCA-Restore: Reproducible Research Codebase
 
-Official companion repository (release `v1.0.2-esca-restore`) for:
+Official companion repository (release `v1.0.3-esca-restore`) for:
 
 > **ESCA-Restore: Evidential Multi-Source Screening, Hierarchical Spatio-Taxonomic Survival Modeling, and Conformal-LCB Portfolio Optimization for Forest Restoration**  
 > Ashutosh Prasad, Priyan Mishra, and Jagadeesh Gopal  
 > School of Computer Science Engineering and Information Systems, Vellore Institute of Technology, Vellore 632014, India
 
-All experiments use strictly public, open-access empirical datasets and unauthenticated geospatial APIs (zero synthetic datasets, no zero-stress imputation in Stage 4, zero hidden runtime mocks). Runtime artifacts under `ml/artifacts/esca/runtime/` are locked as `binary` via `.gitattributes` so their SHA-256 digests match identically across Windows, Linux, macOS, and GitHub archives.
+All experiments use strictly public, open-access empirical datasets and unauthenticated geospatial APIs (zero synthetic datasets, no stress values imputed in Stage 4 (Rao-distance traits use within-site median imputation, with zero only when an entire trait is missing at that site), zero hidden runtime mocks). Runtime artifacts under `ml/artifacts/esca/runtime/` are locked as `binary` via `.gitattributes` so their SHA-256 digests match identically across Windows, Linux, macOS, and GitHub archives.
 
 
-> **Operational Research-Mode Gates (`v1.0.2-esca-restore`):** Live scoring requires all three fail-closed flags (`ml.suitability.enabled`, `real-outcome-validation.approved`, `real-outcome-validation.dataset-validated`) to be `true`; `plantation.legacy-rule-fallback.enabled` and `plantation.custom-plants.enabled` both default to `false` (returning `ML_UNAVAILABLE_BLOCKED` with `score=0.0`). Species absent from the locked 752-entry runtime DB (`27/42` of `plants.json`, flagged via `runtimeIndexed`) always force `DEFER_FIELD_AUDIT`.
+> **Operational Research-Mode Gates (`v1.0.3-esca-restore`):** Live scoring requires all three fail-closed flags (`ml.suitability.enabled`, `real-outcome-validation.approved`, `real-outcome-validation.dataset-validated`) to be `true`; `plantation.legacy-rule-fallback.enabled` and `plantation.custom-plants.enabled` both default to `false` (returning `ML_UNAVAILABLE_BLOCKED` with `score=0.0`). Species absent from the locked 752-entry runtime DB (`15/42` absent; `27/42` indexed via `runtimeIndexed=true`) always force `DEFER_FIELD_AUDIT`, and Stage 4 is an offline retrospective benchmark (the Java portfolio caller blocks until sourced climate-extreme stress inputs are provided).
 
 ---
 
@@ -19,7 +19,7 @@ All experiments use strictly public, open-access empirical datasets and unauthen
 # 1. Install exact pinned environment (Python 3.13)
 python -m pip install -r requirements.lock
 
-# 2. Verify LF-locked SHA-256 runtime & ESCA unit/math/API tests (17 tests)
+# 2. Verify LF-locked SHA-256 runtime & ESCA unit/math/API tests (18 tests)
 PYTHONPATH=. python -m unittest ml.test_esca_pipeline ml.test_esca_math ml.test_esca_api -v
 
 # 3. Start fail-closed Flask ML service (HTTP 503 if any SHA-256 digest mismatches)
@@ -73,4 +73,4 @@ python -m ml.esca.train_production_artifacts
 ---
 
 ## Citation & License
-Released under the MIT License (`LICENSE`). Tag `v1.0.2-esca-restore` pins the exact submission release. Code and artifacts are provided strictly for reproducible scientific evaluation.
+Released under the MIT License (`LICENSE`). Tag `v1.0.3-esca-restore` pins the exact submission release. Code and artifacts are provided strictly for reproducible scientific evaluation.

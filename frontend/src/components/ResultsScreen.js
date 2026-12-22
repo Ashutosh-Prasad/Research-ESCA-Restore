@@ -18,6 +18,18 @@ function surfaceTypeColor(surfaceType) {
   }
 }
 
+function hasBlockedEscaScoring(result) {
+  return (result?.segmentFeasibilityMap || []).some(
+    segment => ['ML_UNAVAILABLE_BLOCKED', 'DEFER_FIELD_AUDIT'].includes(segment.threeWayDecision)
+  );
+}
+
+function compatibilityScoreLabel(result) {
+  return hasBlockedEscaScoring(result)
+    ? 'ESCA ML Unavailable — Compatibility Proxy'
+    : 'Rule-Based Compatibility Proxy';
+}
+
 export function ResultsScreen({ results, onBack, onChat }) {
   const [tab, setTab] = useState('overview');
   const [selectedPlants, setSelectedPlants] = useState([]);
@@ -43,7 +55,7 @@ export function ResultsScreen({ results, onBack, onChat }) {
     : (filteredExplain ? [...filteredExplain].sort((a, b) => b.averageScore - a.averageScore)[0] : null);
 
   const hasCalibratedEscaPrimary = (primaryResult?.segmentFeasibilityMap || []).some(
-    m => m.conformal90Lower != null && m.threeWayDecision && m.threeWayDecision !== 'RULE_ONLY' && m.threeWayDecision !== 'BLOCKED_UNVERIFIED'
+    m => m.conformal90Lower != null && m.threeWayDecision === 'RECOMMEND'
   );
 
   const tabs = [
@@ -71,7 +83,7 @@ export function ResultsScreen({ results, onBack, onChat }) {
     rows.push([
       'Plant',
       'Avg Score',
-      hasCalibratedEscaPrimary ? 'Expected Surviving Stems (24 mo)' : 'Rule-Only Stem Compatibility (Proxy)',
+      hasCalibratedEscaPrimary ? 'Expected Surviving Stems (24 mo)' : compatibilityScoreLabel(primaryResult),
       'Feasible Segments',
       'Total Segments',
     ]);
@@ -249,7 +261,7 @@ export function ResultsScreen({ results, onBack, onChat }) {
             <span className="summary-label">
               {hasCalibratedEscaPrimary
                 ? 'Expected Surviving Stems (24 mo)'
-                : 'Rule-Only Stem Compatibility'}
+                : compatibilityScoreLabel(primaryResult)}
             </span>
             <span className="summary-value">{(primaryResult.yieldEstimate || 0).toFixed(0)} stems</span>
           </div>
@@ -292,15 +304,18 @@ function YieldTab({ result, segments }) {
   });
 
   const hasCalibratedEsca = (result?.segmentFeasibilityMap || []).some(
-    m => m.conformal90Lower != null && m.threeWayDecision && m.threeWayDecision !== 'RULE_ONLY'
+    m => m.conformal90Lower != null && m.threeWayDecision === 'RECOMMEND'
   );
+  const scoreLabel = compatibilityScoreLabel(result);
 
   return (
     <div>
       <p className="tab-desc">
         {hasCalibratedEsca
           ? 'Detailed planting density and 24-month calibrated surviving stem estimates per segment.'
-          : 'Detailed planting density and rule-based compatibility estimates (calibrated ESCA ML disabled).'}
+          : hasBlockedEscaScoring(result)
+            ? 'Calibrated ESCA scoring is unavailable; displayed values are compatibility-only proxies.'
+            : 'Detailed planting density and rule-based compatibility estimates.'}
       </p>
       <div className="yield-summary" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 20 }}>
         <div className="summary-card" style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: 6, padding: 12 }}>
@@ -309,7 +324,7 @@ function YieldTab({ result, segments }) {
         </div>
         <div className="summary-card" style={{ background: '#fef3c7', border: '1px solid #fcd34d', borderRadius: 6, padding: 12 }}>
           <div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>
-            {hasCalibratedEsca ? 'Expected Surviving Stems (24 mo)' : 'Rule-Only Stem Compatibility'}
+            {hasCalibratedEsca ? 'Expected Surviving Stems (24 mo)' : scoreLabel}
           </div>
           <div style={{ fontSize: 20, fontWeight: 'bold', color: '#f59e0b' }}>{totalYield.toFixed(0)} stems</div>
         </div>
@@ -368,6 +383,7 @@ function OverviewTab({ result, segments, evaluate, hasCalibratedEsca }) {
   const total = segs.length;
   const pct = total > 0 ? Math.round(good / total * 100) : 0;
   const score = result.averageScore || 0;
+  const scoreLabel = compatibilityScoreLabel(result);
 
   const allSegs = segments || [];
   const blockedCount = allSegs.filter(s => s.recommendationBlocked || (s.dataOrigin || '').toUpperCase() !== 'REAL').length;
@@ -440,9 +456,9 @@ function OverviewTab({ result, segments, evaluate, hasCalibratedEsca }) {
       </div>
 
       <div className="ov-card">
-        <h4>{hasCalibratedEsca ? 'Expected Surviving Stems' : 'Rule-Only Stem Compatibility'}</h4>
+        <h4>{hasCalibratedEsca ? 'Expected Surviving Stems' : scoreLabel}</h4>
         <div className="yield-num">{(result.yieldEstimate || 0).toFixed(0)}</div>
-        <p>{hasCalibratedEsca ? 'expected surviving stems (24 mo)' : 'rule-based compatibility index (calibrated ESCA ML disabled)'}</p>
+        <p>{hasCalibratedEsca ? 'expected surviving stems (24 mo)' : 'Compatibility-only proxy; not an expected survival estimate.'}</p>
       </div>
 
       <div className="ov-card">

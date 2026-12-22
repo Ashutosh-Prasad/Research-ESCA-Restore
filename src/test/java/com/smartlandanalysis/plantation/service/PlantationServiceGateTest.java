@@ -13,7 +13,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
@@ -145,16 +144,15 @@ class PlantationServiceGateTest {
     }
 
     @Test
-    void optimizePortfolioSendsOnlyRuntimeIndexedSpecies() {
+    void optimizePortfolioFailsClosedUntilValidatedStressInputsAreAvailable() {
         LandSegmentRepository repo = mock(LandSegmentRepository.class);
         when(repo.findByLandPlotIdAndActiveTrue(7L)).thenReturn(List.of(realPlantableSegment()));
 
-        AtomicReference<List<String>> captured = new AtomicReference<>();
+        AtomicBoolean called = new AtomicBoolean(false);
         MLService ml = new MLService() {
             @Override
             public Map<String, Object> optimizePortfolio(LandSegment s, List<String> candidates, double wMax) {
-                captured.set(candidates);
-                assertEquals(0.45, wMax, 1e-9);
+                called.set(true);
                 return Map.of("allocation", List.of());
             }
         };
@@ -165,11 +163,11 @@ class PlantationServiceGateTest {
         ReflectionTestUtils.setField(gate, "realOutcomeDatasetValidated", true);
 
         PlantationService svc = buildService(repo, ml, gate, false);
-        svc.optimizeMultiSpeciesPortfolio(7L, 0.45);
+        Map<String, Object> response = svc.optimizeMultiSpeciesPortfolio(7L, 0.45);
 
-        assertNotNull(captured.get());
-        assertEquals(27, captured.get().size(), "Only the 27 runtime-indexed species should be sent");
-        assertFalse(captured.get().contains("Dalbergia sissoo"));
-        assertTrue(captured.get().contains("Tectona grandis"));
+        assertEquals("PORTFOLIO_STRESS_INPUTS_UNAVAILABLE", response.get("status"));
+        assertEquals(List.of(), response.get("allocation"));
+        assertTrue(String.valueOf(response.get("message")).contains("P10 precipitation"));
+        assertFalse(called.get(), "The Flask optimizer must not receive fabricated or incomplete stress inputs");
     }
 }

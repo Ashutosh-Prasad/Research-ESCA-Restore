@@ -90,4 +90,22 @@ class HybridScoringEngineTest {
         urban.setPlantableAreaFraction(0.0);
         assertEquals(0.0, engine.scoreWithEscaSurvival(urban, pred), 1e-9);
     }
+
+    @Test
+    void escaSurvivalScoringDoesNotScoreUnindexedOrDeferredSpecies() {
+        HybridScoringEngine engine = new HybridScoringEngine(new SuitabilityScoringEngine(), new MLService());
+        LandSegment safe = new LandSegment();
+        safe.setSurfaceType("PLANTABLE");
+        safe.setPlantableAreaFraction(0.85);
+
+        MLService.EscaSurvivalPrediction unindexed = new MLService.EscaSurvivalPrediction(
+                "Dalbergia sissoo", false, 0.80, 80.0, 0.70, 0.90, 0.20, true, "DEFER_FIELD_AUDIT"
+        );
+        MLService.EscaSurvivalPrediction deferred = new MLService.EscaSurvivalPrediction(
+                "Tectona grandis", true, 0.80, 80.0, 0.40, 0.90, 0.80, false, "DEFER_FIELD_AUDIT"
+        );
+
+        assertEquals(0.0, engine.scoreWithEscaSurvival(safe, unindexed), 1e-9);
+        assertEquals(0.0, engine.scoreWithEscaSurvival(safe, deferred), 1e-9);
+    }
 }

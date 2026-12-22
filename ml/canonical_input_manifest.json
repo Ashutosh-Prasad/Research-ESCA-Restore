@@ -1,8 +1,8 @@
 {
   "manifest_version": "3.0.0",
-  "generated_at": "2026-12-18T10:15:00Z",
-  "description": "Cryptographic bindings for verified non-synthetic ESCA-Restore inputs.",
-  "governance": "Zero synthetic tolerance. Only verifiable open-access empirical datasets and curated TreeGOER/ICFRE references are registered.",
+  "generated_at": "2026-12-22T22:47:42Z",
+  "description": "SHA-256 bindings for declared ESCA-Restore inputs; hashes verify bytes, not scientific validity or provenance.",
+  "governance": "Intended to register open-access empirical inputs and curated references; the manifest is not a substitute for source verification.",
   "canonical_inputs": {
     "plantability_dataset.csv": {
       "rel_path": "ml/plantability_dataset.csv",
@@ -22,11 +22,11 @@
     },
     "plants.json": {
       "rel_path": "src/main/resources/plants.json",
-      "sha256": "83af7f7c7b459188ff0b18c1a034e3b58f9deb4d3cc2e081448e7b81ff0c703f",
-      "size_bytes": 38022,
+      "sha256": "44b3d8da1a02b5da2d362463cc31e3007c2c82fc13af25a0c3a434f81c308453",
+      "size_bytes": 37821,
       "taxa_count": 42,
-      "evidence_class": "Class B (TreeGOER + FAO/ICAR Agronomic Reference)",
-      "scientific_role": "Runtime plant profiles reconciled with TreeGOER CHELSA v2.1 empirical occurrence quantiles for woody species."
+      "evidence_class": "Class B (38/42 TreeGOER matched; 27/42 runtime indexed)",
+      "scientific_role": "Runtime plant profiles reconciled with TreeGOER CHELSA v2.1 empirical occurrence quantiles where matched; unindexed profiles fail closed."
     }
   }
 }

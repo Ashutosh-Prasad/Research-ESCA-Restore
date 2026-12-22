@@ -125,7 +125,10 @@ public class HybridScoringEngine {
      */
     public double scoreWithEscaSurvival(LandSegment segment,
                                         MLService.EscaSurvivalPrediction prediction) {
-        if (prediction == null || hasHardNonPlantableVeto(segment)) {
+        if (prediction == null
+                || !prediction.treegoerMatched()
+                || !"RECOMMEND".equals(prediction.threeWayDecision())
+                || hasHardNonPlantableVeto(segment)) {
             return 0.0;
         }
         return Math.max(0.0, Math.min(100.0, prediction.survivalScore100()));

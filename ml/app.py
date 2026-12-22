@@ -16,6 +16,7 @@ Fail-closed inference microservice backed strictly by SHA-256 verified ESCA-Rest
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 from pathlib import Path
@@ -140,8 +141,25 @@ def esca_optimize_portfolio():
         return jsonify({"error": "Invalid JSON body"}), 400
 
     candidate_species = data.get("candidateSpecies")
-    w_max = float(data.get("wMax") or 0.45)
-    duration_months = float(data.get("durationMonths") or 24.0)
+    if candidate_species is not None and (
+        not isinstance(candidate_species, list)
+        or not candidate_species
+        or any(not isinstance(species, str) or not species.strip() for species in candidate_species)
+    ):
+        return jsonify({"error": "candidateSpecies must be a non-empty list of species names"}), 400
+    try:
+        raw_w_max = data.get("wMax", 0.45)
+        raw_duration_months = data.get("durationMonths", 24.0)
+        if isinstance(raw_w_max, bool) or isinstance(raw_duration_months, bool):
+            raise ValueError("Boolean values are not valid numeric inputs")
+        w_max = float(raw_w_max)
+        duration_months = float(raw_duration_months)
+    except (TypeError, ValueError, OverflowError) as exc:
+        return jsonify({"error": f"Invalid portfolio numeric input: {exc}"}), 400
+    if not math.isfinite(w_max) or not 0.0 < w_max <= 1.0:
+        return jsonify({"error": "wMax must be finite and in the interval (0, 1]"}), 400
+    if not math.isfinite(duration_months) or duration_months <= 0.0:
+        return jsonify({"error": "durationMonths must be finite and greater than zero"}), 400
     try:
         res = esca_bundle.optimize_portfolio(
             site_env=data,
@@ -150,7 +168,10 @@ def esca_optimize_portfolio():
             duration_months=duration_months,
         )
         return jsonify(res)
+    except ValueError as exc:
+        return jsonify({"error": f"Invalid portfolio request: {exc}"}), 422
     except Exception as exc:
+        app.logger.exception("Portfolio optimization failed")
         return jsonify({"error": f"Portfolio optimization failed: {exc}"}), 500
 
 

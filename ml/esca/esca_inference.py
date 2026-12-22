@@ -334,6 +334,28 @@ class EscaRuntimeBundle:
         duration_months: float = 24.0,
     ) -> dict[str, Any]:
         """Compute Pareto Conformal-LCB NSGA-II multi-species restoration mixture."""
+        if not isinstance(site_env, dict):
+            raise ValueError("Site environment must be a JSON object.")
+        if candidate_species is not None and (
+            not isinstance(candidate_species, list)
+            or not candidate_species
+            or any(not isinstance(species, str) or not species.strip() for species in candidate_species)
+        ):
+            raise ValueError("candidate_species must be a non-empty list of species names.")
+        if (
+            isinstance(w_max, bool)
+            or not isinstance(w_max, (int, float, np.number))
+            or not np.isfinite(w_max)
+            or not 0.0 < w_max <= 1.0
+        ):
+            raise ValueError("w_max must be finite and in the interval (0, 1].")
+        if (
+            isinstance(duration_months, bool)
+            or not isinstance(duration_months, (int, float, np.number))
+            or not np.isfinite(duration_months)
+            or duration_months <= 0.0
+        ):
+            raise ValueError("duration_months must be finite and greater than zero.")
         pool = candidate_species or sorted(self.species_db.keys())[:25]
         rows = []
         excluded_missing_stress: list[str] = []
@@ -462,20 +484,14 @@ def _physical_eo_observation_bpa(
 
 def _extract_portfolio_stress(site_env: dict[str, Any], sp_meta: dict[str, Any]) -> dict[str, float | None]:
     """Compute species-specific standardized heat, drought, and CMI exceedance signals (None if quantiles missing)."""
-    t_mean = _first_num(site_env, "clim_temp_mean_c", "temperature")
     t_max = _f(site_env.get("clim_temp_warmest_max_c"))
-    t_max_eff = t_max if t_max is not None else t_mean
-    t90 = _first_num(site_env, "power_p90_tmax_warmest_c", "clim_temp_warmest_max_c", "temperature")
+    t90 = _first_num(site_env, "power_p90_tmax_warmest_c", "clim_temp_warmest_max_c")
     p_ann = _first_num(site_env, "clim_precip_annual_mm", "rainfall")
-    p10 = _first_num(site_env, "power_p10_precip_mm", "clim_precip_annual_mm", "rainfall")
-    et0 = _first_num(site_env, "power_et0_annual_mm", "clim_pet_annual_mm")
-    cmi = cmi_willmott(p_ann, et0) if (p_ann is not None and et0 is not None) else _f(site_env.get("clim_cmi"))
-    cmi10 = _first_num(site_env, "power_p10_cmi")
-    if cmi10 is None:
-        cmi10 = cmi
+    p10 = _f(site_env.get("power_p10_precip_mm"))
+    cmi10 = _f(site_env.get("power_p10_cmi"))
 
     z05, _, _ = standardized_niche_margin(
-        t_max_eff, sp_meta.get("bio05_q25"), sp_meta.get("bio05_q50"), sp_meta.get("bio05_q75"),
+        t_max, sp_meta.get("bio05_q25"), sp_meta.get("bio05_q50"), sp_meta.get("bio05_q75"),
         sp_meta.get("bio05_q05"), sp_meta.get("bio05_q95"),
     )
     z12, _, _ = standardized_niche_margin(
@@ -500,10 +516,6 @@ def _extract_portfolio_stress(site_env: dict[str, Any], sp_meta: dict[str, Any])
     if cmi10 is not None and c_q05 is not None and c_q95 is not None:
         cmi_span = max(float(c_q95) - float(c_q05), 0.05)
         cmi_ex = max(0.0, (float(c_q05) - float(cmi10)) / cmi_span)
-    elif cmi10 is None and c_q05 is not None and c_q95 is not None:
-        # Fallback to zero ONLY when live API caller omits ET0/CMI while species envelope itself is valid
-        cmi_ex = 0.0
-
     return {
         "niche_z_bio05": None if z05 is None else float(z05),
         "niche_z_bio12": None if z12 is None else float(z12),

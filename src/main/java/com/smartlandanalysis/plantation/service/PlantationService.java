@@ -40,7 +40,7 @@ import java.util.stream.Collectors;
  *   getGlobalRanking            → all plants ranked by average score across all segments
  *   getOptimizedPlan            → top plants with density, surviving-stem proxy, spacing
  *   getExplainablePlan          → full explanation per plant + feasibility & AOA map
- *   optimizeMultiSpeciesPortfolio → Stage 4 Conformal-LCB NSGA-II portfolio allocation
+ *   optimizeMultiSpeciesPortfolio → Stage 4 allocation only when validated stress inputs are available
  */
 @Service
 public class PlantationService {
@@ -517,9 +517,7 @@ public class PlantationService {
         );
     }
 
-    /**
-     * Mode 6 (ESCA-Restore Stage 4): Multi-species Pareto Conformal-LCB portfolio optimization.
-     */
+    /** Mode 6 (ESCA-Restore Stage 4): blocks allocation until validated climate-extreme inputs are available. */
     public Map<String, Object> optimizeMultiSpeciesPortfolio(Long landPlotId, double wMax) {
         List<LandSegment> segments = requireSegments(landPlotId);
         List<LandSegment> plantable = segments.stream()
@@ -544,28 +542,12 @@ public class PlantationService {
             );
         }
 
-        // Build representative plantable site climate/terrain centroid across safe segments
-        LandSegment rep = new LandSegment();
-        rep.setTemperature(plantable.stream().mapToDouble(LandSegment::getTemperature).average().orElse(25.0));
-        rep.setRainfall(plantable.stream().mapToDouble(LandSegment::getRainfall).average().orElse(1100.0));
-        rep.setElevation(plantable.stream().mapToDouble(LandSegment::getElevation).average().orElse(300.0));
-        rep.setSlope(plantable.stream().mapToDouble(LandSegment::getSlope).average().orElse(4.0));
-        rep.setVegetationIndex(plantable.stream().mapToDouble(LandSegment::getVegetationIndex).average().orElse(0.45));
-
-        List<String> candidates = plantDataLoader.loadPlants().stream()
-                .filter(p -> Boolean.TRUE.equals(p.getRuntimeIndexed())
-                        && Boolean.TRUE.equals(p.getTreegoerMatched())
-                        && p.getScientificName() != null && !p.getScientificName().isBlank())
-                .map(PlantProfile::getScientificName)
-                .distinct()
-                .collect(Collectors.toList());
-
-        Map<String, Object> opt = hybridScoringEngine.getMlService().optimizePortfolio(rep, candidates, wMax);
-        Map<String, Object> response = new LinkedHashMap<>(opt);
-        response.put("status", "OK");
-        response.put("landPlotId", landPlotId);
-        response.put("plantableSegmentCount", plantable.size());
-        return response;
+        return Map.of(
+                "status", "PORTFOLIO_STRESS_INPUTS_UNAVAILABLE",
+                "landPlotId", landPlotId,
+                "message", "Validated warmest-quarter maximum temperature, P10 precipitation, and P10 CMI are required; this service does not yet provide them.",
+                "allocation", List.of()
+        );
     }
 
     private boolean isStrictlyNonPlantableSurface(LandSegment segment) {

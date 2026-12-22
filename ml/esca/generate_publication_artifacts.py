@@ -562,8 +562,8 @@ def _generate_architecture_diagram() -> list[Path]:
     # Top row: Data Streams -> Stage 0 -> Stage 1 -> Stage 2
     _box(
         0.25, 3.05, 2.55, 1.90,
-        "Public EO & Field Inputs",
-        "OSM Vectors & City Boxes\n10m ESA WorldCover & 30m JRC\nCopernicus GLO-30 DEM\nSoilGrids v2.0 (Mean + IQR90)\nCHELSA v2.1 + NASA POWER\nTreeGOER + Field Censuses",
+        "Public EO & Published Data",
+        "OSM Vectors & City Boxes\n10m ESA WorldCover & 30m JRC\nCopernicus GLO-30 DEM\nSoilGrids v2.0 (Mean + IQR90)\nCHELSA v2.1 + NASA POWER\nTreeGOER + Published Censuses",
         "#f0f4f8", "#102a43",
     )
     _box(
@@ -598,14 +598,14 @@ def _generate_architecture_diagram() -> list[Path]:
     )
     _box(
         4.25, 0.72, 3.65, 1.75,
-        "Stage 4: Conformal-LCB NSGA-II",
+        "Offline Stage 4: Conformal-LCB NSGA-II",
         "Capped-Simplex Pareto Front ($w_{\\max}=0.45$)\nMax Conformal LCB Survival $L^{(0.90)}$\nMax Rao Functional Trait Diversity\nMin Extreme P90/P10 Climate Stress\nNormalized Utopia Knee Portfolio",
         "#f3e8fd", "#7627bb",
     )
     _box(
         8.35, 0.72, 3.60, 1.75,
-        "Fail-Closed Operational Stack",
-        "5x SHA-256 Verified Flask Runtime\nHTTP 503 Tamper / Missing Guard\nSpring Boot Hard Physical Vetoes\nDefault Approved=False Publication Gate\nReact Dual Conformal vs. Rule-Only UI",
+        "Runtime Stack (Stage 4 Blocked)",
+        "5x SHA-256 verified Flask runtime\nHTTP 503 on tamper / missing files\nSpring Boot vetoes; publication gate off\nPortfolio blocked: no validated stress\nReact labels defer / proxy separately",
         "#e0f2fe", "#075985",
     )
 
@@ -613,7 +613,6 @@ def _generate_architecture_diagram() -> list[Path]:
     ax.plot([10.70, 10.70, 2.02, 2.02], [2.98, 2.72, 2.72, 2.55], color="#334e68", lw=1.5, zorder=1)
     _arrow(2.02, 2.66, 2.02, 2.53)
     _arrow(3.86, 1.60, 4.19, 1.60)
-    _arrow(7.96, 1.60, 8.29, 1.60)
 
     # External legend key cleanly below the flow boxes
     legend_handles = [
@@ -635,7 +634,7 @@ def _generate_architecture_diagram() -> list[Path]:
         handlelength=1.4,
         columnspacing=1.0,
     )
-    ax.text(6.1, 5.22, "ESCA-Restore End-to-End Scientific Calibration & Verification Architecture", ha="center", va="center", fontsize=11.0, fontweight="bold", color="#102a43")
+    ax.text(6.1, 5.22, "ESCA-Restore Research Pipeline & Runtime Integration Boundary", ha="center", va="center", fontsize=11.0, fontweight="bold", color="#102a43")
 
     out_paths: list[Path] = []
     for ext in ("svg", "png"):

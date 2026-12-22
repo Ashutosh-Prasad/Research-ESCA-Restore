@@ -151,6 +151,10 @@ class TestEscaFlaskApi(unittest.TestCase):
                 "rainfall": 1400.0,
                 "elevation": 450.0,
                 "slope": 5.0,
+                "clim_temp_warmest_max_c": 31.0,
+                "power_p90_tmax_warmest_c": 31.0,
+                "power_p10_precip_mm": 650.0,
+                "power_p10_cmi": 0.15,
                 "candidateSpecies": [
                     "Tectona grandis",
                     "Azadirachta indica",
@@ -197,6 +201,36 @@ class TestEscaFlaskApi(unittest.TestCase):
         cl_json = cl.get_json()
         self.assertIn("deMartonneAridity", cl_json)
         self.assertIn("aoaDissimilarityIndex", cl_json)
+
+    def test_portfolio_requires_complete_stress_inputs_and_validates_request(self):
+        missing_stress = self.client.post(
+            "/esca/optimize-portfolio",
+            json={
+                "temperature": 26.0,
+                "rainfall": 1400.0,
+                "elevation": 450.0,
+                "slope": 5.0,
+                "candidateSpecies": [
+                    "Tectona grandis",
+                    "Azadirachta indica",
+                    "Terminalia arjuna",
+                ],
+            },
+        )
+        self.assertEqual(missing_stress.status_code, 422)
+        self.assertIn("Insufficient candidate species", missing_stress.get_json()["error"])
+
+        invalid_species = self.client.post(
+            "/esca/optimize-portfolio",
+            json={"candidateSpecies": "Tectona grandis"},
+        )
+        self.assertEqual(invalid_species.status_code, 400)
+
+        invalid_cap = self.client.post(
+            "/esca/optimize-portfolio",
+            json={"candidateSpecies": ["Tectona grandis"], "wMax": -0.1},
+        )
+        self.assertEqual(invalid_cap.status_code, 400)
 
     def test_fail_closed_when_runtime_unloaded(self):
         orig_bundle = app_module.esca_bundle
