@@ -83,7 +83,7 @@ class LandSegmentServicePlantabilityTest {
     @Test
     void publicationSafeScoringGateRejectsNonRealSegments() throws Exception {
         PlantationService service = new PlantationService(
-                null, null, null, null, null, null, null, null, null, null
+                null, null, null, null, null, null, null, null, null, null, null
         );
 
         Method method = PlantationService.class.getDeclaredMethod("scoreSegment", LandSegment.class, PlantProfile.class);
@@ -131,25 +131,36 @@ class LandSegmentServicePlantabilityTest {
 
     @Test
     void mlScoringRequiresExplicitRealOutcomeValidationFlag() throws Exception {
+        var gate = new com.smartlandanalysis.plantation.service.PublicationValidationService();
         PlantationService service = new PlantationService(
-                null, null, null, null, null, null, null, null, null, null
+                null, null, null, null, null, null, null, null, null, null, gate
         );
 
         Method method = PlantationService.class.getDeclaredMethod("isMlScoringAllowed");
         method.setAccessible(true);
 
-        var mlEnabled = PlantationService.class.getDeclaredField("suitabilityMlEnabled");
+        var mlEnabled = com.smartlandanalysis.plantation.service.PublicationValidationService.class
+                .getDeclaredField("suitabilityMlEnabled");
         mlEnabled.setAccessible(true);
-        var approval = PlantationService.class.getDeclaredField("realOutcomeValidationApproved");
+        var approval = com.smartlandanalysis.plantation.service.PublicationValidationService.class
+                .getDeclaredField("realOutcomeValidationApproved");
         approval.setAccessible(true);
+        var validated = com.smartlandanalysis.plantation.service.PublicationValidationService.class
+                .getDeclaredField("realOutcomeDatasetValidated");
+        validated.setAccessible(true);
 
         assertEquals(false, method.invoke(service));
 
-        mlEnabled.setBoolean(service, true);
-        approval.setBoolean(service, false);
+        mlEnabled.setBoolean(gate, true);
+        approval.setBoolean(gate, false);
+        validated.setBoolean(gate, false);
         assertEquals(false, method.invoke(service));
 
-        approval.setBoolean(service, true);
+        approval.setBoolean(gate, true);
+        validated.setBoolean(gate, false);
+        assertEquals(false, method.invoke(service));
+
+        validated.setBoolean(gate, true);
         assertEquals(true, method.invoke(service));
     }
 }

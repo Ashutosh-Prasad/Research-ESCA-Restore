@@ -84,7 +84,7 @@ class AdaptiveWeightEngineTest {
         WeightVector base = engine.generateWeights(sampleVector);
         WeightVector c0   = engine.generateWeights(sampleVector, 0);
         assertTrue(c0.getVegetationWeight() > base.getVegetationWeight(),
-                   "Cluster 0 (vegetation-limited) should boost vegetation weight");
+                   "Regime 0 (Humid-Tropical-High-Moisture) should boost vegetation weight");
     }
 
     @Test
@@ -92,7 +92,7 @@ class AdaptiveWeightEngineTest {
         WeightVector base = engine.generateWeights(sampleVector);
         WeightVector c1   = engine.generateWeights(sampleVector, 1);
         assertTrue(c1.getRainfallWeight() > base.getRainfallWeight(),
-                   "Cluster 1 (rainfall-stressed) should boost rainfall weight");
+                   "Regime 1 (Arid-Drought-Stressed) should boost rainfall weight");
     }
 
     @Test
@@ -100,7 +100,7 @@ class AdaptiveWeightEngineTest {
         WeightVector base = engine.generateWeights(sampleVector);
         WeightVector c2   = engine.generateWeights(sampleVector, 2);
         assertTrue(c2.getSoilWeight() > base.getSoilWeight(),
-                   "Cluster 2 (soil-sensitive) should boost soil weight");
+                   "Regime 2 (Semi-Arid-SubHumid-Transitional) should boost soil weight");
     }
 
     @Test
@@ -108,7 +108,7 @@ class AdaptiveWeightEngineTest {
         WeightVector base = engine.generateWeights(sampleVector);
         WeightVector c3   = engine.generateWeights(sampleVector, 3);
         assertTrue(c3.getSlopeWeight() > base.getSlopeWeight(),
-                   "Cluster 3 (steep terrain) should boost slope weight");
+                   "Regime 3 (Steep-Montane-Erosion-Sensitive) should boost slope weight");
     }
 
     // ─── Unknown cluster ID falls back to base ────────────────────────────────

@@ -11,20 +11,19 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * ClusteringService — calls the Flask /cluster endpoint to assign a KMeans
- * cluster ID to each land segment's feature vector.
+ * ClusteringService — calls the Flask /cluster endpoint to assign a De Martonne
+ * ecoclimatic aridity + terrain regime ID to each land segment's feature vector.
  *
- * Cluster IDs (0–3) are used by AdaptiveWeightEngine to adjust feature
- * weights according to the segment's environmental character:
- *   0 → vegetation-limited
- *   1 → rainfall-stressed / arid
- *   2 → soil/drainage-sensitive
- *   3 → steep / high-elevation
+ * Regime IDs (0–3) match ml/app.py exactly and are used by AdaptiveWeightEngine
+ * solely in opt-in compatibility fallback mode:
+ *   0 → Humid-Tropical-High-Moisture      (slope < 20°, AI_DM >= 35)
+ *   1 → Arid-Drought-Stressed             (slope < 20°, AI_DM < 20)
+ *   2 → Semi-Arid-SubHumid-Transitional   (slope < 20°, 20 <= AI_DM < 35)
+ *   3 → Steep-Montane-Erosion-Sensitive   (slope >= 20°)
  *
  * Resilience:
- *   If the Flask service is unreachable, falls back to a deterministic
- *   heuristic cluster assignment so the Java pipeline is never blocked.
- *   The fallback logs a warning so the issue is visible in monitoring.
+ *   If the Flask service is unreachable, falls back to the identical
+ *   deterministic De Martonne + slope rule so callers receive consistent IDs.
  */
 @Service
 public class ClusteringService {
@@ -68,18 +67,24 @@ public class ClusteringService {
     // ─── Heuristic fallback ───────────────────────────────────────────────────
 
     /**
-     * Deterministic cluster assignment based on threshold rules.
-     * Matches the semantic meaning of KMeans clusters from training:
-     *   0 → low NDVI (vegetation-limited)
-     *   1 → low rainfall (rainfall-stressed)
-     *   2 → clay soil / high SOC (drainage-sensitive)
-     *   3 → high slope (steep terrain)
+     * Deterministic ecoclimatic regime assignment matching ml/app.py /cluster:
+     *   3 → Steep-Montane-Erosion-Sensitive   (slope >= 20°)
+     *   1 → Arid-Drought-Stressed             (AI_DM < 20)
+     *   2 → Semi-Arid-SubHumid-Transitional   (20 <= AI_DM < 35)
+     *   0 → Humid-Tropical-High-Moisture      (AI_DM >= 35)
+     * where AI_DM = P / max(1.0, T + 10.0) (De Martonne 1926).
      */
     private int heuristicCluster(FeatureVector vector) {
-        if (vector.getSlope() > 15.0)           return 3;  // steep
-        if (vector.getRainfall() < 600.0)        return 1;  // arid
-        if (vector.getVegetationIndex() < 0.35)  return 0;  // low vegetation
-        if (vector.getSoilCode() == 1)           return 2;  // clay
-        return 0;  // default
+        if (vector.getSlope() >= 20.0) {
+            return 3;  // Steep-Montane-Erosion-Sensitive
+        }
+        double aiDm = vector.getRainfall() / Math.max(1.0, vector.getTemperature() + 10.0);
+        if (aiDm < 20.0) {
+            return 1;  // Arid-Drought-Stressed
+        }
+        if (aiDm < 35.0) {
+            return 2;  // Semi-Arid-SubHumid-Transitional
+        }
+        return 0;  // Humid-Tropical-High-Moisture
     }
 }

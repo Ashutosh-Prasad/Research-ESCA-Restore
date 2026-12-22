@@ -6,34 +6,22 @@ import org.springframework.stereotype.Component;
 
 /**
  * AdaptiveWeightEngine — produces regime-aware feature weight vectors for
- * the rule-based compatibility fallback engine.
+ * the opt-in rule-based compatibility fallback engine.
  *
- * Design rationale:
- * ────────────────────────────────────────────────────────────────────────────
- * A static weight vector (e.g. soil=0.3, temp=0.2, ...) applies uniform
- * importance to all environmental features regardless of the land's
- * environmental character.  This is agronomically incorrect:
+ * Not used by the ESCA-Restore survival inference path (which uses learned
+ * Beta-Binomial GPBoost parameters). When legacy compatibility mode is
+ * explicitly enabled (plantation.legacy-rule-fallback.enabled=true), regime
+ * IDs from Flask /cluster (De Martonne 1926 aridity + slope stratification)
+ * select context-adjusted heuristic weights:
  *
- *   - In arid / semi-arid clusters (low rainfall, high temp):
- *     rainfall is the dominant limiting factor → weight ↑
- *   - In degraded / low-vegetation clusters (low NDVI):
- *     vegetation health is the key differentiator → weight ↑
- *   - In heavy clay / waterlogged clusters:
- *     soil type and drainage are critical → soil weight ↑
- *
- * The KMeans cluster ID (from ClusteringService) is used to select
- * the appropriate weight adjustment, making scoring context-sensitive.
- *
- * Cluster-to-environment mapping (learned empirically from dataset):
- *   Cluster 0 → moderate climate, vegetation-limited  (NDVI boost)
- *   Cluster 1 → rainfall-stressed / arid              (rainfall boost)
- *   Cluster 2 → clay-dominant / drainage-sensitive    (soil boost)
- *   Cluster 3 → steep / high elevation                (slope penalty focus)
- *   default   → balanced weights
- * ────────────────────────────────────────────────────────────────────────────
+ *   Regime 0 → Humid-Tropical-High-Moisture      (vegetation/canopy focus)
+ *   Regime 1 → Arid-Drought-Stressed             (rainfall boost)
+ *   Regime 2 → Semi-Arid-SubHumid-Transitional   (soil water-retention focus)
+ *   Regime 3 → Steep-Montane-Erosion-Sensitive   (slope penalty focus)
+ *   default  → balanced base weights
  *
  * All weight vectors are normalised so they sum to 1.0 to maintain
- * score comparability across clusters.
+ * score comparability across regimes.
  */
 @Component
 public class AdaptiveWeightEngine {
@@ -55,23 +43,23 @@ public class AdaptiveWeightEngine {
 
         return switch (clusterId) {
 
-            // Vegetation-limited: boost vegetation, reduce slope (less terrain variance)
+            // Regime 0 (Humid-Tropical-High-Moisture): boost vegetation/canopy response
             case 0 -> normalise(W_SOIL, W_TEMP, W_RAIN - BOOST / 2,
                                 W_SLOPE - BOOST / 2, W_VEG + BOOST);
 
-            // Rainfall-stressed: boost rainfall, slightly reduce vegetation
+            // Regime 1 (Arid-Drought-Stressed): boost rainfall weight
             case 1 -> normalise(W_SOIL, W_TEMP, W_RAIN + BOOST,
                                 W_SLOPE, W_VEG - BOOST);
 
-            // Soil/drainage-sensitive: boost soil, reduce vegetation
+            // Regime 2 (Semi-Arid-SubHumid-Transitional): boost soil moisture-retention weight
             case 2 -> normalise(W_SOIL + BOOST, W_TEMP, W_RAIN,
                                 W_SLOPE, W_VEG - BOOST);
 
-            // Steep/high-elevation: boost slope penalty, reduce vegetation boost
+            // Regime 3 (Steep-Montane-Erosion-Sensitive): boost slope penalty weight
             case 3 -> normalise(W_SOIL, W_TEMP - BOOST / 2, W_RAIN - BOOST / 2,
                                 W_SLOPE + BOOST, W_VEG);
 
-            // Default / unknown cluster
+            // Default / unknown regime
             default -> normalise(W_SOIL, W_TEMP, W_RAIN, W_SLOPE, W_VEG);
         };
     }

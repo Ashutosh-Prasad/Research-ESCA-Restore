@@ -7,11 +7,15 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * YieldCalculationEngine — calculates segment-level and global yield estimates
- * based on plantable area, plant spacing, and suitability score.
+ * YieldCalculationEngine — compatibility-only relative stem-output proxy
+ * index based on plantable area, plant spacing, and suitability score.
  *
- * Yield formula:
- *   yieldPerSegment = plantableAreaHa × densityPlantsPerHa × yieldPerPlantKg × scoreMultiplier
+ * NOTE: Not used by the ESCA-Restore scientific survival pipeline and does NOT
+ * produce calibrated biomass or harvest mass in kilograms. The output is a
+ * dimensionless relative ranking proxy scaled by plant.yieldFactor (0–1).
+ *
+ * Formula (compatibility proxy only):
+ *   proxyIndex = plantableAreaHa × densityPlantsPerHa × yieldFactor × scoreMultiplier
  *
  * Where:
  *   - plantableAreaHa = segment area × plantable_area_fraction
@@ -25,8 +29,8 @@ public class YieldCalculationEngine {
     private static final Logger log = LoggerFactory.getLogger(YieldCalculationEngine.class);
 
     /**
-     * Calculate yield per segment for a specific plant.
-     * Returns the estimated harvest weight (in kg equivalent).
+     * Calculate compatibility-only relative output proxy per segment.
+     * Not a calibrated harvest mass in kilograms.
      */
     public double calculateSegmentYield(
             LandSegment segment,

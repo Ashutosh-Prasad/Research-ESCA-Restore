@@ -36,7 +36,7 @@ public class SuitabilityResult {
     @Column(name = "hybrid_score")
     private double hybridScore;
 
-    /** KMeans cluster ID assigned to this segment. */
+    /** De Martonne/terrain ecoclimatic regime ID (0–3; -1 if unassigned/blocked). */
     @Column(name = "cluster_id")
     private int clusterId;
 
@@ -48,7 +48,7 @@ public class SuitabilityResult {
     @Column(name = "infeasibility_reason", columnDefinition = "TEXT")
     private String infeasibilityReason;
 
-    /** Yield estimate for this specific segment-plant combination (kg or equiv). */
+    /** Expected surviving stem count (backward-compatible column name; not calibrated harvest kg). */
     @Column(name = "yield_per_segment")
     private Double yieldPerSegment;
 

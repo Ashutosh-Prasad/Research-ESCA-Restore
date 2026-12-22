@@ -55,6 +55,21 @@ class PlantDataLoaderTest {
             assertTrue(plant.getRowSpacing() > 0, plant.getName() + " must have positive row spacing");
             assertTrue(plant.getYieldFactor() > 0 && plant.getYieldFactor() <= 1,
                     plant.getName() + " yield factor must be in (0, 1]");
+            assertNotNull(plant.getRuntimeIndexed(), plant.getName() + " must declare runtimeIndexed");
         }
+        long runtimeIndexedCount = plants.stream().filter(p -> Boolean.TRUE.equals(p.getRuntimeIndexed())).count();
+        assertEquals(27L, runtimeIndexedCount, "Expected exactly 27 profiles indexed in runtime esca_species_db.json");
+    }
+
+    @Test
+    void customPlantOverridesAreDisabledByDefault() {
+        PlantDataLoader loader = new PlantDataLoader();
+        PlantProfile custom = new PlantProfile();
+        custom.setName("UnverifiedCustomTree");
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> loader.saveCustomPlant(custom));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> loader.deleteCustomPlant("UnverifiedCustomTree"));
+        assertEquals(42, loader.loadPlants().size());
     }
 }

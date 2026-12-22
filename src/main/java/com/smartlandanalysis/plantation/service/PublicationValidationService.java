@@ -37,12 +37,16 @@ public class PublicationValidationService {
     @Value("${hazard.wms.enabled:false}")
     private boolean wmsHazardEnabled;
 
+    public boolean isMlScoringAllowed() {
+        return suitabilityMlEnabled
+                && realOutcomeValidationApproved
+                && realOutcomeDatasetValidated;
+    }
+
     public Map<String, Object> getValidationStatus() {
         boolean independentSurfaceConfigured = secondarySurfaceEnabled || externalSurfaceEnabled;
         boolean hazardVerificationConfigured = externalHazardEnabled || wmsHazardEnabled;
-        boolean publicationMlAllowed = suitabilityMlEnabled
-                && realOutcomeValidationApproved
-                && realOutcomeDatasetValidated;
+        boolean publicationMlAllowed = isMlScoringAllowed();
         boolean thirdPartyVerificationConfigured = independentSurfaceConfigured && hazardVerificationConfigured;
 
         List<String> confidenceBasis = List.of(

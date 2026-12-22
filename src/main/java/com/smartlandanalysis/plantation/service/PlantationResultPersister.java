@@ -53,9 +53,11 @@ public class PlantationResultPersister {
      * @param ruleScore   rule-based component score (0–100)
      * @param mlScore     ML model component score (0–100)
      * @param hybridScore final confidence-adjusted hybrid score (0–100)
-     * @param clusterId   KMeans cluster assigned to this segment
+     * @param clusterId   De Martonne/terrain ecoclimatic regime ID assigned to this segment (-1 if blocked/unassigned)
      * @param fr          economic feasibility evaluation result
      */
+    // Note: legacy column/field `yieldPerSegment` stores expected surviving stem count
+    // (estimatedPlantCount × hybridScore / 100) for backward-compatible DB/JSON schemas.
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void save(LandSegment segment,
                      PlantProfile plant,

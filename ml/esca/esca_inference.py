@@ -299,12 +299,16 @@ class EscaRuntimeBundle:
             conf_hi = float(np.clip(p_hat + half_w, 0.0, 1.0))
 
         decision = "DEFER_FIELD_AUDIT"
-        if inside_aoa and conf_lo >= 0.50:
+        decision_reason: str | None = None
+        if not sp_meta:
+            decision = "DEFER_FIELD_AUDIT"
+            decision_reason = "species_missing_runtime_treegoer_envelope"
+        elif inside_aoa and conf_lo >= 0.50:
             decision = "RECOMMEND"
         elif conf_hi < 0.50:
             decision = "UNSUITABLE"
 
-        return {
+        result = {
             "speciesResolved": sp_key,
             "treegoerMatched": bool(sp_meta),
             "predictedSurvivalProb": round(p_hat, 4),
@@ -318,6 +322,9 @@ class EscaRuntimeBundle:
             if row.get("niche_max_tail_exceed") is not None
             else None,
         }
+        if decision_reason is not None:
+            result["decisionReason"] = decision_reason
+        return result
 
     def optimize_portfolio(
         self,
@@ -332,6 +339,9 @@ class EscaRuntimeBundle:
         excluded_missing_stress: list[str] = []
         for sp in pool:
             pr = self.predict_species_survival(site_env, sp, duration_months=duration_months)
+            if not pr["treegoerMatched"]:
+                excluded_missing_stress.append(pr["speciesResolved"])
+                continue
             meta = self.species_db.get(pr["speciesResolved"], {})
             stress_sig = _extract_portfolio_stress(site_env, meta)
             if any(

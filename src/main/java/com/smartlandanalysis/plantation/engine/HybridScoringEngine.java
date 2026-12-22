@@ -196,7 +196,10 @@ public class HybridScoringEngine {
 
     /**
      * Calls the ML microservice and falls back to a safe default if unavailable.
+     * Retained solely for the deprecated compatibility fallback path; never called
+     * by {@link #scoreWithEscaSurvival}.
      */
+    @Deprecated
     public double predictMlScore(FeatureVector vector) {
         return fetchMlScore(vector);
     }

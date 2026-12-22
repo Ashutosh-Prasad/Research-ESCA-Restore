@@ -10,9 +10,8 @@ import org.springframework.stereotype.Component;
  *
  * Encoding decisions:
  *   Soil type is ordinally encoded (clay=1, sandy=2, loamy=3, unknown=0)
- *   rather than one-hot encoded because the current RandomForest model
- *   and KMeans cluster model both accept this compact representation.
- *   Future models requiring one-hot encoding should extend this class.
+ *   for compact transport to the Flask /esca/predict-survival and /cluster
+ *   services as well as the opt-in rule compatibility engine.
  */
 @Component
 public class FeatureVectorBuilder {

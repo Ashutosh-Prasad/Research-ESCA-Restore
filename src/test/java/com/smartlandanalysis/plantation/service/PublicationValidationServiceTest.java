@@ -62,6 +62,25 @@ class PublicationValidationServiceTest {
     }
 
     @Test
+    void allEightFlagCombinationsRequireAllThreeGatesForMlScoring() {
+        for (int mask = 0; mask < 8; mask++) {
+            boolean enabled = (mask & 1) != 0;
+            boolean approved = (mask & 2) != 0;
+            boolean validated = (mask & 4) != 0;
+
+            PublicationValidationService service = new PublicationValidationService();
+            ReflectionTestUtils.setField(service, "suitabilityMlEnabled", enabled);
+            ReflectionTestUtils.setField(service, "realOutcomeValidationApproved", approved);
+            ReflectionTestUtils.setField(service, "realOutcomeDatasetValidated", validated);
+
+            boolean expected = enabled && approved && validated;
+            assertEquals(expected, service.isMlScoringAllowed(),
+                    "Mismatch for enabled=" + enabled + " approved=" + approved + " validated=" + validated);
+            assertEquals(expected, service.getValidationStatus().get("publicationMlAllowed"));
+        }
+    }
+
+    @Test
     void empiricalValidationSummaryRemainsFailClosedUntilRealEvaluationExists() {
         PublicationValidationService service = new PublicationValidationService();
         Map<String, Object> summary = service.getEmpiricalValidationSummary();

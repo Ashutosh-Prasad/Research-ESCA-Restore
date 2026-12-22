@@ -33,7 +33,11 @@ public class PlantProfile {
     private double yieldFactor;
 
     private String scientificName;
+    /** Whether TreeGOER CHELSA v2.1 contains an empirical occurrence envelope offline (38/42 built-in profiles). */
     private Boolean treegoerMatched;
+    /** Whether the species is indexed inside the SHA-256 locked 752-entry runtime ESCA DB (27/42 built-in profiles). */
+    private Boolean runtimeIndexed;
+    /** Source provenance string for environmental envelope bounds (non-TreeGOER spacing/yieldFactor remain compatibility proxies). */
     private String envelopeProvenance;
 
     // Default constructor required for Jackson deserialisation
@@ -52,6 +56,7 @@ public class PlantProfile {
     public double getYieldFactor()      { return yieldFactor; }
     public String getScientificName()     { return scientificName; }
     public Boolean getTreegoerMatched()   { return treegoerMatched; }
+    public Boolean getRuntimeIndexed()    { return runtimeIndexed; }
     public String getEnvelopeProvenance() { return envelopeProvenance; }
 
     // ── Setters (for Jackson) ─────────────────────────────────────────────────
@@ -67,5 +72,6 @@ public class PlantProfile {
     public void setYieldFactor(double v)    { this.yieldFactor = v; }
     public void setScientificName(String v)     { this.scientificName = v; }
     public void setTreegoerMatched(Boolean v)   { this.treegoerMatched = v; }
+    public void setRuntimeIndexed(Boolean v)    { this.runtimeIndexed = v; }
     public void setEnvelopeProvenance(String v) { this.envelopeProvenance = v; }
 }

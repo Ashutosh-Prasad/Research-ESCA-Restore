@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.smartlandanalysis.plantation.model.PlantProfile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
@@ -18,12 +19,13 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * PlantDataLoader — reads plant profiles from two sources and merges them:
- *   1. plants.json        (classpath, built-in 10 profiles — read-only)
- *   2. custom_plants.json (file-system beside JAR — writable at runtime)
+ * PlantDataLoader — reads plant profiles from classpath and optional runtime file:
+ *   1. plants.json        (classpath, built-in 42 profiles — read-only)
+ *   2. custom_plants.json (file-system beside JAR — disabled by default unless
+ *                          plantation.custom-plants.enabled=true)
  *
- * Custom plants persist without requiring JAR rebuild or server restart.
- * Duplicate names are de-duplicated (custom takes precedence).
+ * In default research/strict mode only the versioned 42-profile plants.json
+ * catalog is loaded so unversioned local overrides cannot alter evaluations.
  */
 @Component
 public class PlantDataLoader {
@@ -31,12 +33,18 @@ public class PlantDataLoader {
     private static final Logger log = LoggerFactory.getLogger(PlantDataLoader.class);
     private static final String CUSTOM_FILE = "custom_plants.json";
 
+    @Value("${plantation.custom-plants.enabled:false}")
+    private boolean customPlantsEnabled;
+
     private final ObjectMapper objectMapper = new ObjectMapper()
             .enable(SerializationFeature.INDENT_OUTPUT);
 
-    // Load built-in + custom merged
+    // Load built-in profiles (plus custom overrides only when explicitly enabled)
     public List<PlantProfile> loadPlants() {
         List<PlantProfile> builtin = loadBuiltin();
+        if (!customPlantsEnabled) {
+            return builtin;
+        }
         List<PlantProfile> custom  = loadCustom();
         List<PlantProfile> merged  = new ArrayList<>(custom);
         for (PlantProfile bp : builtin) {
@@ -47,8 +55,12 @@ public class PlantDataLoader {
         return merged;
     }
 
-    // Append a new custom plant
+    // Append a new custom plant (only when custom-plants mode is enabled)
     public void saveCustomPlant(PlantProfile plant) throws Exception {
+        if (!customPlantsEnabled) {
+            throw new IllegalArgumentException(
+                    "Custom plant overrides are disabled (plantation.custom-plants.enabled=false).");
+        }
         List<PlantProfile> all = loadPlants();
         boolean exists = all.stream()
                 .anyMatch(p -> p.getName().equalsIgnoreCase(plant.getName()));
@@ -60,8 +72,12 @@ public class PlantDataLoader {
         log.info("Custom plant '{}' saved to {}", plant.getName(), customFilePath());
     }
 
-    // Remove a custom plant by name
+    // Remove a custom plant by name (only when custom-plants mode is enabled)
     public void deleteCustomPlant(String plantName) throws Exception {
+        if (!customPlantsEnabled) {
+            throw new IllegalArgumentException(
+                    "Custom plant overrides are disabled (plantation.custom-plants.enabled=false).");
+        }
         List<PlantProfile> custom = loadCustom();
         boolean removed = custom.removeIf(p -> p.getName().equalsIgnoreCase(plantName));
         if (!removed) throw new IllegalArgumentException(

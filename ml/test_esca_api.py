@@ -165,10 +165,29 @@ class TestEscaFlaskApi(unittest.TestCase):
         self.assertEqual(port.status_code, 200)
         p_json = port.get_json()
         self.assertGreater(len(p_json["allocation"]), 1)
+        self.assertIn("Dalbergia sissoo", p_json.get("excludedMissingStressSpecies", []))
         total_w = sum(row["weight"] for row in p_json["allocation"])
         self.assertAlmostEqual(total_w, 1.0, places=2)
         for row in p_json["allocation"]:
             self.assertLessEqual(row["weight"], 0.46)
+
+        # Unindexed taxon must ALWAYS defer even inside AOA
+        unidx = self.client.post(
+            "/esca/predict-survival",
+            json={
+                "speciesName": "Dalbergia sissoo",
+                "temperature": 26.0,
+                "rainfall": 1400.0,
+                "elevation": 450.0,
+                "slope": 5.0,
+                "durationMonths": 24.0,
+            },
+        )
+        self.assertEqual(unidx.status_code, 200)
+        u_json = unidx.get_json()
+        self.assertFalse(u_json["treegoerMatched"])
+        self.assertEqual(u_json["threeWayDecision"], "DEFER_FIELD_AUDIT")
+        self.assertEqual(u_json.get("decisionReason"), "species_missing_runtime_treegoer_envelope")
 
         cl = self.client.post(
             "/cluster",

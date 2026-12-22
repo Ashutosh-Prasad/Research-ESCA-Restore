@@ -19,26 +19,28 @@ import java.util.stream.Collectors;
 /**
  * PlantationService — the central orchestrator of the Smart Land Analysis pipeline.
  *
- * Pipeline overview (all 5 modes):
+ * Pipeline overview (all 6 modes):
  * ─────────────────────────────────────────────────────────────────────────────
  *  For every request:
  *   1. Load land segments from DB (already geo-populated by LandSegmentService)
  *   2. For each segment:
- *       a. Build FeatureVector
- *       b. Get KMeans cluster ID from ClusteringService (Flask)
- *       c. Generate adaptive weight vector
- *       d. Compute hybrid score (rule + ML, confidence-adjusted)
- *       e. Evaluate economic feasibility
+ *       a. Enforce real-source provenance and non-plantable surface prefilter
+ *       b. Require centralized 3-flag validation gate (PublicationValidationService)
+ *       c. Score species survival via SHA-256 verified ESCA-Restore Flask service
+ *          (forcing DEFER_FIELD_AUDIT whenever the species lacks a runtime envelope)
+ *       d. Fail closed to ML_UNAVAILABLE_BLOCKED unless legacy compatibility mode
+ *          is explicitly enabled via plantation.legacy-rule-fallback.enabled=true
+ *       e. Evaluate feasibility and persist SuitabilityResult entities
  *   3. Aggregate, rank, explain, and return results
- *   4. Persist SuitabilityResult entities for audit / retrieval
  * ─────────────────────────────────────────────────────────────────────────────
  *
  * Mode descriptions:
- *   evaluatePlant     → user supplies a specific plant name; per-segment scores returned
- *   recommendPlants   → top-3 plants per segment ranked by score
- *   getGlobalRanking  → all plants ranked by average hybrid score across all segments
- *   getOptimizedPlan  → top plants with density, yield, spacing (sorted by yield)
- *   getExplainablePlan→ full natural-language explanation per plant + feasibility map
+ *   evaluatePlant               → user supplies a specific plant name; per-segment scores returned
+ *   recommendPlants             → top-3 plants per segment ranked by score
+ *   getGlobalRanking            → all plants ranked by average score across all segments
+ *   getOptimizedPlan            → top plants with density, surviving-stem proxy, spacing
+ *   getExplainablePlan          → full explanation per plant + feasibility & AOA map
+ *   optimizeMultiSpeciesPortfolio → Stage 4 Conformal-LCB NSGA-II portfolio allocation
  */
 @Service
 public class PlantationService {
@@ -55,28 +57,22 @@ public class PlantationService {
     private final EconomicFeasibilityEngine     feasibilityEngine;
     private final ClusteringService             clusteringService;
     private final PlantationResultPersister     resultPersister;
+    private final PublicationValidationService  publicationValidationService;
 
     @Value("${pipeline.surface-prefilter.enabled:true}")
     private boolean surfacePrefilterEnabled;
 
     /**
-     * Disabled by default because the bundled suitability/clustering artifacts
-     * were trained from a derived demonstration dataset, not independent field
-     * observations. Enable only after replacing them with audited real data.
+     * Explicit opt-in gate for legacy rule-only fallback scoring when live ESCA
+     * inference is disabled or unreachable. Default false keeps research mode
+     * strictly fail-closed (returns ML_UNAVAILABLE_BLOCKED with score 0.0).
      */
-    @Value("${ml.suitability.enabled:false}")
-    private boolean suitabilityMlEnabled;
-
-    /**
-     * Publication-safe gate: ML suitability scoring is allowed only when the
-     * project has an explicitly audited, real-outcome validation dataset and
-     * a documented approval to use it for publication claims.
-     */
-    @Value("${real-outcome-validation.approved:false}")
-    private boolean realOutcomeValidationApproved;
+    @Value("${plantation.legacy-rule-fallback.enabled:false}")
+    private boolean legacyRuleFallbackEnabled;
 
     private boolean isMlScoringAllowed() {
-        return suitabilityMlEnabled && realOutcomeValidationApproved;
+        return publicationValidationService != null
+                && publicationValidationService.isMlScoringAllowed();
     }
 
     public PlantationService(
@@ -89,18 +85,20 @@ public class PlantationService {
             ExplainabilityEngine explainabilityEngine,
             EconomicFeasibilityEngine feasibilityEngine,
             ClusteringService clusteringService,
-            PlantationResultPersister resultPersister) {
+            PlantationResultPersister resultPersister,
+            PublicationValidationService publicationValidationService) {
 
-        this.landSegmentRepository = landSegmentRepository;
-        this.plantDataLoader       = plantDataLoader;
-        this.featureVectorBuilder  = featureVectorBuilder;
-        this.adaptiveWeightEngine  = adaptiveWeightEngine;
-        this.hybridScoringEngine   = hybridScoringEngine;
-        this.optimizationEngine    = optimizationEngine;
-        this.explainabilityEngine  = explainabilityEngine;
-        this.feasibilityEngine     = feasibilityEngine;
-        this.clusteringService     = clusteringService;
-        this.resultPersister       = resultPersister;
+        this.landSegmentRepository        = landSegmentRepository;
+        this.plantDataLoader              = plantDataLoader;
+        this.featureVectorBuilder         = featureVectorBuilder;
+        this.adaptiveWeightEngine         = adaptiveWeightEngine;
+        this.hybridScoringEngine          = hybridScoringEngine;
+        this.optimizationEngine           = optimizationEngine;
+        this.explainabilityEngine         = explainabilityEngine;
+        this.feasibilityEngine            = feasibilityEngine;
+        this.clusteringService            = clusteringService;
+        this.resultPersister              = resultPersister;
+        this.publicationValidationService = publicationValidationService;
     }
 
     private double estimateSegmentAreaHa(LandSegment segment) {
@@ -476,11 +474,7 @@ public class PlantationService {
         }
 
         boolean mlAllowed = isMlScoringAllowed();
-        int clusterId = mlAllowed && clusteringService != null ? clusteringService.getClusterId(vector) : 0;
-        WeightVector weights = adaptiveWeightEngine.generateWeights(vector, clusterId);
-
-        double ruleScore = hybridScoringEngine.getRuleEngine()
-                .calculateScore(segment, vector, weights, plant);
+        int clusterId = mlAllowed && clusteringService != null ? clusteringService.getClusterId(vector) : -1;
 
         if (mlAllowed && hybridScoringEngine.getMlService() != null) {
             try {
@@ -488,10 +482,13 @@ public class PlantationService {
                         hybridScoringEngine.getMlService().predictSpeciesSurvival(segment, vector, plant);
                 double mlScore = pred.survivalScore100();
                 double hybridScore = hybridScoringEngine.scoreWithEscaSurvival(segment, pred);
+                String decision = pred.treegoerMatched()
+                        ? pred.threeWayDecision()
+                        : "DEFER_FIELD_AUDIT";
                 return new SegmentScoreBundle(
-                        vector, clusterId, ruleScore, mlScore, hybridScore,
+                        vector, clusterId, 0.0, mlScore, hybridScore,
                         pred.conformal90Lower(), pred.conformal90Upper(),
-                        pred.aoaDissimilarityIndex(), pred.insideAoa(), pred.threeWayDecision()
+                        pred.aoaDissimilarityIndex(), pred.insideAoa(), decision
                 );
             } catch (Exception e) {
                 log.warn("ESCA survival endpoint unavailable for segment={} plant={}: {}",
@@ -499,12 +496,23 @@ public class PlantationService {
             }
         }
 
-        // Fail-closed fallback: when ESCA ML is not enabled/available, retain calibrated rule score without synthetic 50.0 midpoint
+        if (!legacyRuleFallbackEnabled) {
+            return new SegmentScoreBundle(
+                    vector, -1, 0.0, 0.0, 0.0,
+                    null, null, null, null, "ML_UNAVAILABLE_BLOCKED"
+            );
+        }
+
+        // Explicit opt-in compatibility mode only (plantation.legacy-rule-fallback.enabled=true)
+        int fallbackCluster = clusterId >= 0 ? clusterId : 0;
+        WeightVector weights = adaptiveWeightEngine.generateWeights(vector, fallbackCluster);
+        double ruleScore = hybridScoringEngine.getRuleEngine()
+                .calculateScore(segment, vector, weights, plant);
         double hybridScore = hybridScoringEngine.computeHybridScore(
                 segment, ruleScore, ruleScore, segment.getDataConfidence());
 
         return new SegmentScoreBundle(
-                vector, clusterId, ruleScore, 0.0, hybridScore,
+                vector, fallbackCluster, ruleScore, 0.0, hybridScore,
                 null, null, null, null, "RULE_ONLY"
         );
     }
@@ -531,7 +539,7 @@ public class PlantationService {
             return Map.of(
                     "status", "ESCA_ML_DISABLED",
                     "landPlotId", landPlotId,
-                    "message", "Enable ml.suitability.enabled and real-outcome-validation.approved to compute ESCA Conformal-LCB allocations.",
+                    "message", "Enable ml.suitability.enabled, real-outcome-validation.approved, and real-outcome-validation.dataset-validated to compute ESCA Conformal-LCB allocations.",
                     "allocation", List.of()
             );
         }
@@ -545,7 +553,8 @@ public class PlantationService {
         rep.setVegetationIndex(plantable.stream().mapToDouble(LandSegment::getVegetationIndex).average().orElse(0.45));
 
         List<String> candidates = plantDataLoader.loadPlants().stream()
-                .filter(p -> Boolean.TRUE.equals(p.getTreegoerMatched())
+                .filter(p -> Boolean.TRUE.equals(p.getRuntimeIndexed())
+                        && Boolean.TRUE.equals(p.getTreegoerMatched())
                         && p.getScientificName() != null && !p.getScientificName().isBlank())
                 .map(PlantProfile::getScientificName)
                 .distinct()
