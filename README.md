@@ -1,6 +1,6 @@
 # ESCA-Restore: Reproducible Research Codebase
 
-Official companion repository (release `v1.0.3-esca-restore`) for:
+Official companion repository (`esca-restore`) for:
 
 > **ESCA-Restore: Evidential Multi-Source Screening, Hierarchical Spatio-Taxonomic Survival Modeling, and Conformal-LCB Portfolio Optimization for Forest Restoration**  
 > Ashutosh Prasad, Priyan Mishra, and Jagadeesh Gopal  
@@ -9,7 +9,7 @@ Official companion repository (release `v1.0.3-esca-restore`) for:
 All experiments use strictly public, open-access empirical datasets and unauthenticated geospatial APIs (zero synthetic datasets, no stress values imputed in Stage 4 (Rao-distance traits use within-site median imputation, with zero only when an entire trait is missing at that site), zero hidden runtime mocks). Runtime artifacts under `ml/artifacts/esca/runtime/` are locked as `binary` via `.gitattributes` so their SHA-256 digests match identically across Windows, Linux, macOS, and GitHub archives.
 
 
-> **Operational Research-Mode Gates (`v1.0.3-esca-restore`):** Live scoring requires all three fail-closed flags (`ml.suitability.enabled`, `real-outcome-validation.approved`, `real-outcome-validation.dataset-validated`) to be `true`; `plantation.legacy-rule-fallback.enabled` and `plantation.custom-plants.enabled` both default to `false` (returning `ML_UNAVAILABLE_BLOCKED` with `score=0.0`). Species absent from the locked 752-entry runtime DB (`15/42` absent; `27/42` indexed via `runtimeIndexed=true`) always force `DEFER_FIELD_AUDIT`, and Stage 4 is an offline retrospective benchmark (the Java portfolio caller blocks until sourced climate-extreme stress inputs are provided).
+> **Operational Research-Mode Gates (`ESCA-Restore`):** Live scoring requires all three fail-closed flags (`ml.suitability.enabled`, `real-outcome-validation.approved`, `real-outcome-validation.dataset-validated`) to be `true`; `plantation.legacy-rule-fallback.enabled` and `plantation.custom-plants.enabled` both default to `false` (returning `ML_UNAVAILABLE_BLOCKED` with `score=0.0`). Species absent from the locked 752-entry runtime DB (`15/42` absent; `27/42` indexed via `runtimeIndexed=true`) always force `DEFER_FIELD_AUDIT`, and Stage 4 is an offline retrospective benchmark (the Java portfolio caller blocks until sourced climate-extreme stress inputs are provided).
 
 ---
 
@@ -73,4 +73,4 @@ python -m ml.esca.train_production_artifacts
 ---
 
 ## Citation & License
-Released under the MIT License (`LICENSE`). Tag `v1.0.3-esca-restore` pins the exact submission release. Code and artifacts are provided strictly for reproducible scientific evaluation.
+Released under the MIT License (`LICENSE`). Tag `esca-restore` pins the exact submission snapshot. Code and artifacts are provided strictly for reproducible scientific evaluation.
