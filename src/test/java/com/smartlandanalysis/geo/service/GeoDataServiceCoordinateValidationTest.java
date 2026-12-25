@@ -71,11 +71,6 @@ class GeoDataServiceCoordinateValidationTest {
             GeoCoordinate coord = new GeoCoordinate(expected.lat, expected.lng);
             var data = service.fetchData(coord);
 
-            System.out.println("DEBUG fixture coord=" + coord + " expectedSurface=" + expected.surfaceType
-                    + " actualSurface=" + (data != null ? data.getSurfaceType() : "null")
-                    + " landUse=" + (data != null ? data.getLandUseType() : "null")
-                    + " origin=" + (data != null ? data.getDataOrigin() : "null"));
-
             assertNotNull(data, "Data missing for coordinate " + expected.lat + "," + expected.lng);
             assertTrue(Set.of("REAL", "PARTIAL").contains(data.getDataOrigin()));
             assertEquals(expected.landUseType, data.getLandUseType(), "land use mismatch");
@@ -223,17 +218,13 @@ class GeoDataServiceCoordinateValidationTest {
                 }
 
                 private Map<String, Object> createOverpassResponse(String decodedUrl, KnownCoordinate knownCoordinate) {
-                    System.out.println("DEBUG createOverpassResponse: " + decodedUrl);
                     if (isLandUseQuery(decodedUrl)) {
-                        System.out.println("DEBUG creating landuse element for kind=" + knownCoordinate);
                         return Map.of("elements", List.of(createLandUseElement(knownCoordinate)));
                     }
                     if (isSurfaceFeatureQuery(decodedUrl)) {
-                        System.out.println("DEBUG creating surface element for kind=" + knownCoordinate);
                         return Map.of("elements", List.of(createSurfaceElement(knownCoordinate)));
                     }
                     if (isWaterNearbyQuery(decodedUrl)) {
-                        System.out.println("DEBUG creating water nearby element for kind=" + knownCoordinate);
                         return createWaterNearbyResponse(knownCoordinate);
                     }
                     return Map.of("elements", List.of());

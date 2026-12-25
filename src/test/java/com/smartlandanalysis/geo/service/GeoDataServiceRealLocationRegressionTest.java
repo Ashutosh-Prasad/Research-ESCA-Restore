@@ -12,7 +12,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Phase 1: Real-Location End-to-End Validation Tests
+ * Real-Location End-to-End Validation Tests
  * 
  * Verifies that the Smart Land Analysis system correctly identifies hard
  * surfaces (buildings, roads, water) and never produces plantable recommendations

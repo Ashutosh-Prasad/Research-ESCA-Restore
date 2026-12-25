@@ -262,7 +262,7 @@ export function AnalyseScreen({ plot, segments: initSegs, plants, onBack, onResu
                       <span className="conf-label">{((s.dataConfidence || 0.9) * 100).toFixed(0)}% data confidence</span>
                     </div>
                     
-                    {/* Phase 3: 4-Component Confidence Breakdown */}
+                    {/* 4-Component Confidence Breakdown */}
                     <div className="confidence-breakdown">
                       <div className="breakdown-label">Confidence Breakdown:</div>
                       
@@ -342,7 +342,7 @@ export function AnalyseScreen({ plot, segments: initSegs, plants, onBack, onResu
                         <div className="comp-description">
                           {s.calibrationStatus 
                             ? 'Model trained on similar climate zones (higher confidence)'
-                            : 'Awaiting field calibration data (Phase 5)'}
+                            : 'Awaiting field calibration data'}
                         </div>
                       </div>
                       
@@ -364,7 +364,7 @@ export function AnalyseScreen({ plot, segments: initSegs, plants, onBack, onResu
                         <div className="comp-description">
                           {s.holdoutEvaluationStatus 
                             ? 'Geographic held-out test passed; accuracy claims permitted'
-                            : 'Requires 100+ plantation sites with 18+ month outcomes (Phase 5)'}
+                            : 'Requires 100+ plantation sites with 18+ month field outcomes'}
                         </div>
                       </div>
                     </div>

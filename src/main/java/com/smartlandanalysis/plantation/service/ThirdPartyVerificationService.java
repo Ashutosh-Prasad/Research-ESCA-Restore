@@ -103,7 +103,7 @@ public class ThirdPartyVerificationService {
     /**
      * Aggregated third-party verification result for a segment.
      * 
-     * Phase 3 Enhancement: Confidence is now decomposed into 4 components:
+     * Confidence is decomposed into 4 components:
      * 1. sourceEvidenceReliability (0-1): Multi-source agreement confidence [IMPLEMENTED]
      * 2. predictionUncertainty (0-1): Model prediction error / single vs multi-source [READY]
      * 3. calibrationStatus (0-1): Whether model trained on similar climate zones [READY]
@@ -121,7 +121,7 @@ public class ThirdPartyVerificationService {
         // ── Aggregate confidence (matches sourceEvidenceReliability) ───────────────
         public double confidenceScore;                   // 0-1: aggregate confidence (same as sourceEvidenceReliability)
         
-        // ── Phase 3: 4-component confidence breakdown ──────────────────────────────
+        // ── 4-component confidence breakdown ───────────────────────────────────────
         public double sourceEvidenceReliability;         // 0-1: multi-source agreement strength [IMPL]
         public double predictionUncertainty;             // 0-1: model uncertainty (0=confident, 1=uncertain) [READY]
         public boolean calibrationStatus;                // true = model trained on similar zones [READY]
@@ -142,7 +142,7 @@ public class ThirdPartyVerificationService {
             this.warnings = new ArrayList<>();
             this.reportTimestamp = Instant.now().toString();
             
-            // ── Initialize Phase 3 fields ────────────────────────────────────────
+            // ── Initialize confidence breakdown fields ──────────────────────────
             this.sourceEvidenceReliability = 0.0;        // Will be set from confidenceScore
             this.predictionUncertainty = 0.5;            // Default: uncertain (0.5)
             this.calibrationStatus = false;              // Default: not calibrated
@@ -229,19 +229,19 @@ public class ThirdPartyVerificationService {
                     realOutcomeValidationApproved
             );
             result.confidenceScore = confidenceScore;
-            result.sourceEvidenceReliability = confidenceScore;  // Phase 3: component 1
-            result.predictionUncertainty = 1.0 - confidenceScore;  // Phase 3: component 2 (inverse)
+            result.sourceEvidenceReliability = confidenceScore;  // component 1
+            result.predictionUncertainty = 1.0 - confidenceScore;  // component 2 (inverse)
             result.confidenceReason = buildConfidenceReason(weightedAgreementRatio, availableCount, majorityClass);
         } else if (availableCount == 1) {
             result.confidenceScore = 0.5;
-            result.sourceEvidenceReliability = 0.5;  // Phase 3: component 1
-            result.predictionUncertainty = 0.5;      // Phase 3: component 2
+            result.sourceEvidenceReliability = 0.5;  // component 1
+            result.predictionUncertainty = 0.5;      // component 2
             result.confidenceReason = "Only one source available; no independent verification possible";
             result.warnings.add("Single source: cannot verify against independent evidence");
         } else {
             result.confidenceScore = 0.0;
-            result.sourceEvidenceReliability = 0.0;  // Phase 3: component 1
-            result.predictionUncertainty = 1.0;      // Phase 3: component 2
+            result.sourceEvidenceReliability = 0.0;  // component 1
+            result.predictionUncertainty = 1.0;      // component 2
             result.confidenceReason = "No sources available; segment data is unverified";
             result.warnings.add("All sources failed or unavailable");
             result.recommendationBlocked = true;
@@ -265,7 +265,7 @@ public class ThirdPartyVerificationService {
      * Weighted agreement = sum(reliability of sources voting for majority) / sum(all reliabilities)
      * 
      * This is NOT predictive accuracy. It is source-evidence reliability.
-     * Predictive accuracy requires real-outcome dataset validation (Phase 5).
+     * Predictive accuracy requires field-observed real-outcome dataset validation.
      */
     private double calculateConfidenceFromAgreement(
             double weightedAgreementRatio,
@@ -417,7 +417,7 @@ public class ThirdPartyVerificationService {
         if (realOutcomeValidationApproved) {
             SourceEvidence realOutcomeSource = new SourceEvidence("field-validation", "2026-08-18");
             // In real implementation, query plantation database here
-            realOutcomeSource.available = false;  // Placeholder: awaits Phase 5 data
+            realOutcomeSource.available = false;  // Disabled until field-observed outcome records are connected
             realOutcomeSource.classification = "plantable";
             realOutcomeSource.reliability = 1.0;  // Field-observed ground truth
             realOutcomeSource.requestReference = "Real-outcome plantation database (under development)";
@@ -455,7 +455,7 @@ public class ThirdPartyVerificationService {
      * Generates a confidence metric suitable for display in UI and journal publication.
      * 
      * This returns ONLY data-reliability, not predictive accuracy.
-     * Accuracy claims require Phase 5 real-outcome validation.
+     * Accuracy claims require field-observed real-outcome validation.
      */
     public Map<String, Object> generateConfidenceMetric(
             LandSegment segment,
@@ -478,7 +478,7 @@ public class ThirdPartyVerificationService {
         // Publication status
         metric.put("predictiveAccuracyAvailable", realOutcomeValidationApproved);
         if (!realOutcomeValidationApproved) {
-            metric.put("predictiveAccuracyNote", "Not available. Requires real-outcome dataset validation (Phase 5).");
+            metric.put("predictiveAccuracyNote", "Not available. Requires field-observed real-outcome dataset validation.");
         } else {
             metric.put("predictiveAccuracyNote", "Available. Model trained and validated on held-out geographic regions.");
         }
@@ -494,7 +494,7 @@ public class ThirdPartyVerificationService {
 
     /**
      * Returns a publication-safe confidence interval.
-     * Until Phase 5 (real-outcome validation) is complete, this is null.
+     * Until field-observed real-outcome validation is complete, this is null.
      */
     public Map<String, Double> getPredictionConfidenceInterval(
             LandSegment segment,
@@ -504,7 +504,7 @@ public class ThirdPartyVerificationService {
             return null;  // No prediction confidence available
         }
 
-        // After Phase 5, this would return cross-validation-based confidence interval
+        // When field-observed validation is connected, return cross-validation confidence interval
         // e.g., {"lower": 0.45, "point": 0.65, "upper": 0.85}
         return null;
     }

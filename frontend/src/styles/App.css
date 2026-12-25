@@ -357,7 +357,7 @@ body {
 .reliability-fill { background:#0ea5e9; }
 .conf-label { font-size:11px; color:var(--text3); font-family:var(--font-mono); white-space:nowrap; }
 
-/* Phase 3: Confidence Breakdown Components */
+/* Confidence Breakdown Components */
 .confidence-breakdown {
   margin-top: 12px;
   padding: 12px;

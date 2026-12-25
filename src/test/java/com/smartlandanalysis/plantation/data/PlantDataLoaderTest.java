@@ -20,7 +20,7 @@ class PlantDataLoaderTest {
         List<PlantProfile> plants = loader.loadPlants();
 
         assertTrue(plants.size() >= 20,
-                "Expected at least 20 built-in species for Phase 4 expansion, but found " + plants.size());
+                "Expected at least 20 built-in species in expanded catalog, but found " + plants.size());
 
         Set<String> names = plants.stream()
                 .map(PlantProfile::getName)

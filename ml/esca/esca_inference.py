@@ -35,7 +35,7 @@ class EscaRuntimeBundle:
         manifest_path = runtime_dir / "runtime_manifest.json"
         if not manifest_path.exists():
             raise RuntimeError(
-                "ESCA-Restore runtime artifacts not found. Run Phase 2 training before enabling inference."
+                "ESCA-Restore runtime artifacts not found. Run ESCA-Restore training before enabling inference."
             )
         self.manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 

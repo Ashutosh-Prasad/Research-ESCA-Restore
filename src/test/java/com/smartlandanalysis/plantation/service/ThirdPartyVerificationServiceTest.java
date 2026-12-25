@@ -186,8 +186,8 @@ public class ThirdPartyVerificationServiceTest {
 
         assertFalse((boolean) metric.get("predictiveAccuracyAvailable"), 
             "Predictive accuracy should NOT be available without real-outcome validation");
-        assertTrue(metric.get("predictiveAccuracyNote").toString().contains("Phase 5"), 
-            "Should reference Phase 5 requirement");
+        assertTrue(metric.get("predictiveAccuracyNote").toString().contains("real-outcome dataset validation"),
+            "Should reference real-outcome validation requirement");
     }
 
     @Test
