@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Stage 2 Component and Feature-Group Ablations Under 5-Fold Spatial Block CV ($N=3377$).}
+\label{tab:ablations}
+\resizebox{0.94\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Ablation Variant & wBrier $\downarrow$ & wLogLoss $\downarrow$ & wMAE $\downarrow$ & Spearman $\rho \uparrow$ & Res. Moran $I$ \\
+\midrule
+\textbf{Full ESCA-GPBoost Beta-Binomial} & 0.07367 & 0.63894 & 0.22735 & 0.2938 & 0.6820 \\
+A1: Drop Crossed Study/Species RE (Monotonic LGBM) & 0.07577 & 0.64878 & \textbf{0.22390} & \textbf{0.3197} & 0.5157 \\
+A2: Drop TreeGOER Niche Margins & 0.07665 & 0.64571 & 0.23126 & 0.2575 & 0.6500 \\
+A3: Drop SoilGrids + DEM Derivatives & \textbf{0.07361} & \textbf{0.63889} & 0.22855 & 0.2953 & 0.6640 \\
+A4: Drop Exposure log(months) & 0.08423 & 0.66200 & 0.24710 & 0.0451 & 0.6511 \\
+A5: Drop Functional Traits & 0.07550 & 0.64277 & 0.23009 & 0.2773 & 0.6962 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

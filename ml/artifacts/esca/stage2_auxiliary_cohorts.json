@@ -1,0 +1,132 @@
+{
+  "benchmark_scope": "within_cohort_equal_parity",
+  "forestinnov_plot_group_cv": {
+    "rows": 21608,
+    "plots": 49,
+    "species": 16,
+    "positive_rate": 0.1165,
+    "collinear_re_variance": {
+      "fold0_plot_re_var": 14.75615,
+      "mean_plot_re_var": 12.9092,
+      "mean_species_re_var": 3.47606
+    },
+    "logistic_regression": {
+      "roc_auc": 0.8093,
+      "brier": 0.0856,
+      "logloss": 0.29599,
+      "ece": 0.0462
+    },
+    "xgboost": {
+      "roc_auc": 0.8292,
+      "brier": 0.08911,
+      "logloss": 0.31254,
+      "ece": 0.0539
+    },
+    "lightgbm": {
+      "roc_auc": 0.8224,
+      "brier": 0.08839,
+      "logloss": 0.31554,
+      "ece": 0.048
+    },
+    "species_ohe_controls": {
+      "logistic_regression_sp_ohe": {
+        "roc_auc": 0.8556,
+        "brier": 0.08234,
+        "logloss": 0.27535,
+        "ece": 0.0366
+      },
+      "xgboost_sp_ohe": {
+        "roc_auc": 0.8415,
+        "brier": 0.08445,
+        "logloss": 0.2919,
+        "ece": 0.0378
+      },
+      "lightgbm_sp_ohe": {
+        "roc_auc": 0.8357,
+        "brier": 0.08549,
+        "logloss": 0.29518,
+        "ece": 0.0407
+      }
+    },
+    "esca_gpboost_bernoulli_re": {
+      "roc_auc": 0.8086,
+      "brier": 0.09558,
+      "logloss": 0.3105,
+      "ece": 0.0444
+    },
+    "esca_gpboost_collinear_plot_re": {
+      "roc_auc": 0.6234,
+      "brier": 0.10646,
+      "logloss": 0.36138,
+      "ece": 0.0602
+    }
+  },
+  "western_ghats_cross_species_12m_cv": {
+    "rows": 4288,
+    "total_rows_before_month12_filter": 5379,
+    "dropped_missing_month12_rows": 1091,
+    "species": 103,
+    "plots": 8,
+    "feature_parity": "plot OHE provided to LogReg/XGB/LGBM; plot+species RE in GPBoost",
+    "logistic_regression": {
+      "roc_auc": 0.7148,
+      "brier": 0.18636,
+      "logloss": 0.55084,
+      "ece": 0.0361
+    },
+    "xgboost": {
+      "roc_auc": 0.7005,
+      "brier": 0.19035,
+      "logloss": 0.56011,
+      "ece": 0.0423
+    },
+    "lightgbm": {
+      "roc_auc": 0.7066,
+      "brier": 0.18857,
+      "logloss": 0.55761,
+      "ece": 0.0629
+    },
+    "esca_gpboost_re": {
+      "roc_auc": 0.7117,
+      "brier": 0.1848,
+      "logloss": 0.54635,
+      "ece": 0.0287
+    }
+  },
+  "charles_2018_31m_wet_tropics_plot_cv": {
+    "rows": 6657,
+    "plots": 48,
+    "species": 25,
+    "metadata_abstract_species_count": 24,
+    "species_code_note": "Released raw CSV and trait table contain 25 distinct two-letter species codes (incl. ND, family Lauraceae); source abstract states 24 native species.",
+    "location": "Atherton Tableland, Wet Tropics, Queensland, Australia",
+    "treegoer_matched_species": 0,
+    "feature_parity": "species OHE provided to LogReg/XGB/LGBM; plot.code+species RE in GPBoost",
+    "positive_rate": 0.5324,
+    "logistic_regression": {
+      "roc_auc": 0.6464,
+      "brier": 0.23647,
+      "logloss": 0.67135,
+      "ece": 0.0699
+    },
+    "xgboost": {
+      "roc_auc": 0.6502,
+      "brier": 0.23766,
+      "logloss": 0.67356,
+      "ece": 0.0624
+    },
+    "lightgbm": {
+      "roc_auc": 0.6442,
+      "brier": 0.23755,
+      "logloss": 0.6712,
+      "ece": 0.0586
+    },
+    "esca_gpboost_bernoulli_re": {
+      "roc_auc": 0.6616,
+      "brier": 0.22598,
+      "logloss": 0.64258,
+      "ece": 0.0441
+    }
+  },
+  "runtime_seconds": 94.67
+}

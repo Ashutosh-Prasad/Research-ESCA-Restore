@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "raw_archives_in_repository": false,
+  "records": [
+    {
+      "record_url": "https://doi.org/10.5285/935781e1-9119-4673-bd09-3fc76ae627d5",
+      "key": "banin_2023",
+      "title": "Survival and heights of trees planted for forest restoration in South and Southeast Asia",
+      "doi": "10.5285/935781e1-9119-4673-bd09-3fc76ae627d5",
+      "license": "OGL-UK-3.0",
+      "role": "Primary aggregated survival and height cohort benchmark; published EIDC data ZIP is publicly downloadable.",
+      "files": [
+        {
+          "path": "ml/external_real_data/raw/se_asia_banin/extracted/data/df_survival_nov2022.csv",
+          "size_bytes": 1417465,
+          "sha256": "bd994b9dc8054450832fb0ae5abc6d2404245ac40927da0866a99b0a9a7c8cfc",
+          "role": "Primary aggregated survival cohort"
+        },
+        {
+          "path": "ml/external_real_data/raw/se_asia_banin/extracted/data/df_height_nov2022.csv",
+          "size_bytes": 1697922,
+          "sha256": "3de0179c259853cc39a17d3c5545d36450cf818fab4477a76d88abb7f131db10",
+          "role": "Primary aggregated height cohort"
+        },
+        {
+          "path": "ml/external_real_data/raw/se_asia_banin/extracted/data/df_study_details.csv",
+          "size_bytes": 60333,
+          "sha256": "067f17f16d3f175d541f78836b2d19359ed670ff1855dcd85e37477ffda84c35",
+          "role": "Study metadata"
+        }
+      ],
+      "source_archive_size_bytes": 477300,
+      "source_archive_sha256": "e54418933f5e7b1e3144fa46a011fcfce5a953487fca8de77f14cd3252b33884",
+      "source_archive_metadata": "Official EIDC data-package ZIP; scientific CSV payloads checked against local extracted files.",
+      "required_attribution": "Contains data supplied by UK Centre for Ecology & Hydrology."
+    },
+    {
+      "record_url": "https://doi.org/10.5281/zenodo.17045265",
+      "key": "forestinnov_2025",
+      "title": "ForestInnov restoration dataset",
+      "doi": "10.5281/zenodo.17045265",
+      "license": "CC BY 4.0",
+      "role": "Auxiliary within-cohort survival benchmark.",
+      "files": [
+        {
+          "path": "ml/external_real_data/africa/cote_divoire/Data_ForestInnov.csv",
+          "size_bytes": 2142380,
+          "sha256": "4f366f56cd6f792f9289c11fc76fd5d74f0c6a689c0472cf39cf74845f1a6de4",
+          "role": "Auxiliary survival cohort"
+        }
+      ]
+    },
+    {
+      "record_url": "https://doi.org/10.5281/zenodo.10630501",
+      "key": "western_ghats_2024",
+      "title": "Western Ghats restoration survival dataset",
+      "doi": "10.5281/zenodo.10630501",
+      "license": "CC BY 4.0",
+      "role": "Auxiliary within-cohort survival benchmark.",
+      "files": [
+        {
+          "path": "ml/external_real_data/india/western_ghats/01_survivalData.csv",
+          "size_bytes": 489146,
+          "sha256": "c578d351df06e9445883b758f6a6542d22ca7a4657bade31e537a72208b15688",
+          "role": "Auxiliary survival cohort"
+        },
+        {
+          "path": "ml/external_real_data/india/western_ghats/02_nameMatch.csv",
+          "size_bytes": 7548,
+          "sha256": "c8b9a6a13b7354fb493f1184308a2f456f312c0e4674a1f4b2595b75312ba92e",
+          "role": "Species-name mapping"
+        },
+        {
+          "path": "ml/external_real_data/india/western_ghats/04_table1.csv",
+          "size_bytes": 1665,
+          "sha256": "96933b96442f6087fa89016b8ba76364047963410fec4a8abe62fb7ab328683a",
+          "role": "Plot metadata"
+        }
+      ]
+    },
+    {
+      "record_url": "https://doi.org/10.5281/zenodo.10643064",
+      "key": "anamalai_traits_2024",
+      "title": "Anamalai tree traits dataset",
+      "doi": "10.5281/zenodo.10643064",
+      "license": "CC BY 4.0",
+      "role": "Species trait covariates; not an outcome cohort.",
+      "files": [
+        {
+          "path": "ml/external_real_data/india/anamalai_trait_data_2024.csv",
+          "size_bytes": 32947,
+          "sha256": "2e7f38fc4ba6b9785911094274b98f7762dec094d11c57170f5794b86fbdc3e0",
+          "role": "Species trait covariates"
+        }
+      ]
+    },
+    {
+      "record_url": "https://doi.org/10.5061/dryad.qrfj6q5hr",
+      "key": "eastern_himalaya_2022",
+      "title": "Eastern Himalaya restoration dataset",
+      "doi": "10.5061/dryad.qrfj6q5hr",
+      "version": 5,
+      "license": "CC0",
+      "role": "Species names from KM_test.csv only for taxonomy-union reconciliation; no outcome rows used in paper benchmark.",
+      "files": [
+        {
+          "path": "ml/external_real_data/india/eastern_himalaya_extracted/Borawake_etal_EcologicalRestoration_Data/KM_test.csv",
+          "size_bytes": 13592,
+          "sha256": "2c41c648533133a83e2647bd9c8049251363bde99cf3bdef2c9dd68215c050df",
+          "role": "Species names only for taxonomy-union reconciliation; outcome rows are not used"
+        }
+      ],
+      "source_archive_size_bytes": 10895,
+      "source_archive_sha256": "06122e836898fd4e4daa4de65c9bfe78f31edc7aaca93efb482849fd88ef0041",
+      "source_archive_metadata": "Official Dryad version 5 archive metadata; local archive matched this size and SHA-256."
+    },
+    {
+      "record_url": "https://doi.org/10.5285/23e48f2b-cdd9-49bf-8048-f17771d72d9b",
+      "key": "sebangau_cohort",
+      "title": "Sebangau restoration cohort summary",
+      "doi": "10.5285/23e48f2b-cdd9-49bf-8048-f17771d72d9b",
+      "license": "OGL-UK-3.0",
+      "role": "Species names only for taxonomy-union reconciliation; no outcome rows used in paper benchmark.",
+      "files": [
+        {
+          "path": "ml/external_real_data/raw/sebangau_indonesia/extracted/data/outplanting_cohort_summary.csv",
+          "size_bytes": 31245,
+          "sha256": "f8b052bc27a438ac3716925f5ced379a5d31e81c132b9bf6f3866a6f497560c1",
+          "role": "Species names only for taxonomy-union reconciliation; outcome rows are not used"
+        }
+      ],
+      "source_archive_size_bytes": 997912,
+      "source_archive_sha256": "2182912df1ea342fd204ac48a3e9c19758bc3d9a1500d31fdacac8e6728a3465",
+      "source_archive_metadata": "Official EIDC data-package ZIP; scientific CSV payloads checked against local extracted files.",
+      "required_attribution": "Contains data supplied by UK Centre for Ecology & Hydrology."
+    },
+    {
+      "record_url": "https://doi.org/10.5281/zenodo.13132613",
+      "key": "treegoer_2024",
+      "title": "TreeGOER tree species climate-envelope database",
+      "doi": "10.5281/zenodo.13132613",
+      "license": "CC BY 4.0",
+      "role": "Taxonomy and climate-envelope covariates.",
+      "files": [
+        {
+          "path": "ml/.cache/esca/remote/treegoer/TreeGOER_Taxonomy.txt",
+          "size_bytes": 5221363,
+          "sha256": "a05e2ff2ecca6471c11fc48a06f0c6e28aa812d4ac87f303a1d9af860dd353af",
+          "role": "Taxonomy"
+        },
+        {
+          "path": "ml/.cache/esca/remote/treegoer/TreeGOER_CMI_2024.txt",
+          "size_bytes": 2332517,
+          "sha256": "75525d81d7b8488c21e41f031884065dab4e8a61af4ad4f024ea66b2dd1427b1",
+          "role": "CMI envelope"
+        },
+        {
+          "path": "ml/.cache/esca/remote/treegoer/TreeGOER_Tmo10_2024.txt",
+          "size_bytes": 2036018,
+          "sha256": "fad69d1ae639d3b9ff75c9dab9ce6a8be3b9c4bbf4c9a0ecdcfaa0f4f4f40a98",
+          "role": "Temperature envelope"
+        },
+        {
+          "path": "ml/.cache/esca/remote/treegoer/TreeGOER_CHELSA.txt",
+          "size_bytes": 199327961,
+          "sha256": "c5f9f46eb17d08c6f384044b7136c43e8e8e2f53aaa837f056a36d5639f34773",
+          "role": "CHELSA climate envelopes"
+        }
+      ]
+    },
+    {
+      "record_url": "https://doi.org/10.5061/dryad.t1rv6",
+      "key": "charles_2018",
+      "title": "Tropical seedling survival and trait data",
+      "doi": "10.5061/dryad.t1rv6",
+      "version": 1,
+      "license": "CC0",
+      "role": "Auxiliary within-cohort survival benchmark and trait data. Raw file identity was checked against Dryad metadata and pinned SHA-256 values.",
+      "files": [
+        {
+          "path": "ml/.cache/esca/remote/charles_2018/Charles_et_al_data_JAPPL-2017-00852.csv",
+          "size_bytes": 693347,
+          "sha256": "879bdde78b2f9d76e8bb08b0f612e971c91a5f68bf9623e64fdc8817fa93ab67",
+          "role": "Auxiliary outcome cohort"
+        },
+        {
+          "path": "ml/.cache/esca/remote/charles_2018/Charles_et_al_trait_data_JAPPL-2017-00852.csv",
+          "size_bytes": 885,
+          "sha256": "9265f7942f8618a3e68aa056ab1c3292caae55cddfb76c23bffa12b32ea42ec5",
+          "role": "Trait covariates"
+        }
+      ],
+      "download_access": "Raw file download uses Dryad official API and requires DRYAD_API_TOKEN; public metadata and checksums do not.",
+      "outcome_column": "Mort. July 13",
+      "outcome_column_validation": "The raw CSV value matches Surv.at.july.13 on all 3,706 rows where the latter is non-missing."
+    },
+    {
+      "record_url": "https://doi.org/10.5281/zenodo.25217466",
+      "key": "acacia_koa",
+      "title": "Acacia koa survival and plot data",
+      "doi": "10.5281/zenodo.25217466",
+      "license": "CC BY 4.0",
+      "role": "Auxiliary survival and plot metadata.",
+      "files": [
+        {
+          "path": "ml/.cache/esca/remote/acacia_koa/AK_SURV.csv",
+          "size_bytes": 2922546,
+          "sha256": "9f22fdd9821fefc3c6df62522a81fc91410c930dd2c2e38f8efa00401d7bd1ea",
+          "role": "Auxiliary survival cohort"
+        },
+        {
+          "path": "ml/.cache/esca/remote/acacia_koa/AK_PLT_GEO.csv",
+          "size_bytes": 19784,
+          "sha256": "555af3f1bd72642fb1406f637b1844858cc3e518cf8bb403822cca2eedd8bfdf",
+          "role": "Plot metadata"
+        }
+      ]
+    },
+    {
+      "key": "osm_plantability_proxy",
+      "title": "OpenStreetMap-derived plantability proxy points",
+      "source_url": "https://www.openstreetmap.org/copyright",
+      "license": "Open Data Commons Open Database License (ODbL) 1.0",
+      "source_snapshot": "2026-04-10 UTC (CSV fetched_at_utc)",
+      "role": "Weak-label vector screening input. It is not field-verified plantability; Panel B uses a separate proxy reference derived from ESA WorldCover and JRC Global Surface Water.",
+      "files": [
+        {
+          "path": "ml/plantability_dataset.csv",
+          "size_bytes": 2289625,
+          "sha256": "b4a41c4138d7e0bb2e7b7b3293139754d860738dc78fd4cd9c980283d1063fa7",
+          "role": "OSM point features and weak labels"
+        }
+      ],
+      "required_attribution": "OpenStreetMap contributors; data available under ODbL 1.0 at https://www.openstreetmap.org/copyright."
+    },
+    {
+      "key": "esa_worldcover_2021_v200",
+      "title": "ESA WorldCover 10 m 2021 v200",
+      "doi": "10.5281/zenodo.7254221",
+      "record_url": "https://doi.org/10.5281/zenodo.7254221",
+      "license": "CC BY 4.0",
+      "role": "Stage 0 proxy-reference product accessed through Planetary Computer STAC; not field-verified ground truth.",
+      "required_attribution": "ESA WorldCover project 2021; contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium."
+    },
+    {
+      "key": "jrc_global_surface_water_v1_4",
+      "title": "JRC Global Surface Water Mapping Layers v1.4",
+      "source_url": "https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater",
+      "related_publication_doi": "10.1038/nature20584",
+      "license": "Free to use with attribution; cite EC JRC/Google and the associated publication",
+      "role": "Stage 0 proxy-reference product accessed through Planetary Computer STAC; not field-verified ground truth.",
+      "required_attribution": "Acknowledge EC JRC/Google and cite Pekel et al. (2016), doi:10.1038/nature20584."
+    }
+  ],
+  "dataset_inputs_in_repository": [
+    "ml/plantability_dataset.csv",
+    "ml/esca/processed/*.parquet"
+  ],
+  "live_api_note": "Environmental enrichment uses live public APIs. Their responses may change; the tracked and hashed processed Parquet inputs are the canonical inputs for reproducing reported experiment results."
+}

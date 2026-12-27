@@ -1,0 +1,25 @@
+spring.datasource.url=jdbc:postgresql://localhost:5432/smart_land_db
+spring.datasource.username=postgres
+spring.datasource.password=your_password
+
+ml.service.url=http://localhost:5000
+geo.use-real-apis=false
+server.port=8081
+
+# Optional provenance / agreement layers for live evidence capture.
+# Enable only when a real, documented endpoint is available.
+surface.secondary.enabled=false
+surface.secondary.url-template=
+surface.external.enabled=false
+surface.external.url-template=
+
+hazard.wms.enabled=false
+hazard.external.enabled=false
+hazard.external.override-enabled=false
+hazard.external.url-template=
+
+# Keep the ML service and publication-use gates disabled unless your audit
+# and real-outcome validation process has been completed.
+ml.suitability.enabled=false
+real-outcome-validation.approved=false
+real-outcome-validation.dataset-validated=false

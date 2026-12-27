@@ -1,0 +1,33 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Stage 3 Cross-Block Leak-Isolated Uncertainty Quantification and AOA Selective Gating ($1-\alpha=0.90$; Nested Internal Calibration Strictly Excluding Evaluated Spatial Block / Country).}
+\label{tab:stage3_conformal}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+UQ Method & Marg. Cov. & Cov. (In-AOA) & Cov. (Out-AOA) & Mean Width & Winkler $\downarrow$ & AURC$_{[0.2,1]}$ $\downarrow$ & Defer \% \\
+\midrule
+\multicolumn{8}{l}{\textit{Panel A: Pooled 5-Fold Leak-Isolated Spatial CV ($N=3377$ Cohorts)}} \\
+Raw GPBoost Variance Band & 0.7835 & 0.7807 & 0.7948 & 0.6482 & 1.2384 & 0.06141 & 92.83\% \\
+Standard Split Conformal (MAPIE-style) & 0.9052 & 0.8967 & 0.9389 & 0.7942 & \textbf{1.0081} & \textbf{0.05969} & 100.00\% \\
+Locally Normalized GP-Variance Conformal & 0.9156 & 0.9033 & 0.9636 & 0.8051 & 1.0386 & 0.06018 & 98.55\% \\
+\textbf{ESCA AOA-Weighted Spatial Conformal (Proposed)} & 0.9088 & 0.8974 & 0.9534 & 0.8064 & 1.0150 & 0.06083 & 99.88\% \\
+\midrule
+\multicolumn{8}{l}{\textit{Panel B: Held-Out Spatial Block 4 ($n=808$, Nested Calibration on Blocks 0--3)}} \\
+Raw GPBoost Variance Band & 0.9257 & 0.9250 & 0.9524 & 0.8030 & \textbf{0.9078} & \textbf{0.05373} & 98.89\% \\
+Standard Split Conformal (MAPIE-style) & 0.9418 & 0.9416 & 0.9524 & 0.8418 & 0.9129 & 0.05465 & 100.00\% \\
+Locally Normalized GP-Variance Conformal & 0.9740 & 0.9733 & 1.0000 & 0.8944 & 0.9282 & 0.05400 & 99.26\% \\
+\textbf{ESCA AOA-Weighted Spatial Conformal (Proposed)} & 0.9493 & 0.9492 & 0.9524 & 0.8505 & 0.9134 & 0.05521 & 99.50\% \\
+\midrule
+\multicolumn{8}{l}{\textit{Panel C: Zero-Shot Leave-One-Country-Out Transfer onto India ($n=134$, Calibration Excludes India)}} \\
+Raw GPBoost Variance Band & 0.9851 & 0.9901 & 0.9697 & 0.7546 & \textbf{0.7668} & 0.02769 & 100.00\% \\
+Standard Split Conformal (MAPIE-style) & 0.9851 & 0.9901 & 0.9697 & 0.8097 & 0.8124 & 0.02777 & 100.00\% \\
+Locally Normalized GP-Variance Conformal & 1.0000 & 1.0000 & 1.0000 & 0.9311 & 0.9311 & \textbf{0.02739} & 100.00\% \\
+\textbf{ESCA AOA-Weighted Spatial Conformal (Proposed)} & 0.9851 & 0.9901 & 0.9697 & 0.8097 & 0.8124 & 0.02777 & 100.00\% \\
+\midrule
+\multicolumn{8}{p{1.02\textwidth}}{\footnotesize Per-block $1-\alpha=0.90$ ESCA coverage: B0=0.838, B1=0.924, B2=0.918, B3=0.893, B4=0.949. Held-out Block 4 at $\alpha=0.20$: ESCA coverage $= 0.8391$ (width $= 0.7205$, Winkler $= 0.8273$; Raw GPBoost $= 0.7277$). AURC integrated unnormalized over coverage $\ge 0.20$.} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

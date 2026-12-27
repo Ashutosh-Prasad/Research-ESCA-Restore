@@ -1,0 +1,59 @@
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+spring:
+  main:
+    allow-bean-definition-overriding: true
+
+# Resilience4j defaults for geo APIs (can be overridden per-profile)
+geo:
+  resilience:
+    circuitBreaker:
+      default:
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        permittedNumberOfCallsInHalfOpenState: 2
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 2
+      openmeteo:
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 2
+      soilgrids:
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        slidingWindowSize: 8
+        minimumNumberOfCalls: 2
+      overpass:
+        failureRateThreshold: 60
+        waitDurationInOpenState: 20s
+        slidingWindowSize: 6
+        minimumNumberOfCalls: 2
+      nasa:
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        slidingWindowSize: 8
+        minimumNumberOfCalls: 2
+    retry:
+      default:
+        maxAttempts: 3
+        waitDuration: 200ms
+      openmeteo:
+        maxAttempts: 3
+        waitDuration: 200ms
+      soilgrids:
+        maxAttempts: 2
+        waitDuration: 300ms
+      overpass:
+        maxAttempts: 2
+        waitDuration: 200ms
+      nasa:
+        maxAttempts: 2
+        waitDuration: 200ms
