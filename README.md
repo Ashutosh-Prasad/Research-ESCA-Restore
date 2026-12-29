@@ -11,6 +11,8 @@ The ESCA benchmarks use public, open-access empirical outcome data and unauthent
 
 > **Research scope:** Manuscript metrics and tables are produced by `ml.esca.run_all_experiments` from the documented empirical inputs. The optional Java, Flask, and React application is a separate integration harness; its operational scoring and fallback paths do not produce paper results. Live scoring remains fail-closed unless the validation gates are enabled, unknown taxa are deferred for field audit, and Stage 4 is an offline retrospective benchmark.
 
+> **Manuscript snapshot:** Use the [`esca-restore` tag](https://github.com/Ashutosh-Prasad/Research-ESCA-Restore/tree/esca-restore) for the exact archived code/results snapshot cited by the paper. The current `main` branch is a different snapshot: Stage 2 wBrier is `0.07367` on `main` vs. `0.07424` in the tagged paper snapshot; Stage 3 ESCA coverage is `90.88%` vs. `90.97%`; Stage 4 mean Rao diversity is `0.4919` vs. `0.4928`. These differences have not been reconciled. Use the tag, not `main`, to check the manuscript's reported results.
+
 ---
 
 ## Quick Start (Windows / Linux / macOS)
