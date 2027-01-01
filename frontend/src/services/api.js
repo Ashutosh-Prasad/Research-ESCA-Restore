@@ -38,15 +38,15 @@ export const getStoredUser = () => {
 export const getToken = () => {
   const token = localStorage.getItem(TOKEN_KEY);
   const expiry = localStorage.getItem(TOKEN_EXPIRY_KEY);
-
+  
   if (!token || !expiry) return null;
-
+  
   // Check if token has expired
   if (Date.now() > parseInt(expiry)) {
     clearToken();
     return null;
   }
-
+  
   return token;
 };
 

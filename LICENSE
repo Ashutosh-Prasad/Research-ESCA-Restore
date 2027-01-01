@@ -19,3 +19,19 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+Scope Note (Third-Party & Derived Data):
+The MIT License above applies ONLY to original source code authored in this
+repository. It does NOT relicense third-party datasets or derived data files
+(including `ml/plantability_dataset.csv`, `ml/esca/processed/*.parquet`,
+`ml/artifacts/esca/*_oof_predictions.parquet`, and `esca_species_db.json`).
+Those files remain subject to their respective upstream licences (ODbL 1.0,
+OGL-UK-3.0, CC BY 4.0, CC0 1.0, and Copernicus terms) as documented in
+`DATA_LICENSE.md`.
+
+Patent Note:
+Authors are co-inventors on published Indian Patent Application No. 202641067692
+(Pub. No. IN202641067692 A1, Vellore Institute of Technology). Code and
+artifacts in this release are provided strictly for reproducible scientific
+evaluation; the MIT License does not grant any separate patent license.

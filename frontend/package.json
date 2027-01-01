@@ -12,9 +12,6 @@
     "recharts": "^2.10.3",
     "@types/leaflet": "^1.9.8"
   },
-  "devDependencies": {
-    "typescript": "4.9.5"
-  },
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",

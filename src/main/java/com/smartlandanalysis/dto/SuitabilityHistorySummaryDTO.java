@@ -8,3 +8,4 @@ public record SuitabilityHistorySummaryDTO(
         long resultCount,
         long plantCount
 ) {}
+

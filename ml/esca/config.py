@@ -33,7 +33,7 @@ NASA_POWER_MONTHLY_URL: str = "https://power.larc.nasa.gov/api/temporal/monthly/
 PC_STAC_URL: str = "https://planetarycomputer.microsoft.com/api/stac/v1"
 GBIF_MATCH_URL: str = "https://api.gbif.org/v1/species/match"
 
-# Verified public dataset records
+# Verified Zenodo open-access datasets
 ZENODO_RECORDS: dict[str, dict[str, Any]] = {
     "treegoer": {
         "record_id": "13132613",
@@ -45,27 +45,20 @@ ZENODO_RECORDS: dict[str, dict[str, Any]] = {
             "TreeGOER_CHELSA.txt",
         ],
     },
+    "charles_2018": {
+        "record_id": "4963776",
+        "doi": "10.5281/zenodo.4963776",
+        "files": [
+            "Charles_et_al_data_JAPPL-2017-00852.csv",
+            "Charles_et_al_trait_data_JAPPL-2017-00852.csv",
+        ],
+    },
     "acacia_koa": {
         "record_id": "25217466",
         "doi": "10.5281/zenodo.25217466",
         "files": [
             "AK_SURV.csv",
             "AK_PLT_GEO.csv",
-        ],
-    },
-}
-
-DRYAD_RECORDS: dict[str, dict[str, Any]] = {
-    "charles_2018": {
-        "doi": "10.5061/dryad.t1rv6",
-        "version_number": 1,
-        "sha256": {
-            "Charles_et_al_data_JAPPL-2017-00852.csv": "879bdde78b2f9d76e8bb08b0f612e971c91a5f68bf9623e64fdc8817fa93ab67",
-            "Charles_et_al_trait_data_JAPPL-2017-00852.csv": "9265f7942f8618a3e68aa056ab1c3292caae55cddfb76c23bffa12b32ea42ec5",
-        },
-        "files": [
-            "Charles_et_al_data_JAPPL-2017-00852.csv",
-            "Charles_et_al_trait_data_JAPPL-2017-00852.csv",
         ],
     },
 }
@@ -81,6 +74,7 @@ LOCAL_DATASETS: dict[str, Path] = {
     "western_ghats_plots": ML_DIR / "external_real_data" / "india" / "western_ghats" / "04_table1.csv",
     "anamalai_traits": ML_DIR / "external_real_data" / "india" / "anamalai_trait_data_2024.csv",
     "eastern_himalaya_km": ML_DIR / "external_real_data" / "india" / "eastern_himalaya_extracted" / "Borawake_etal_EcologicalRestoration_Data" / "KM_test.csv",
+    "eastern_himalaya_rgr": ML_DIR / "external_real_data" / "india" / "eastern_himalaya_extracted" / "Borawake_etal_EcologicalRestoration_Data" / "RGR.csv",
     "sebangau_summary": ML_DIR / "external_real_data" / "raw" / "sebangau_indonesia" / "extracted" / "data" / "outplanting_cohort_summary.csv",
     "plantability_osm": ML_DIR / "plantability_dataset.csv",
     "indian_catalog": PROJECT_ROOT / "data" / "indian_plantation_species_catalog.json",

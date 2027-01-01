@@ -49,16 +49,16 @@
       }
     },
     "esca_gpboost_bernoulli_re": {
-      "roc_auc": 0.8086,
-      "brier": 0.09558,
-      "logloss": 0.3105,
-      "ece": 0.0444
+      "roc_auc": 0.8079,
+      "brier": 0.0953,
+      "logloss": 0.3097,
+      "ece": 0.0438
     },
     "esca_gpboost_collinear_plot_re": {
       "roc_auc": 0.6234,
-      "brier": 0.10646,
-      "logloss": 0.36138,
-      "ece": 0.0602
+      "brier": 0.10648,
+      "logloss": 0.36145,
+      "ece": 0.0603
     }
   },
   "western_ghats_cross_species_12m_cv": {
@@ -87,9 +87,9 @@
       "ece": 0.0629
     },
     "esca_gpboost_re": {
-      "roc_auc": 0.7117,
-      "brier": 0.1848,
-      "logloss": 0.54635,
+      "roc_auc": 0.7122,
+      "brier": 0.18481,
+      "logloss": 0.54636,
       "ece": 0.0287
     }
   },
@@ -98,7 +98,7 @@
     "plots": 48,
     "species": 25,
     "metadata_abstract_species_count": 24,
-    "species_code_note": "Released raw CSV and trait table contain 25 distinct two-letter species codes (incl. ND, family Lauraceae); source abstract states 24 native species.",
+    "species_code_note": "Released raw CSV and trait table contain 25 distinct two-letter species codes (incl. ND, family Lauraceae); source Zenodo/Dryad abstract states 24 native species.",
     "location": "Atherton Tableland, Wet Tropics, Queensland, Australia",
     "treegoer_matched_species": 0,
     "feature_parity": "species OHE provided to LogReg/XGB/LGBM; plot.code+species RE in GPBoost",
@@ -122,11 +122,11 @@
       "ece": 0.0586
     },
     "esca_gpboost_bernoulli_re": {
-      "roc_auc": 0.6616,
-      "brier": 0.22598,
-      "logloss": 0.64258,
-      "ece": 0.0441
+      "roc_auc": 0.6614,
+      "brier": 0.22592,
+      "logloss": 0.64243,
+      "ece": 0.0443
     }
   },
-  "runtime_seconds": 94.67
+  "runtime_seconds": 138.1
 }

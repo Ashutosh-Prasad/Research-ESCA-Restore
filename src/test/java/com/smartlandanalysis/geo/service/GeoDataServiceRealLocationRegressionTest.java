@@ -13,11 +13,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Real-Location End-to-End Validation Tests
- *
+ * 
  * Verifies that the Smart Land Analysis system correctly identifies hard
  * surfaces (buildings, roads, water) and never produces plantable recommendations
  * for them, using 15-20 real Indian geographic coordinates.
- *
+ * 
  * Tests verify that ThirdPartyVerificationService properly blocks hard surfaces
  * and allows plantable recommendations only for genuine farmland.
  */
@@ -50,7 +50,7 @@ public class GeoDataServiceRealLocationRegressionTest {
         building.setPlantableProbability(0.0);
         building.setPlantableAreaFraction(0.0);
 
-        ThirdPartyVerificationService.VerificationResult result =
+        ThirdPartyVerificationService.VerificationResult result = 
             verificationService.verifySegmentAgainstThirdParties(building);
 
         assertNotNull(result, "Verification result should not be null");
@@ -68,7 +68,7 @@ public class GeoDataServiceRealLocationRegressionTest {
         building.setPlantableProbability(0.0);
         building.setPlantableAreaFraction(0.0);
 
-        ThirdPartyVerificationService.VerificationResult result =
+        ThirdPartyVerificationService.VerificationResult result = 
             verificationService.verifySegmentAgainstThirdParties(building);
 
         assertNotNull(result, "Verification result should not be null");
@@ -86,7 +86,7 @@ public class GeoDataServiceRealLocationRegressionTest {
         building.setPlantableProbability(0.0);
         building.setPlantableAreaFraction(0.0);
 
-        ThirdPartyVerificationService.VerificationResult result =
+        ThirdPartyVerificationService.VerificationResult result = 
             verificationService.verifySegmentAgainstThirdParties(building);
 
         assertNotNull(result, "Verification result should not be null");
@@ -106,7 +106,7 @@ public class GeoDataServiceRealLocationRegressionTest {
         road.setPlantableProbability(0.0);
         road.setPlantableAreaFraction(0.0);
 
-        ThirdPartyVerificationService.VerificationResult result =
+        ThirdPartyVerificationService.VerificationResult result = 
             verificationService.verifySegmentAgainstThirdParties(road);
 
         assertNotNull(result, "Verification result should not be null");
@@ -123,7 +123,7 @@ public class GeoDataServiceRealLocationRegressionTest {
         road.setPlantableProbability(0.0);
         road.setPlantableAreaFraction(0.0);
 
-        ThirdPartyVerificationService.VerificationResult result =
+        ThirdPartyVerificationService.VerificationResult result = 
             verificationService.verifySegmentAgainstThirdParties(road);
 
         assertNotNull(result, "Verification result should not be null");
@@ -140,7 +140,7 @@ public class GeoDataServiceRealLocationRegressionTest {
         road.setPlantableProbability(0.0);
         road.setPlantableAreaFraction(0.0);
 
-        ThirdPartyVerificationService.VerificationResult result =
+        ThirdPartyVerificationService.VerificationResult result = 
             verificationService.verifySegmentAgainstThirdParties(road);
 
         assertNotNull(result, "Verification result should not be null");
@@ -159,7 +159,7 @@ public class GeoDataServiceRealLocationRegressionTest {
         water.setPlantableProbability(0.0);
         water.setPlantableAreaFraction(0.0);
 
-        ThirdPartyVerificationService.VerificationResult result =
+        ThirdPartyVerificationService.VerificationResult result = 
             verificationService.verifySegmentAgainstThirdParties(water);
 
         assertNotNull(result, "Verification result should not be null");
@@ -176,7 +176,7 @@ public class GeoDataServiceRealLocationRegressionTest {
         water.setPlantableProbability(0.0);
         water.setPlantableAreaFraction(0.0);
 
-        ThirdPartyVerificationService.VerificationResult result =
+        ThirdPartyVerificationService.VerificationResult result = 
             verificationService.verifySegmentAgainstThirdParties(water);
 
         assertNotNull(result, "Verification result should not be null");
@@ -193,7 +193,7 @@ public class GeoDataServiceRealLocationRegressionTest {
         water.setPlantableProbability(0.0);
         water.setPlantableAreaFraction(0.0);
 
-        ThirdPartyVerificationService.VerificationResult result =
+        ThirdPartyVerificationService.VerificationResult result = 
             verificationService.verifySegmentAgainstThirdParties(water);
 
         assertNotNull(result, "Verification result should not be null");
@@ -210,7 +210,7 @@ public class GeoDataServiceRealLocationRegressionTest {
         water.setPlantableProbability(0.0);
         water.setPlantableAreaFraction(0.0);
 
-        ThirdPartyVerificationService.VerificationResult result =
+        ThirdPartyVerificationService.VerificationResult result = 
             verificationService.verifySegmentAgainstThirdParties(water);
 
         assertNotNull(result, "Verification result should not be null");
@@ -229,7 +229,7 @@ public class GeoDataServiceRealLocationRegressionTest {
         farmland.setPlantableProbability(0.75);
         farmland.setPlantableAreaFraction(1.0);
 
-        ThirdPartyVerificationService.VerificationResult result =
+        ThirdPartyVerificationService.VerificationResult result = 
             verificationService.verifySegmentAgainstThirdParties(farmland);
 
         assertNotNull(result, "Verification result should not be null");
@@ -247,7 +247,7 @@ public class GeoDataServiceRealLocationRegressionTest {
         farmland.setPlantableProbability(0.75);
         farmland.setPlantableAreaFraction(1.0);
 
-        ThirdPartyVerificationService.VerificationResult result =
+        ThirdPartyVerificationService.VerificationResult result = 
             verificationService.verifySegmentAgainstThirdParties(farmland);
 
         assertNotNull(result, "Verification result should not be null");
@@ -265,7 +265,7 @@ public class GeoDataServiceRealLocationRegressionTest {
         farmland.setPlantableProbability(0.75);
         farmland.setPlantableAreaFraction(1.0);
 
-        ThirdPartyVerificationService.VerificationResult result =
+        ThirdPartyVerificationService.VerificationResult result = 
             verificationService.verifySegmentAgainstThirdParties(farmland);
 
         assertNotNull(result, "Verification result should not be null");
@@ -284,9 +284,9 @@ public class GeoDataServiceRealLocationRegressionTest {
         farmland.setPlantableProbability(0.75);
         farmland.setPlantableAreaFraction(1.0);
 
-        ThirdPartyVerificationService.VerificationResult result1 =
+        ThirdPartyVerificationService.VerificationResult result1 = 
             verificationService.verifySegmentAgainstThirdParties(farmland);
-        ThirdPartyVerificationService.VerificationResult result2 =
+        ThirdPartyVerificationService.VerificationResult result2 = 
             verificationService.verifySegmentAgainstThirdParties(farmland);
 
         assertNotNull(result1, "First verification should not be null");
@@ -304,10 +304,10 @@ public class GeoDataServiceRealLocationRegressionTest {
         };
 
         for (LandSegment segment : buildingSegments) {
-            ThirdPartyVerificationService.VerificationResult result =
+            ThirdPartyVerificationService.VerificationResult result = 
                 verificationService.verifySegmentAgainstThirdParties(segment);
             assertNotNull(result, "Verification result should not be null for building");
-            assertEquals("building", segment.getLandUseType(),
+            assertEquals("building", segment.getLandUseType(), 
                 "Segment should be classified as building");
         }
     }
@@ -321,7 +321,7 @@ public class GeoDataServiceRealLocationRegressionTest {
         };
 
         for (LandSegment segment : hardSurfaces) {
-            ThirdPartyVerificationService.VerificationResult result =
+            ThirdPartyVerificationService.VerificationResult result = 
                 verificationService.verifySegmentAgainstThirdParties(segment);
             assertNotNull(result, "Verification result should not be null for hard surface");
         }
@@ -336,10 +336,10 @@ public class GeoDataServiceRealLocationRegressionTest {
         };
 
         for (LandSegment segment : farmlandSegments) {
-            ThirdPartyVerificationService.VerificationResult result =
+            ThirdPartyVerificationService.VerificationResult result = 
                 verificationService.verifySegmentAgainstThirdParties(segment);
             assertNotNull(result, "Verification result should not be null for farmland");
-            assertFalse(result.recommendationBlocked,
+            assertFalse(result.recommendationBlocked, 
                 "Farmland should not be blocked");
         }
     }

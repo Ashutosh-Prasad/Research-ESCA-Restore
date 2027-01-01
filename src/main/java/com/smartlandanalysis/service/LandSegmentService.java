@@ -475,7 +475,7 @@ public class LandSegmentService {
 
             return objectMapper.writeValueAsString(points);
         } catch (Exception e) {
-            log.warn("Failed to generate node points JSON for segment {}: {}",
+            log.warn("Failed to generate node points JSON for segment {}: {}", 
                      segment.getSegmentIndex(), e.getMessage());
             return "[]";
         }

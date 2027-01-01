@@ -1,7 +1,7 @@
 {
   "dataset": "ml/esca/processed/stage0_eo_plantability.parquet",
   "rows": 9935,
-  "runtime_seconds": 386.33,
+  "runtime_seconds": 312.07,
   "cv_protocol": "4-Fold Spatial Box GroupKFold across 12 Indian cities (no city leaks across train/test)",
   "soilgrids_mask_audit": {
     "total_rows": 9935,

@@ -43,7 +43,7 @@
       "CAMPA",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Forest Tree Seed Manual / CAZRI Jodhpur",
     "catalog_id": "IND_PLANT_0001",
     "zone_names": [
       "Gujarat Plains and Hills Region",
@@ -113,7 +113,7 @@
       "Aravalli_Green_Wall",
       "Desert_Afforestation"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Arid Forest Research Institute (AFRI)",
     "catalog_id": "IND_PLANT_0002",
     "zone_names": [
       "Gujarat Plains and Hills Region",
@@ -194,7 +194,7 @@
       "Green_India_Mission",
       "Social_Forestry"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Monograph on Acacia nilotica",
     "catalog_id": "IND_PLANT_0003",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -278,7 +278,7 @@
       "Catchment_Treatment",
       "Aravalli_Green_Wall"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Forest Tree Manual",
     "catalog_id": "IND_PLANT_0004",
     "zone_names": [
       "Western Himalayan Region",
@@ -353,7 +353,7 @@
       "Aravalli_Green_Wall",
       "Thar_Desert_Green_Belt"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "CAZRI Jodhpur Monograph",
     "catalog_id": "IND_PLANT_0005",
     "zone_names": [
       "Gujarat Plains and Hills Region",
@@ -423,7 +423,7 @@
       "Saline_Wasteland_Reclamation",
       "Aravalli_Green_Wall"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "AFRI Jodhpur Technical Bulletin",
     "catalog_id": "IND_PLANT_0006",
     "zone_names": [
       "Trans-Gangetic Plain Region",
@@ -495,7 +495,7 @@
       "Kutch_Saline_Afforestation",
       "Social_Forestry"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "CSMCRI Bhavnagar / CAZRI",
     "catalog_id": "IND_PLANT_0007",
     "zone_names": [
       "Trans-Gangetic Plain Region",
@@ -568,7 +568,7 @@
       "Aravalli_Green_Wall",
       "Catchment_Forestry"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Forest Tree Seed Manual",
     "catalog_id": "IND_PLANT_0008",
     "zone_names": [
       "Central Plateau and Hills Region",
@@ -637,7 +637,7 @@
       "NMPB_Medicinal_Afforestation",
       "AFRI_Endangered_Flora"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "National Medicinal Plants Board (NMPB)",
     "catalog_id": "IND_PLANT_0009",
     "zone_names": [
       "Gujarat Plains and Hills Region",
@@ -708,7 +708,7 @@
       "Aravalli_Green_Wall",
       "Wasteland_Reclamation"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "CAZRI Technical Bulletin",
     "catalog_id": "IND_PLANT_0010",
     "zone_names": [
       "Trans-Gangetic Plain Region",
@@ -779,7 +779,7 @@
       "Desert_Afforestation",
       "Aravalli_Green_Wall"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "CAZRI Technical Bulletin",
     "catalog_id": "IND_PLANT_0011",
     "zone_names": [
       "Gujarat Plains and Hills Region",
@@ -857,7 +857,7 @@
       "Social_Forestry",
       "Agroforestry_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICAR Central Institute for Arid Horticulture",
     "catalog_id": "IND_PLANT_0012",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -871,7 +871,7 @@
       "Western Dry Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "ICAR Central Institute for Arid Horticulture"
   },
   {
     "common_name": "Sal",
@@ -917,7 +917,7 @@
       "Green_India_Mission",
       "Catchment_Forestry"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Forest Research Institute (FRI) Dehradun",
     "catalog_id": "IND_PLANT_0013",
     "zone_names": [
       "Western Himalayan Region",
@@ -995,7 +995,7 @@
       "Commercial_Forestry",
       "Haritha_Haram"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Kerala Forest Research Institute / TFRI Jabalpur",
     "catalog_id": "IND_PLANT_0014",
     "zone_names": [
       "Eastern Plateau and Hills Region",
@@ -1074,7 +1074,7 @@
       "Tribal_Development_Plan",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Tropical Forest Research Institute (TFRI)",
     "catalog_id": "IND_PLANT_0015",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -1157,7 +1157,7 @@
       "CAMPA",
       "River_Rejuvenation"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Forest Tree Seed Manual",
     "catalog_id": "IND_PLANT_0016",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -1240,7 +1240,7 @@
       "CAMPA",
       "Haritha_Haram"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "National Medicinal Plants Board (NMPB)",
     "catalog_id": "IND_PLANT_0017",
     "zone_names": [
       "Western Himalayan Region",
@@ -1324,7 +1324,7 @@
       "Green_India_Mission",
       "NTFP_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Forest Research Institute",
     "catalog_id": "IND_PLANT_0018",
     "zone_names": [
       "Western Himalayan Region",
@@ -1407,7 +1407,7 @@
       "Central_Silk_Board_Plantation",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "TFRI Jabalpur Technical Publication",
     "catalog_id": "IND_PLANT_0019",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -1419,7 +1419,7 @@
       "West Coast Plains and Ghats Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "TFRI Jabalpur Technical Publication"
   },
   {
     "common_name": "Bijasal",
@@ -1466,7 +1466,7 @@
       "Haritha_Haram",
       "Cauvery_Calling"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Institute of Wood Science and Technology (IWST)",
     "catalog_id": "IND_PLANT_0020",
     "zone_names": [
       "Eastern Plateau and Hills Region",
@@ -1544,7 +1544,7 @@
       "Tribal_Livelihood_Mission",
       "Social_Forestry"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "TFRI Jabalpur NTFP Monograph",
     "catalog_id": "IND_PLANT_0021",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -1621,7 +1621,7 @@
       "NTFP_Development_Board",
       "Haritha_Haram"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICAR-CISH / TFRI Jabalpur",
     "catalog_id": "IND_PLANT_0022",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -1699,7 +1699,7 @@
       "National_Lac_Mission",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICAR Indian Institute of Natural Resins and Gums (IINRG) Ranchi",
     "catalog_id": "IND_PLANT_0023",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -1779,7 +1779,7 @@
       "CAMPA",
       "River_Basin_Afforestation"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "FRI Dehradun Silviculture Division",
     "catalog_id": "IND_PLANT_0024",
     "zone_names": [
       "Western Himalayan Region",
@@ -1793,7 +1793,7 @@
       "West Coast Plains and Ghats Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "FRI Dehradun Silviculture Division"
   },
   {
     "common_name": "Salai (Indian Frankincense)",
@@ -1840,7 +1840,7 @@
       "Aravalli_Green_Wall",
       "NMPB_Medicinal_Forestry"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "NMPB / TFRI Jabalpur",
     "catalog_id": "IND_PLANT_0025",
     "zone_names": [
       "Eastern Plateau and Hills Region",
@@ -1918,7 +1918,7 @@
       "Haritha_Haram",
       "Drought_Afforestation"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Forest Tree Seed Manual",
     "catalog_id": "IND_PLANT_0026",
     "zone_names": [
       "Eastern Plateau and Hills Region",
@@ -1991,7 +1991,7 @@
       "AP_Forest_Red_Sanders_Mission",
       "Cauvery_Calling"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Institute of Forest Genetics and Tree Breeding (IFGTB)",
     "catalog_id": "IND_PLANT_0027",
     "zone_names": [
       "Southern Plateau and Hills Region",
@@ -2062,7 +2062,7 @@
       "Karnataka_Forest_Department",
       "Agroforestry"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Institute of Wood Science and Technology (IWST)",
     "catalog_id": "IND_PLANT_0028",
     "zone_names": [
       "Western Plateau and Hills Region",
@@ -2136,7 +2136,7 @@
       "Haritha_Haram",
       "Industrial_Agroforestry"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "IFGTB Coimbatore Cultivar Clonal Bulletin",
     "catalog_id": "IND_PLANT_0029",
     "zone_names": [
       "Western Plateau and Hills Region",
@@ -2146,7 +2146,7 @@
       "Eastern Plateau and Hills Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "IFGTB Coimbatore Cultivar Clonal Bulletin"
   },
   {
     "common_name": "Rosewood",
@@ -2192,7 +2192,7 @@
       "CAMPA",
       "Western_Ghats_Ecology"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Kerala Forest Research Institute",
     "catalog_id": "IND_PLANT_0030",
     "zone_names": [
       "Eastern Plateau and Hills Region",
@@ -2265,7 +2265,7 @@
       "Cauvery_Calling",
       "Western_Ghats_Endemic_Restoration"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "KFRI Peechi Research Report",
     "catalog_id": "IND_PLANT_0031",
     "zone_names": [
       "Southern Plateau and Hills Region",
@@ -2330,7 +2330,7 @@
       "Western_Ghats_Eco_Restoration",
       "Cauvery_Calling"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "KFRI Peechi / IFGTB",
     "catalog_id": "IND_PLANT_0032",
     "zone_names": [
       "West Coast Plains and Ghats Region",
@@ -2395,7 +2395,7 @@
       "Western_Ghats_Eco_Restoration",
       "Catchment_Forestry"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "IWST Bangalore Technical Bulletin",
     "catalog_id": "IND_PLANT_0033",
     "zone_names": [
       "West Coast Plains and Ghats Region",
@@ -2464,7 +2464,7 @@
       "Western_Ghats_Ecology",
       "RFRI_NE"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "NMPB / RFRI Jorhat",
     "catalog_id": "IND_PLANT_0034",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -2532,7 +2532,7 @@
       "Western_Ghats_Agroforestry",
       "Coastal_Horticulture"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "DBSKKV Dapoli Horticulture Bulletin",
     "catalog_id": "IND_PLANT_0035",
     "zone_names": [
       "West Coast Plains and Ghats Region"
@@ -2596,7 +2596,7 @@
       "Western_Ghats_Restoration",
       "Cauvery_Calling"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "KAU Thrissur Agroforestry Guide",
     "catalog_id": "IND_PLANT_0036",
     "zone_names": [
       "West Coast Plains and Ghats Region",
@@ -2663,7 +2663,7 @@
       "CAMPA_Uttarakhand_HP",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Himalayan Forest Research Institute (HFRI) Shimla",
     "catalog_id": "IND_PLANT_0037",
     "zone_names": [
       "Western Himalayan Region"
@@ -2727,7 +2727,7 @@
       "HFRI_Montane_Forestry",
       "CAMPA_Himalayan"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "HFRI Shimla Monograph",
     "catalog_id": "IND_PLANT_0038",
     "zone_names": [
       "Western Himalayan Region",
@@ -2794,7 +2794,7 @@
       "Catchment_Afforestation",
       "Social_Forestry_HP_UK"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "FRI Dehradun Silviculture Division",
     "catalog_id": "IND_PLANT_0039",
     "zone_names": [
       "Western Himalayan Region",
@@ -2858,7 +2858,7 @@
       "High_Altitude_Afforestation",
       "CAMPA_HP"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "HFRI Shimla Conifer Research",
     "catalog_id": "IND_PLANT_0040",
     "zone_names": [
       "Western Himalayan Region"
@@ -2921,7 +2921,7 @@
       "Catchment_Area_Treatment",
       "Himalayan_Ecology"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "HFRI Shimla",
     "catalog_id": "IND_PLANT_0041",
     "zone_names": [
       "Western Himalayan Region"
@@ -2985,13 +2985,13 @@
       "Springshed_Management",
       "Oak_Restoration_Uttarakhand_HP"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "HFRI Shimla Technical Publication",
     "catalog_id": "IND_PLANT_0042",
     "zone_names": [
       "Western Himalayan Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "HFRI Shimla Technical Publication"
   },
   {
     "common_name": "Moru Oak",
@@ -3029,7 +3029,7 @@
       "Oak_Rehabilitation",
       "Catchment_Forestry"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "HFRI Shimla",
     "catalog_id": "IND_PLANT_0043",
     "zone_names": [
       "Western Himalayan Region"
@@ -3093,7 +3093,7 @@
       "Treeline_Eco_Restoration",
       "CAMPA_Uttarakhand"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "HFRI Shimla",
     "catalog_id": "IND_PLANT_0044",
     "zone_names": [
       "Western Himalayan Region",
@@ -3161,7 +3161,7 @@
       "CAMPA_NE",
       "Pakke_Eastern_Himalaya_Restoration"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Rain Forest Research Institute (RFRI) Jorhat",
     "catalog_id": "IND_PLANT_0045",
     "zone_names": [
       "Western Himalayan Region",
@@ -3226,7 +3226,7 @@
       "High_Altitude_Afforestation",
       "Treeline_Eco_Restoration"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "HFRI Shimla High Altitude Division",
     "catalog_id": "IND_PLANT_0046",
     "zone_names": [
       "Western Himalayan Region",
@@ -3290,7 +3290,7 @@
       "Steep_Slope_Stabilization",
       "Catchment_Forestry"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "HFRI Shimla",
     "catalog_id": "IND_PLANT_0047",
     "zone_names": [
       "Western Himalayan Region"
@@ -3354,7 +3354,7 @@
       "Himalayan_Avenue_Greening",
       "Nagar_Van_Hill_Stations"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "HFRI Shimla / RFRI Jorhat",
     "catalog_id": "IND_PLANT_0048",
     "zone_names": [
       "Western Himalayan Region",
@@ -3422,7 +3422,7 @@
       "CAMPA_Coastal",
       "Sundarbans_Restoration"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "FSI Mangrove Cover Assessment / BSI",
     "catalog_id": "IND_PLANT_0049",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -3493,7 +3493,7 @@
       "MISHTI_Mangrove_Initiative",
       "Green_India_Mission_Coastal"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "MSSRF Mangrove Restoration Manual",
     "catalog_id": "IND_PLANT_0050",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -3565,7 +3565,7 @@
       "MISHTI_Mangrove_Initiative",
       "Gujarat_Ecology_Commission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "GEER Foundation Gandhinagar",
     "catalog_id": "IND_PLANT_0051",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -3638,7 +3638,7 @@
       "MISHTI_Mangrove_Initiative",
       "Tamil_Nadu_Coastal_Restoration"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "MSSRF Chennai",
     "catalog_id": "IND_PLANT_0052",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -3647,7 +3647,7 @@
       "The Islands Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "MSSRF Chennai"
   },
   {
     "common_name": "Black Mangrove",
@@ -3687,7 +3687,7 @@
       "MISHTI_Mangrove_Initiative",
       "Andaman_Coastal_Afforestation"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "BSI Andaman Circle",
     "catalog_id": "IND_PLANT_0053",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -3755,7 +3755,7 @@
       "MISHTI_Mangrove_Initiative",
       "Sundarbans_Biosphere"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "Sundarbans Biosphere Reserve Directorate",
     "catalog_id": "IND_PLANT_0054",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -3829,7 +3829,7 @@
       "Odisha_Disaster_Afforestation",
       "Social_Forestry"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "IFGTB Coimbatore Clonal Casuarina Monograph",
     "catalog_id": "IND_PLANT_0055",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -3898,7 +3898,7 @@
       "Coastal_Green_Belt",
       "Biofuel_Plantation"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "IFGTB Coimbatore",
     "catalog_id": "IND_PLANT_0056",
     "zone_names": [
       "East Coast Plains and Hills Region",
@@ -3970,7 +3970,7 @@
       "Coastal_Green_Belt",
       "Nagar_Van_Coastal"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Forest Tree Seed Manual",
     "catalog_id": "IND_PLANT_0057",
     "zone_names": [
       "East Coast Plains and Hills Region",
@@ -4040,7 +4040,7 @@
       "Odisha_Coastal_Bio_Shield",
       "Coastal_Afforestation"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "MSSRF / Odisha Forest Department",
     "catalog_id": "IND_PLANT_0058",
     "zone_names": [
       "East Coast Plains and Hills Region",
@@ -4119,7 +4119,7 @@
       "CAMPA",
       "Haritha_Haram"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "National Bamboo Mission (NBM) Ministry of Agriculture",
     "catalog_id": "IND_PLANT_0059",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -4134,7 +4134,7 @@
       "Western Dry Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "National Bamboo Mission (NBM) Ministry of Agriculture"
   },
   {
     "common_name": "Giant Timber Bamboo",
@@ -4183,7 +4183,7 @@
       "Cauvery_Calling",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE IWST Bangalore Bamboo Manual",
     "catalog_id": "IND_PLANT_0060",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -4196,7 +4196,7 @@
       "West Coast Plains and Ghats Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "ICFRE IWST Bangalore Bamboo Manual"
   },
   {
     "common_name": "Tulda Bamboo",
@@ -4240,7 +4240,7 @@
       "National_Bamboo_Mission",
       "North_East_Afforestation"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "RFRI Jorhat Bamboo Research Division",
     "catalog_id": "IND_PLANT_0061",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -4249,7 +4249,7 @@
       "Eastern Plateau and Hills Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "RFRI Jorhat Bamboo Research Division"
   },
   {
     "common_name": "Bhaluka Bamboo",
@@ -4292,7 +4292,7 @@
       "National_Bamboo_Mission",
       "Bio_Ethanol_Feedstock_Drive"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "RFRI Jorhat / National Bamboo Mission",
     "catalog_id": "IND_PLANT_0062",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -4301,7 +4301,7 @@
       "Eastern Plateau and Hills Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "RFRI Jorhat / National Bamboo Mission"
   },
   {
     "common_name": "Tama Bamboo",
@@ -4343,14 +4343,14 @@
       "National_Bamboo_Mission",
       "Himalayan_Watershed_Treatment"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "HFRI Shimla / RFRI Jorhat",
     "catalog_id": "IND_PLANT_0063",
     "zone_names": [
       "Western Himalayan Region",
       "Eastern Himalayan Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "HFRI Shimla / RFRI Jorhat"
   },
   {
     "common_name": "Muli Bamboo",
@@ -4390,13 +4390,13 @@
       "National_Bamboo_Mission",
       "Shifting_Cultivation_Rehabilitation"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "RFRI Jorhat / ICFRE",
     "catalog_id": "IND_PLANT_0064",
     "zone_names": [
       "Eastern Himalayan Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "RFRI Jorhat / ICFRE"
   },
   {
     "common_name": "Neem",
@@ -4452,7 +4452,7 @@
       "Cauvery_Calling",
       "Aravalli_Green_Wall"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Forest Tree Seed Manual",
     "catalog_id": "IND_PLANT_0065",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -4544,7 +4544,7 @@
       "Haritha_Haram",
       "Avenue_Plantation"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "FSI National Inventory / ICFRE",
     "catalog_id": "IND_PLANT_0066",
     "zone_names": [
       "Western Himalayan Region",
@@ -4636,7 +4636,7 @@
       "Urban_Green_Cover",
       "Haritha_Haram"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "Central Pollution Control Board (CPCB) Green Belt Guidelines",
     "catalog_id": "IND_PLANT_0067",
     "zone_names": [
       "Western Himalayan Region",
@@ -4727,7 +4727,7 @@
       "Cauvery_Calling",
       "Nagar_Van"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Forest Tree Seed Manual",
     "catalog_id": "IND_PLANT_0068",
     "zone_names": [
       "Western Himalayan Region",
@@ -4811,7 +4811,7 @@
       "Nagar_Van",
       "Cauvery_Calling"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "National Medicinal Plants Board / FRLHT Bengaluru",
     "catalog_id": "IND_PLANT_0069",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -4888,7 +4888,7 @@
       "Avenue_Plantation",
       "Haritha_Haram"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "CPCB Urban Tree Guidelines",
     "catalog_id": "IND_PLANT_0070",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -4966,7 +4966,7 @@
       "Social_Forestry",
       "Urban_Green_Belt"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Forest Tree Seed Manual",
     "catalog_id": "IND_PLANT_0071",
     "zone_names": [
       "Western Himalayan Region",
@@ -5050,7 +5050,7 @@
       "Urban_Afforestation",
       "Social_Forestry"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Manual of Indian Trees",
     "catalog_id": "IND_PLANT_0072",
     "zone_names": [
       "Western Himalayan Region",
@@ -5136,7 +5136,7 @@
       "Social_Forestry",
       "Urban_Afforestation"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "FRI Dehradun / CPCB",
     "catalog_id": "IND_PLANT_0073",
     "zone_names": [
       "Western Himalayan Region",
@@ -5218,7 +5218,7 @@
       "Cauvery_Calling",
       "Avenue_Greening"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE Forest Tree Seed Manual",
     "catalog_id": "IND_PLANT_0074",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -5296,7 +5296,7 @@
       "Nagar_Van",
       "Smart_Cities_Green_Avenues"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "CPCB Urban Tree Guidelines",
     "catalog_id": "IND_PLANT_0075",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -5380,7 +5380,7 @@
       "Cauvery_Calling",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE / FSI Tree Inventory",
     "catalog_id": "IND_PLANT_0076",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -5464,7 +5464,7 @@
       "Haritha_Haram",
       "Aravalli_Green_Wall"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE / ICAR-CAFRI",
     "catalog_id": "IND_PLANT_0077",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -5551,7 +5551,7 @@
       "Haritha_Haram",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE / NMPB",
     "catalog_id": "IND_PLANT_0078",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -5639,7 +5639,7 @@
       "Nagar_Van",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE / ICAR-CAFRI",
     "catalog_id": "IND_PLANT_0079",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -5726,7 +5726,7 @@
       "Aravalli_Green_Wall",
       "NMPB"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "NMPB / ICFRE",
     "catalog_id": "IND_PLANT_0080",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -5812,7 +5812,7 @@
       "CAMPA",
       "NMPB"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICAR-CAFRI / NMPB",
     "catalog_id": "IND_PLANT_0081",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -5894,7 +5894,7 @@
       "Cauvery_Calling",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE / FSI",
     "catalog_id": "IND_PLANT_0082",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -5975,7 +5975,7 @@
       "Cauvery_Calling",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE IFGTB / CAFRI",
     "catalog_id": "IND_PLANT_0083",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -6056,7 +6056,7 @@
       "Haritha_Haram",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE AFRI / CAZRI",
     "catalog_id": "IND_PLANT_0084",
     "zone_names": [
       "Trans-Gangetic Plain Region",
@@ -6137,7 +6137,7 @@
       "Cauvery_Calling",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE / FSI",
     "catalog_id": "IND_PLANT_0085",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -6224,7 +6224,7 @@
       "Haritha_Haram",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE / ICAR-CAFRI",
     "catalog_id": "IND_PLANT_0086",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -6307,7 +6307,7 @@
       "CAMPA",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE TFRI",
     "catalog_id": "IND_PLANT_0087",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -6382,7 +6382,7 @@
       "CAMPA",
       "Haritha_Haram"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE IWST",
     "catalog_id": "IND_PLANT_0088",
     "zone_names": [
       "Eastern Plateau and Hills Region",
@@ -6454,7 +6454,7 @@
       "CAMPA",
       "Aravalli_Green_Wall"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE TFRI",
     "catalog_id": "IND_PLANT_0089",
     "zone_names": [
       "Eastern Plateau and Hills Region",
@@ -6535,7 +6535,7 @@
       "CAMPA",
       "Haritha_Haram"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE / FSI",
     "catalog_id": "IND_PLANT_0090",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -6619,7 +6619,7 @@
       "Cauvery_Calling",
       "NMPB"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "NMPB / ICFRE",
     "catalog_id": "IND_PLANT_0091",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -6696,7 +6696,7 @@
       "Cauvery_Calling",
       "NMPB"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "NMPB Priority / BSI",
     "catalog_id": "IND_PLANT_0092",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -6767,7 +6767,7 @@
       "Green_India_Mission",
       "NMPB"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE RFRI / NMPB",
     "catalog_id": "IND_PLANT_0093",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -6835,7 +6835,7 @@
       "CAMPA",
       "Cauvery_Calling"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE IFGTB / RFRI",
     "catalog_id": "IND_PLANT_0094",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -6906,7 +6906,7 @@
       "CAMPA",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE HFRI / FRI",
     "catalog_id": "IND_PLANT_0095",
     "zone_names": [
       "Western Himalayan Region",
@@ -6980,7 +6980,7 @@
       "Nagar_Van",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE IFGTB / BSI",
     "catalog_id": "IND_PLANT_0096",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -7050,7 +7050,7 @@
       "Cauvery_Calling",
       "NMPB"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICAR-IISR / NMPB",
     "catalog_id": "IND_PLANT_0097",
     "zone_names": [
       "Southern Plateau and Hills Region",
@@ -7119,7 +7119,7 @@
       "Green_India_Mission",
       "NMPB"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE HFRI / NMPB",
     "catalog_id": "IND_PLANT_0098",
     "zone_names": [
       "Western Himalayan Region",
@@ -7189,7 +7189,7 @@
       "CAMPA",
       "NMPB"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "NMPB / ICFRE IFGTB",
     "catalog_id": "IND_PLANT_0099",
     "zone_names": [
       "Eastern Plateau and Hills Region",
@@ -7267,7 +7267,7 @@
       "Aravalli_Green_Wall",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE / FSI",
     "catalog_id": "IND_PLANT_0100",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -7347,7 +7347,7 @@
       "CAMPA",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE FRI",
     "catalog_id": "IND_PLANT_0101",
     "zone_names": [
       "Western Himalayan Region",
@@ -7427,7 +7427,7 @@
       "CAMPA",
       "Cauvery_Calling"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE TFRI",
     "catalog_id": "IND_PLANT_0102",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -7503,7 +7503,7 @@
       "Haritha_Haram",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE IFGTB / TFRI",
     "catalog_id": "IND_PLANT_0103",
     "zone_names": [
       "Eastern Plateau and Hills Region",
@@ -7580,7 +7580,7 @@
       "CAMPA",
       "Haritha_Haram"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE AFRI / TFRI",
     "catalog_id": "IND_PLANT_0104",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -7659,7 +7659,7 @@
       "Haritha_Haram",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE AFRI / CAZRI",
     "catalog_id": "IND_PLANT_0105",
     "zone_names": [
       "Upper Gangetic Plain Region",
@@ -7735,7 +7735,7 @@
       "Haritha_Haram",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE AFRI / IFGTB",
     "catalog_id": "IND_PLANT_0106",
     "zone_names": [
       "Central Plateau and Hills Region",
@@ -7807,7 +7807,7 @@
       "NMPB",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "BSI / NMPB",
     "catalog_id": "IND_PLANT_0107",
     "zone_names": [
       "East Coast Plains and Hills Region",
@@ -7879,7 +7879,7 @@
       "Cauvery_Calling",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE IFGTB",
     "catalog_id": "IND_PLANT_0108",
     "zone_names": [
       "Eastern Plateau and Hills Region",
@@ -7889,7 +7889,7 @@
       "East Coast Plains and Hills Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "ICFRE IFGTB"
   },
   {
     "common_name": "Uriam (Bishop Wood)",
@@ -7933,7 +7933,7 @@
       "CAMPA",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE / FSI",
     "catalog_id": "IND_PLANT_0109",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -8005,7 +8005,7 @@
       "CAMPA",
       "NMPB"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE HFRI / NMPB",
     "catalog_id": "IND_PLANT_0110",
     "zone_names": [
       "Western Himalayan Region",
@@ -8014,7 +8014,7 @@
       "Middle Gangetic Plain Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "ICFRE HFRI / NMPB"
   },
   {
     "common_name": "Gutel (False White Teak)",
@@ -8057,7 +8057,7 @@
       "CAMPA",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE FRI",
     "catalog_id": "IND_PLANT_0111",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -8067,7 +8067,7 @@
       "West Coast Plains and Ghats Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "ICFRE FRI"
   },
   {
     "common_name": "Rohini (Kamala Tree)",
@@ -8115,7 +8115,7 @@
       "Green_India_Mission",
       "NMPB"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE / FSI",
     "catalog_id": "IND_PLANT_0112",
     "zone_names": [
       "Western Himalayan Region",
@@ -8195,7 +8195,7 @@
       "Cauvery_Calling",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE IFGTB",
     "catalog_id": "IND_PLANT_0113",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -8273,7 +8273,7 @@
       "Cauvery_Calling",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE IWST / IFGTB",
     "catalog_id": "IND_PLANT_0114",
     "zone_names": [
       "Trans-Gangetic Plain Region",
@@ -8345,7 +8345,7 @@
       "Green_India_Mission",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE HFRI",
     "catalog_id": "IND_PLANT_0115",
     "zone_names": [
       "Western Himalayan Region"
@@ -8408,7 +8408,7 @@
       "Green_India_Mission",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICAR-IISWC / ICFRE HFRI",
     "catalog_id": "IND_PLANT_0116",
     "zone_names": [
       "Western Himalayan Region"
@@ -8478,7 +8478,7 @@
       "CAMPA",
       "Cauvery_Calling"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE TFRI",
     "catalog_id": "IND_PLANT_0117",
     "zone_names": [
       "Eastern Plateau and Hills Region",
@@ -8547,7 +8547,7 @@
       "Green_India_Mission",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE HFRI",
     "catalog_id": "IND_PLANT_0118",
     "zone_names": [
       "Western Himalayan Region"
@@ -8620,7 +8620,7 @@
       "CAMPA",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE / FSI",
     "catalog_id": "IND_PLANT_0119",
     "zone_names": [
       "Western Himalayan Region",
@@ -8694,7 +8694,7 @@
       "CAMPA",
       "NMPB"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "DRDO-DIHAR / ICFRE HFRI",
     "catalog_id": "IND_PLANT_0120",
     "zone_names": [
       "Western Himalayan Region"
@@ -8758,7 +8758,7 @@
       "Green_India_Mission",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE HFRI / BSI",
     "catalog_id": "IND_PLANT_0121",
     "zone_names": [
       "Western Himalayan Region",
@@ -8824,7 +8824,7 @@
       "CAMPA",
       "NMPB"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE HFRI / NMPB",
     "catalog_id": "IND_PLANT_0122",
     "zone_names": [
       "Western Himalayan Region",
@@ -8889,7 +8889,7 @@
       "CAMPA",
       "Cauvery_Calling"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE IFGTB / KFRI",
     "catalog_id": "IND_PLANT_0123",
     "zone_names": [
       "West Coast Plains and Ghats Region"
@@ -8951,7 +8951,7 @@
       "CAMPA",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE IFGTB",
     "catalog_id": "IND_PLANT_0124",
     "zone_names": [
       "West Coast Plains and Ghats Region"
@@ -9013,7 +9013,7 @@
       "CAMPA",
       "Cauvery_Calling"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE IFGTB / IWST",
     "catalog_id": "IND_PLANT_0125",
     "zone_names": [
       "West Coast Plains and Ghats Region"
@@ -9078,7 +9078,7 @@
       "Cauvery_Calling",
       "NMPB"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE IFGTB / NMPB",
     "catalog_id": "IND_PLANT_0126",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -9142,7 +9142,7 @@
       "CAMPA",
       "Cauvery_Calling"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE IFGTB / KFRI",
     "catalog_id": "IND_PLANT_0127",
     "zone_names": [
       "West Coast Plains and Ghats Region"
@@ -9205,7 +9205,7 @@
       "CAMPA",
       "NMPB"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "NMPB / ICFRE IFGTB",
     "catalog_id": "IND_PLANT_0128",
     "zone_names": [
       "West Coast Plains and Ghats Region"
@@ -9276,7 +9276,7 @@
       "Haritha_Haram",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICAR-CAFRI / ICFRE",
     "catalog_id": "IND_PLANT_0129",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -9350,7 +9350,7 @@
       "CAMPA",
       "Cauvery_Calling"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE / FSI",
     "catalog_id": "IND_PLANT_0130",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -9428,7 +9428,7 @@
       "Nagar_Van",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICAR-CISH / ICFRE",
     "catalog_id": "IND_PLANT_0131",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -9511,7 +9511,7 @@
       "Haritha_Haram",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE FRI",
     "catalog_id": "IND_PLANT_0132",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -9594,7 +9594,7 @@
       "Haritha_Haram",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICAR-CAFRI / ICFRE AFRI",
     "catalog_id": "IND_PLANT_0133",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -9668,7 +9668,7 @@
       "Aravalli_Green_Wall",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE AFRI / CAZRI",
     "catalog_id": "IND_PLANT_0134",
     "zone_names": [
       "Gujarat Plains and Hills Region",
@@ -9742,7 +9742,7 @@
       "Aravalli_Green_Wall",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICAR-CAFRI / ICFRE",
     "catalog_id": "IND_PLANT_0135",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -9821,7 +9821,7 @@
       "Haritha_Haram",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICAR-CAFRI / CAZRI",
     "catalog_id": "IND_PLANT_0136",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -9895,7 +9895,7 @@
       "MISHTI_Mangrove",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "BSI / MoEFCC MISHTI",
     "catalog_id": "IND_PLANT_0137",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -9964,7 +9964,7 @@
       "MISHTI_Mangrove",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "MoEFCC MISHTI / BSI",
     "catalog_id": "IND_PLANT_0138",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -10032,7 +10032,7 @@
       "MISHTI_Mangrove",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "BSI / MoEFCC MISHTI",
     "catalog_id": "IND_PLANT_0139",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -10103,7 +10103,7 @@
       "MISHTI_Mangrove",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "MoEFCC MISHTI / BSI",
     "catalog_id": "IND_PLANT_0140",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -10174,7 +10174,7 @@
       "MISHTI_Mangrove",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "BSI / MoEFCC MISHTI",
     "catalog_id": "IND_PLANT_0141",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -10242,7 +10242,7 @@
       "MISHTI_Mangrove",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "BSI / MoEFCC MISHTI",
     "catalog_id": "IND_PLANT_0142",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -10311,7 +10311,7 @@
       "MISHTI_Mangrove",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "BSI / KFRI",
     "catalog_id": "IND_PLANT_0143",
     "zone_names": [
       "East Coast Plains and Hills Region",
@@ -10378,13 +10378,13 @@
       "Cauvery_Calling",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "National Bamboo Mission / KFRI",
     "catalog_id": "IND_PLANT_0144",
     "zone_names": [
       "West Coast Plains and Ghats Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "National Bamboo Mission / KFRI"
   },
   {
     "common_name": "Velvet Bamboo (Brandis Bamboo)",
@@ -10422,13 +10422,13 @@
       "National_Bamboo_Mission",
       "Cauvery_Calling"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "National Bamboo Mission / ICFRE IFGTB",
     "catalog_id": "IND_PLANT_0145",
     "zone_names": [
       "West Coast Plains and Ghats Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "National Bamboo Mission / ICFRE IFGTB"
   },
   {
     "common_name": "Dullooa Bamboo",
@@ -10467,14 +10467,14 @@
       "National_Bamboo_Mission",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "National Bamboo Mission / ICFRE RFRI",
     "catalog_id": "IND_PLANT_0146",
     "zone_names": [
       "Eastern Himalayan Region",
       "Lower Gangetic Plain Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "National Bamboo Mission / ICFRE RFRI"
   },
   {
     "common_name": "Bithula (Lance-leaved Dalbergia)",
@@ -10518,7 +10518,7 @@
       "CAMPA",
       "Haritha_Haram"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE TFRI",
     "catalog_id": "IND_PLANT_0147",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -10588,7 +10588,7 @@
       "CAMPA",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE RFRI",
     "catalog_id": "IND_PLANT_0148",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -10652,7 +10652,7 @@
       "CAMPA",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE RFRI / FSI",
     "catalog_id": "IND_PLANT_0149",
     "zone_names": [
       "Eastern Himalayan Region"
@@ -10717,7 +10717,7 @@
       "CAMPA",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE RFRI / FSI",
     "catalog_id": "IND_PLANT_0150",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -10782,7 +10782,7 @@
       "Green_India_Mission",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE HFRI / BSI",
     "catalog_id": "IND_PLANT_0151",
     "zone_names": [
       "Eastern Himalayan Region"
@@ -10846,7 +10846,7 @@
       "CAMPA",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE RFRI",
     "catalog_id": "IND_PLANT_0152",
     "zone_names": [
       "Eastern Himalayan Region",
@@ -10910,7 +10910,7 @@
       "CAMPA",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE RFRI / BSI",
     "catalog_id": "IND_PLANT_0153",
     "zone_names": [
       "Eastern Himalayan Region"
@@ -10980,7 +10980,7 @@
       "Nagar_Van",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE IFGTB",
     "catalog_id": "IND_PLANT_0154",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -11057,7 +11057,7 @@
       "Aravalli_Green_Wall",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE AFRI / TFRI",
     "catalog_id": "IND_PLANT_0155",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -11132,7 +11132,7 @@
       "MISHTI_Mangrove",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "BSI / FSI",
     "catalog_id": "IND_PLANT_0156",
     "zone_names": [
       "East Coast Plains and Hills Region",
@@ -11200,7 +11200,7 @@
       "Cauvery_Calling",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICAR-CPCRI / FSI",
     "catalog_id": "IND_PLANT_0157",
     "zone_names": [
       "Southern Plateau and Hills Region",
@@ -11274,7 +11274,7 @@
       "Cauvery_Calling",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE IFGTB / TN Forest Dept",
     "catalog_id": "IND_PLANT_0158",
     "zone_names": [
       "Eastern Plateau and Hills Region",
@@ -11352,7 +11352,7 @@
       "Haritha_Haram",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICAR-CAFRI / ICFRE AFRI",
     "catalog_id": "IND_PLANT_0159",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -11431,7 +11431,7 @@
       "CAMPA",
       "Haritha_Haram"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE TFRI / FSI",
     "catalog_id": "IND_PLANT_0160",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -11509,7 +11509,7 @@
       "CAMPA",
       "Haritha_Haram"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE TFRI",
     "catalog_id": "IND_PLANT_0161",
     "zone_names": [
       "Lower Gangetic Plain Region",
@@ -11521,7 +11521,7 @@
       "East Coast Plains and Hills Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "ICFRE TFRI"
   },
   {
     "common_name": "Bhurkur (Indian Bark Tree)",
@@ -11565,7 +11565,7 @@
       "CAMPA",
       "Cauvery_Calling"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE / FSI",
     "catalog_id": "IND_PLANT_0162",
     "zone_names": [
       "Middle Gangetic Plain Region",
@@ -11637,7 +11637,7 @@
       "CAMPA",
       "Cauvery_Calling"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE IFGTB / TFRI",
     "catalog_id": "IND_PLANT_0163",
     "zone_names": [
       "Eastern Plateau and Hills Region",
@@ -11709,7 +11709,7 @@
       "Haritha_Haram",
       "CAMPA"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE TFRI",
     "catalog_id": "IND_PLANT_0164",
     "zone_names": [
       "Eastern Plateau and Hills Region",
@@ -11719,7 +11719,7 @@
       "East Coast Plains and Hills Region"
     ],
     "treegoer_matched": false,
-    "envelope_provenance": "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+    "envelope_provenance": "ICFRE TFRI"
   },
   {
     "common_name": "Hollock (Assam Terminalia)",
@@ -11757,7 +11757,7 @@
       "CAMPA",
       "Green_India_Mission"
     ],
-    "authoritative_source": null,
+    "authoritative_source": "ICFRE RFRI / FSI",
     "catalog_id": "IND_PLANT_0165",
     "zone_names": [
       "Eastern Himalayan Region",

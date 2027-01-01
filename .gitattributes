@@ -5,3 +5,4 @@ ml/artifacts/esca/runtime/** binary
 *.gpb binary
 *.parquet binary
 *.png binary
+*.json text eol=lf

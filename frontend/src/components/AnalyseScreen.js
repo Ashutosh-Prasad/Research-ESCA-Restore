@@ -261,33 +261,33 @@ export function AnalyseScreen({ plot, segments: initSegs, plants, onBack, onResu
                       </div>
                       <span className="conf-label">{((s.dataConfidence || 0.9) * 100).toFixed(0)}% data confidence</span>
                     </div>
-
+                    
                     {/* 4-Component Confidence Breakdown */}
                     <div className="confidence-breakdown">
                       <div className="breakdown-label">Confidence Breakdown:</div>
-
+                      
                       {/* Component 1: Source Evidence Reliability (Multi-source Agreement) */}
                       <div className="breakdown-component">
                         <div className="comp-header">
                           <span className="comp-icon">🔗</span>
                           <span className="comp-title">Multi-Source Agreement</span>
                           <span className="comp-value">
-                            {s.sourceEvidenceReliability !== undefined
-                              ? `${(s.sourceEvidenceReliability * 100).toFixed(0)}%`
+                            {s.sourceEvidenceReliability !== undefined 
+                              ? `${(s.sourceEvidenceReliability * 100).toFixed(0)}%` 
                               : 'N/A'}
                           </span>
                         </div>
                         <div className="comp-bar">
-                          <div
-                            className="comp-fill source-reliability"
-                            style={{ width: `${(s.sourceEvidenceReliability ?? 0) * 100}%` }}
+                          <div 
+                            className="comp-fill source-reliability" 
+                            style={{ width: `${(s.sourceEvidenceReliability ?? 0) * 100}%` }} 
                           />
                         </div>
                         <div className="comp-description">
-                          {s.sourceEvidenceReliability !== undefined
-                            ? (s.sourceEvidenceReliability > 0.8
+                          {s.sourceEvidenceReliability !== undefined 
+                            ? (s.sourceEvidenceReliability > 0.8 
                                 ? 'Strong agreement from OSM, satellite, and water sources'
-                                : s.sourceEvidenceReliability > 0.6
+                                : s.sourceEvidenceReliability > 0.6 
                                   ? 'Moderate multi-source agreement'
                                   : s.sourceEvidenceReliability > 0.4
                                     ? 'Weak agreement; sources partially disagree'
@@ -295,22 +295,22 @@ export function AnalyseScreen({ plot, segments: initSegs, plants, onBack, onResu
                             : 'Single source or no verification'}
                         </div>
                       </div>
-
+                      
                       {/* Component 2: Prediction Uncertainty (Model Confidence) */}
                       <div className="breakdown-component">
                         <div className="comp-header">
                           <span className="comp-icon">🤖</span>
                           <span className="comp-title">Model Prediction Confidence</span>
                           <span className="comp-value">
-                            {s.predictionUncertainty !== undefined
-                              ? `${((1 - s.predictionUncertainty) * 100).toFixed(0)}%`
+                            {s.predictionUncertainty !== undefined 
+                              ? `${((1 - s.predictionUncertainty) * 100).toFixed(0)}%` 
                               : 'N/A'}
                           </span>
                         </div>
                         <div className="comp-bar">
-                          <div
-                            className="comp-fill prediction-confidence"
-                            style={{ width: `${(1 - (s.predictionUncertainty ?? 0.5)) * 100}%` }}
+                          <div 
+                            className="comp-fill prediction-confidence" 
+                            style={{ width: `${(1 - (s.predictionUncertainty ?? 0.5)) * 100}%` }} 
                           />
                         </div>
                         <div className="comp-description">
@@ -323,7 +323,7 @@ export function AnalyseScreen({ plot, segments: initSegs, plants, onBack, onResu
                             : 'Ready for next phase'}
                         </div>
                       </div>
-
+                      
                       {/* Component 3: Calibration Status (Climate Zone Match) */}
                       <div className="breakdown-component">
                         <div className="comp-header">
@@ -334,18 +334,18 @@ export function AnalyseScreen({ plot, segments: initSegs, plants, onBack, onResu
                           </span>
                         </div>
                         <div className="comp-bar">
-                          <div
-                            className="comp-fill calibration-status"
-                            style={{ width: `${s.calibrationStatus ? 100 : 50}%` }}
+                          <div 
+                            className="comp-fill calibration-status" 
+                            style={{ width: `${s.calibrationStatus ? 100 : 50}%` }} 
                           />
                         </div>
                         <div className="comp-description">
-                          {s.calibrationStatus
+                          {s.calibrationStatus 
                             ? 'Model trained on similar climate zones (higher confidence)'
                             : 'Awaiting field calibration data'}
                         </div>
                       </div>
-
+                      
                       {/* Component 4: Holdout Evaluation Status (Geographic Validation) */}
                       <div className="breakdown-component publication-gate">
                         <div className="comp-header">
@@ -356,19 +356,19 @@ export function AnalyseScreen({ plot, segments: initSegs, plants, onBack, onResu
                           </span>
                         </div>
                         <div className="comp-bar">
-                          <div
-                            className="comp-fill holdout-status"
-                            style={{ width: `${s.holdoutEvaluationStatus ? 100 : 0}%` }}
+                          <div 
+                            className="comp-fill holdout-status" 
+                            style={{ width: `${s.holdoutEvaluationStatus ? 100 : 0}%` }} 
                           />
                         </div>
                         <div className="comp-description">
-                          {s.holdoutEvaluationStatus
+                          {s.holdoutEvaluationStatus 
                             ? 'Geographic held-out test passed; accuracy claims permitted'
                             : 'Requires 100+ plantation sites with 18+ month field outcomes'}
                         </div>
                       </div>
                     </div>
-
+                    
                     {/* Aggregate source reliability bar */}
                     <div className="confidence-bar-row">
                       <div className="conf-track">

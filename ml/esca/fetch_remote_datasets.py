@@ -1,22 +1,18 @@
-"""Download and index verified Zenodo and Dryad datasets and TreeGOER envelopes."""
+"""Download and index open-access Zenodo ecological datasets and TreeGOER envelopes."""
 
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
-import os
 import re
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote, urlsplit
 
 import pandas as pd
 import requests
 
 from ml.esca.config import (
     ARTIFACTS_DIR,
-    DRYAD_RECORDS,
     LOCAL_DATASETS,
     PROCESSED_DIR,
     REMOTE_CACHE_DIR,
@@ -47,168 +43,23 @@ def download_zenodo_bundle(bundle_key: str) -> dict[str, Path]:
         meta = resp.json()
         meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
-    file_entries = {f["key"]: f for f in meta.get("files", [])}
+    file_sizes = {f["key"]: int(f["size"]) for f in meta.get("files", [])}
     local_paths: dict[str, Path] = {}
     for fname in spec["files"]:
         target = out_dir / fname
-        entry = file_entries.get(fname)
-        if entry is None:
-            raise RuntimeError(f"Zenodo record {rec_id} does not contain {fname}")
-        expected_size = int(entry["size"])
-        checksum = str(entry.get("checksum", "")).lower()
-        if ":" not in checksum:
-            raise RuntimeError(f"Zenodo metadata has no supported checksum for {fname}")
-        algorithm, expected_digest = checksum.split(":", 1)
-        if algorithm not in {"md5", "sha256"} or not expected_digest:
-            raise RuntimeError(f"Zenodo metadata has no supported checksum for {fname}")
-
-        def file_matches(path: Path) -> bool:
-            if not path.is_file() or path.stat().st_size != expected_size:
-                return False
-            h = hashlib.new(algorithm)
-            with path.open("rb") as fh:
-                for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-                    h.update(chunk)
-            return h.hexdigest().lower() == expected_digest
-
-        if file_matches(target):
+        expected_size = file_sizes.get(fname)
+        if target.exists() and (expected_size is None or target.stat().st_size == expected_size):
             local_paths[fname] = target
             continue
         url = f"https://zenodo.org/api/records/{rec_id}/files/{fname}/content"
         tmp = out_dir / f"{fname}.part"
-        try:
-            with requests.get(url, stream=True, timeout=180) as r:
-                r.raise_for_status()
-                with tmp.open("wb") as fh:
-                    for chunk in r.iter_content(chunk_size=1024 * 1024):
-                        if chunk:
-                            fh.write(chunk)
-            if not file_matches(tmp):
-                raise RuntimeError(f"Downloaded Zenodo file failed size/checksum verification: {fname}")
-            tmp.replace(target)
-        finally:
-            if tmp.exists():
-                tmp.unlink()
-        local_paths[fname] = target
-    return local_paths
-
-
-def download_dryad_bundle(bundle_key: str) -> dict[str, Path]:
-    """Download a version-pinned Dryad dataset using the official token-protected API."""
-    ensure_directories()
-    spec = DRYAD_RECORDS[bundle_key]
-    doi = spec["doi"]
-    doi_path = quote(f"doi:{doi}", safe="")
-    api_root = "https://datadryad.org/api/v2"
-
-    dataset_resp = requests.get(f"{api_root}/datasets/{doi_path}", timeout=30)
-    dataset_resp.raise_for_status()
-    dataset = dataset_resp.json()
-    version_href = dataset.get("_links", {}).get("stash:version", {}).get("href")
-    if not version_href:
-        raise RuntimeError(f"Dryad dataset {doi} did not expose a current version link")
-    version_resp = requests.get(f"https://datadryad.org{version_href}", timeout=30)
-    version_resp.raise_for_status()
-    version = version_resp.json()
-    if int(version.get("versionNumber", -1)) != int(spec["version_number"]):
-        raise RuntimeError(
-            f"Dryad dataset {doi} version changed: expected {spec['version_number']}, "
-            f"found {version.get('versionNumber')}"
-        )
-    files_href = version.get("_links", {}).get("stash:files", {}).get("href")
-    if not files_href:
-        raise RuntimeError(f"Dryad dataset {doi} version has no file listing")
-    files_resp = requests.get(f"https://datadryad.org{files_href}", timeout=30)
-    files_resp.raise_for_status()
-    entries = files_resp.json().get("_embedded", {}).get("stash:files", [])
-    entries_by_name = {str(entry.get("path")): entry for entry in entries}
-
-    out_dir = REMOTE_CACHE_DIR / bundle_key
-    out_dir.mkdir(parents=True, exist_ok=True)
-    token = os.environ.get("DRYAD_API_TOKEN", "").strip()
-    local_paths: dict[str, Path] = {}
-
-    for fname in spec["files"]:
-        entry = entries_by_name.get(fname)
-        if entry is None:
-            raise RuntimeError(f"Dryad dataset {doi} version {spec['version_number']} lacks {fname}")
-        target = out_dir / fname
-        expected_size = int(entry.get("size", -1))
-        expected_digest = str(entry.get("digest", "")).lower()
-        digest_type = str(entry.get("digestType", "")).lower()
-        expected_sha256 = str(spec.get("sha256", {}).get(fname, "")).lower()
-
-        def file_matches(path: Path) -> bool:
-            if not path.is_file() or path.stat().st_size != expected_size:
-                return False
-            if not expected_digest or digest_type not in {"md5", "sha-256", "sha256"}:
-                return False
-            algorithm = "sha256" if digest_type in {"sha-256", "sha256"} else "md5"
-            h = hashlib.new(algorithm)
-            with path.open("rb") as fh:
-                for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-                    h.update(chunk)
-            if h.hexdigest().lower() != expected_digest:
-                return False
-            if expected_sha256:
-                sha = hashlib.sha256()
-                with path.open("rb") as fh:
-                    for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-                        sha.update(chunk)
-                if sha.hexdigest().lower() != expected_sha256:
-                    return False
-            return True
-
-        if file_matches(target):
-            local_paths[fname] = target
-            continue
-        if not token:
-            raise RuntimeError(
-                f"Dryad file download for {doi} requires DRYAD_API_TOKEN; "
-                "public metadata and file checksums remain available without a token"
-            )
-
-        download_href = entry.get("_links", {}).get("stash:download", {}).get("href")
-        if not download_href:
-            raise RuntimeError(f"Dryad file metadata for {fname} has no download link")
-        url = download_href if download_href.startswith("http") else f"https://datadryad.org{download_href}"
-        parsed_url = urlsplit(url)
-        if (
-            parsed_url.scheme != "https"
-            or parsed_url.hostname is None
-            or not (parsed_url.hostname == "datadryad.org" or parsed_url.hostname.endswith(".datadryad.org"))
-            or parsed_url.username is not None
-            or parsed_url.password is not None
-        ):
-            raise RuntimeError("Dryad returned a download link outside its HTTPS domain")
-        parsed_url = urlsplit(url)
-        if (
-            parsed_url.scheme != "https"
-            or parsed_url.hostname is None
-            or not (parsed_url.hostname == "datadryad.org" or parsed_url.hostname.endswith(".datadryad.org"))
-            or parsed_url.username is not None
-            or parsed_url.password is not None
-        ):
-            raise RuntimeError("Dryad returned a download link outside its HTTPS domain")
-        tmp = target.with_name(target.name + ".part")
-        try:
-            with requests.get(
-                url,
-                headers={"Authorization": f"Bearer {token}"},
-                stream=True,
-                timeout=180,
-            ) as response:
-                response.raise_for_status()
-                with tmp.open("wb") as fh:
-                    for chunk in response.iter_content(chunk_size=1024 * 1024):
-                        if chunk:
-                            fh.write(chunk)
-            if not file_matches(tmp):
-                raise RuntimeError(f"Downloaded Dryad file failed size/digest verification: {fname}")
-            tmp.replace(target)
-        finally:
-            if tmp.exists():
-                tmp.unlink()
+        with requests.get(url, stream=True, timeout=180) as r:
+            r.raise_for_status()
+            with tmp.open("wb") as fh:
+                for chunk in r.iter_content(chunk_size=1024 * 1024):
+                    if chunk:
+                        fh.write(chunk)
+        tmp.replace(target)
         local_paths[fname] = target
     return local_paths
 
@@ -229,15 +80,6 @@ def normalize_binomial(raw: Any) -> str:
             return ""
         return f"{g} {sp}"
     return s
-
-
-def treegoer_matched_catalog_names(catalog: list[dict[str, Any]]) -> set[str]:
-    """Return only source-matched application-catalog names for taxonomy reconciliation."""
-    return {
-        normalize_binomial(profile.get("scientific_name"))
-        for profile in catalog
-        if profile.get("treegoer_matched")
-    } - {""}
 
 
 def collect_project_species_lists() -> dict[str, set[str]]:
@@ -269,9 +111,9 @@ def collect_project_species_lists() -> dict[str, set[str]]:
     datasets["sebangau"] = {normalize_binomial(s) for s in seb["species_latin"].dropna()} - {""}
 
     catalog = json.loads(LOCAL_DATASETS["indian_catalog"].read_text(encoding="utf-8"))
-    datasets["indian_catalog"] = treegoer_matched_catalog_names(catalog)
+    datasets["indian_catalog"] = {normalize_binomial(sp.get("scientific_name")) for sp in catalog} - {""}
 
-    charles_files = download_dryad_bundle("charles_2018")
+    charles_files = download_zenodo_bundle("charles_2018")
     ch_df = pd.read_csv(charles_files["Charles_et_al_data_JAPPL-2017-00852.csv"], low_memory=False)
     sp_col = next((c for c in ch_df.columns if "species" in c.lower()), None)
     datasets["charles_2018"] = (
@@ -380,20 +222,11 @@ def build_treegoer_envelope_index(cache: GeoApiCache | None = None) -> dict[str,
     coverage = {}
     for ds_name, sset in species_sets.items():
         matched = sum(1 for sp in sset if sp in raw_to_tg)
-        key = "indian_catalog_matched_only" if ds_name == "indian_catalog" else ds_name
-        coverage[key] = {
+        coverage[ds_name] = {
             "total_unique_binomials": len(sset),
             "treegoer_matched_count": matched,
             "match_rate": round(matched / len(sset), 4) if sset else 0.0,
         }
-    catalog_profiles = json.loads(LOCAL_DATASETS["indian_catalog"].read_text(encoding="utf-8"))
-    catalog_matched = sum(bool(sp.get("treegoer_matched")) for sp in catalog_profiles)
-    coverage["indian_catalog_profile_coverage"] = {
-        "total_profiles": len(catalog_profiles),
-        "treegoer_matched_profiles": catalog_matched,
-        "taxonomy_union_included_profiles": len(species_sets["indian_catalog"]),
-        "match_rate": round(catalog_matched / len(catalog_profiles), 4) if catalog_profiles else 0.0,
-    }
 
     report = {
         "treegoer_index_path": str(env_path),

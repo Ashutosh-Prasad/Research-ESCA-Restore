@@ -48,7 +48,7 @@ public class ChatbotService {
     private static final String SYSTEM_PROMPT = """
             You are an assistant for a Smart Land Analysis and Plantation Optimization System.
             You help farmers, NGO workers, and students understand land suitability analysis results.
-
+            
             IMPORTANT CONSTRAINTS:
             - You are given pre-computed analysis results as context. Your job is to explain these
               results in simple, friendly language — NOT to perform your own analysis.

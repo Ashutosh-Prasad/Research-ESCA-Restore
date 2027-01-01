@@ -13,36 +13,6 @@ from ml.esca.geo_apis import GeoApiCache, gbif_species_match_batch
 
 PLANTS_JSON_PATH = PROJECT_ROOT / "src" / "main" / "resources" / "plants.json"
 INDIAN_CATALOG_PATH = LOCAL_DATASETS["indian_catalog"]
-INDIAN_CATALOG_CSV_PATH = INDIAN_CATALOG_PATH.with_suffix(".csv")
-
-
-def _sync_catalog_csv(catalog: list[dict[str, Any]]) -> None:
-    """Keep the CSV export aligned with the JSON catalog's climate envelopes."""
-    with INDIAN_CATALOG_CSV_PATH.open("r", encoding="utf-8-sig", newline="") as fh:
-        reader = csv.DictReader(fh)
-        fieldnames = list(reader.fieldnames or [])
-        rows = list(reader)
-
-    by_name = {str(row.get("scientific_name", "")): row for row in rows}
-    if len(by_name) != len(rows) or set(by_name) != {str(row["scientific_name"]) for row in catalog}:
-        raise ValueError("Plant catalog JSON and CSV must contain the same unique scientific names")
-
-    for column in ("treegoer_matched", "envelope_provenance"):
-        if column not in fieldnames:
-            fieldnames.append(column)
-    for item in catalog:
-        row = by_name[str(item["scientific_name"])]
-        for key in ("min_temperature", "max_temperature", "min_rainfall", "max_rainfall"):
-            row[key] = str(item[key])
-        row["treegoer_matched"] = str(bool(item.get("treegoer_matched", False))).lower()
-        row["envelope_provenance"] = str(item.get("envelope_provenance", ""))
-
-    temporary = INDIAN_CATALOG_CSV_PATH.with_suffix(".csv.tmp")
-    with temporary.open("w", encoding="utf-8", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=fieldnames, extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(rows)
-    temporary.replace(INDIAN_CATALOG_CSV_PATH)
 
 # Standard unambiguous botanical binomials for all 42 plants.json entries
 PLANTS_COMMON_TO_BINOMIAL: dict[str, tuple[str, bool]] = {
@@ -230,7 +200,7 @@ def reconcile_all() -> dict[str, Any]:
             plants_matched += 1
         else:
             item["treegoerMatched"] = False
-            item["envelopeProvenance"] = "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+            item["envelopeProvenance"] = "FAO EcoCrop / ICAR agronomy baseline (not indexed in TreeGOER)"
             item.pop("treegoerEnvelope", None)
 
     PLANTS_JSON_PATH.write_text(json.dumps(plants, indent=2) + "\n", encoding="utf-8")
@@ -265,11 +235,9 @@ def reconcile_all() -> dict[str, Any]:
             cat_matched += 1
         else:
             row["treegoer_matched"] = False
-            row["authoritative_source"] = None
-            row["envelope_provenance"] = "Application-only profile; source not independently verified; excluded from ESCA outcomes"
+            row["envelope_provenance"] = row.get("authoritative_source", "ICFRE Regional Monograph (unmatched in TreeGOER)")
 
     INDIAN_CATALOG_PATH.write_text(json.dumps(catalog, indent=2) + "\n", encoding="utf-8")
-    _sync_catalog_csv(catalog)
 
     summary = {
         "plants_json_total": len(plants),

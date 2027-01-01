@@ -1,9 +1,9 @@
 {
   "taxonomic_reconciliation": {
     "treegoer_index_path": "ml\\esca\\processed\\treegoer_matched_envelopes.parquet",
-    "total_unique_project_binomials": 888,
+    "total_unique_project_binomials": 907,
     "total_matched_to_treegoer": 752,
-    "overall_match_rate": 0.8468,
+    "overall_match_rate": 0.8291,
     "dataset_match_coverage": {
       "banin": {
         "total_unique_binomials": 504,
@@ -35,6 +35,11 @@
         "treegoer_matched_count": 19,
         "match_rate": 0.95
       },
+      "indian_catalog": {
+        "total_unique_binomials": 165,
+        "treegoer_matched_count": 145,
+        "match_rate": 0.8788
+      },
       "charles_2018": {
         "total_unique_binomials": 25,
         "treegoer_matched_count": 0,
@@ -44,17 +49,6 @@
         "total_unique_binomials": 1,
         "treegoer_matched_count": 1,
         "match_rate": 1.0
-      },
-      "indian_catalog_matched_only": {
-        "total_unique_binomials": 145,
-        "treegoer_matched_count": 145,
-        "match_rate": 1.0
-      },
-      "indian_catalog_profile_coverage": {
-        "total_profiles": 165,
-        "treegoer_matched_profiles": 145,
-        "taxonomy_union_included_profiles": 145,
-        "match_rate": 0.8788
       }
     },
     "remote_checksums": {

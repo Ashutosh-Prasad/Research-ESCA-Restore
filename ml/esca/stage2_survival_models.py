@@ -504,7 +504,6 @@ def _train_predict_all_models_fold(
             group_data=re_tr,
             likelihood="beta_binomial",
             weights=tb,
-            num_parallel_threads=1,
             seed=seed,
         )
         gp_phi.set_optim_params(params={"optimizer_cov": "nelder_mead", "maxit": 40, "delta_rel_conv": 1e-3})
@@ -515,7 +514,6 @@ def _train_predict_all_models_fold(
             group_data=re_tr,
             likelihood="beta_binomial",
             weights=tb,
-            num_parallel_threads=1,
             seed=seed,
         )
         gp_bb.set_optim_params(params={
@@ -535,9 +533,6 @@ def _train_predict_all_models_fold(
                 "feature_fraction": 0.85,
                 "monotone_constraints": mono,
                 "seed": seed,
-                "deterministic": True,
-                "force_col_wise": True,
-                "num_threads": 1,
                 "verbose": -1,
             },
             train_set=gpb.Dataset(x_tr, label=y_bb),
@@ -577,7 +572,6 @@ def _train_predict_all_models_fold(
             group_data=re_tr,
             likelihood="binomial_logit",
             weights=trials_tr,
-            num_parallel_threads=1,
             seed=seed,
         )
         bst_bin = gpb.train(
@@ -590,9 +584,6 @@ def _train_predict_all_models_fold(
                 "feature_fraction": 0.85,
                 "monotone_constraints": mono,
                 "seed": seed,
-                "deterministic": True,
-                "force_col_wise": True,
-                "num_threads": 1,
                 "verbose": -1,
             },
             train_set=gpb.Dataset(x_tr, label=y_tr),
@@ -624,7 +615,7 @@ def _train_predict_all_models_fold(
         preds["binomial_glm_ridge"] = np.clip(glm.predict_proba(xs_te)[:, 1], 1e-4, 1.0 - 1e-4)
 
         # Random Forest
-        rf = RandomForestRegressor(n_estimators=200, max_depth=12, min_samples_leaf=5, random_state=seed, n_jobs=1)
+        rf = RandomForestRegressor(n_estimators=200, max_depth=12, min_samples_leaf=5, random_state=seed, n_jobs=-1)
         rf.fit(x_tr, y_tr, sample_weight=trials_tr)
         preds["random_forest"] = np.clip(rf.predict(x_te), 1e-4, 1.0 - 1e-4)
 
@@ -643,7 +634,7 @@ def _train_predict_all_models_fold(
 
         rfsp_tr = np.hstack([x_tr, _geo_dist_feats(np.column_stack([lat_tr, lon_tr]))])
         rfsp_te = np.hstack([x_te, _geo_dist_feats(np.column_stack([lat_te, lon_te]))])
-        rfsp = RandomForestRegressor(n_estimators=200, max_depth=12, min_samples_leaf=5, random_state=seed, n_jobs=1)
+        rfsp = RandomForestRegressor(n_estimators=200, max_depth=12, min_samples_leaf=5, random_state=seed, n_jobs=-1)
         rfsp.fit(rfsp_tr, y_tr, sample_weight=trials_tr)
         preds["rfsp_hengl2018"] = np.clip(rfsp.predict(rfsp_te), 1e-4, 1.0 - 1e-4)
 
@@ -1320,9 +1311,9 @@ def run_auxiliary_cohort_validation() -> dict[str, Any]:
         # Properly specified transferable species RE under plot-group CV (plot RE is collinear with plot treatments)
         sp_tr = fi.iloc[tr][["species_key"]].astype(str).to_numpy()
         sp_te = fi.iloc[te][["species_key"]].astype(str).to_numpy()
-        gp_fi = gpb.GPModel(group_data=sp_tr, likelihood="bernoulli_logit", num_parallel_threads=1, seed=PRIMARY_SEED + f_i)
+        gp_fi = gpb.GPModel(group_data=sp_tr, likelihood="bernoulli_logit", seed=PRIMARY_SEED + f_i)
         bst_fi = gpb.train(
-            params={"learning_rate": 0.05, "max_depth": 5, "num_leaves": 24, "min_data_in_leaf": 25, "seed": PRIMARY_SEED + f_i, "deterministic": True, "force_col_wise": True, "num_threads": 1, "verbose": -1},
+            params={"learning_rate": 0.05, "max_depth": 5, "num_leaves": 24, "min_data_in_leaf": 25, "verbose": -1},
             train_set=gpb.Dataset(xtr, label=y_fi[tr]),
             gp_model=gp_fi,
             num_boost_round=180,
@@ -1333,9 +1324,9 @@ def run_auxiliary_cohort_validation() -> dict[str, Any]:
         # Collinear plot + species RE control (demonstrates RE absorption of plot-constant covariates under Plot-Group CV)
         re_tr = fi.iloc[tr][["plot", "species_key"]].astype(str).to_numpy()
         re_te = fi.iloc[te][["plot", "species_key"]].astype(str).to_numpy()
-        gp_col = gpb.GPModel(group_data=re_tr, likelihood="bernoulli_logit", num_parallel_threads=1, seed=PRIMARY_SEED + f_i)
+        gp_col = gpb.GPModel(group_data=re_tr, likelihood="bernoulli_logit", seed=PRIMARY_SEED + f_i)
         bst_col = gpb.train(
-            params={"learning_rate": 0.04, "max_depth": 5, "num_leaves": 24, "min_data_in_leaf": 25, "seed": PRIMARY_SEED + f_i, "deterministic": True, "force_col_wise": True, "num_threads": 1, "verbose": -1},
+            params={"learning_rate": 0.04, "max_depth": 5, "num_leaves": 24, "min_data_in_leaf": 25, "verbose": -1},
             train_set=gpb.Dataset(xtr, label=y_fi[tr]),
             gp_model=gp_col,
             num_boost_round=120,
@@ -1417,9 +1408,9 @@ def run_auxiliary_cohort_validation() -> dict[str, Any]:
         lgb.fit(xtr_eq, y_wg12[tr])
         p_wg_lgb[te] = lgb.predict_proba(xte_eq)[:, 1]
 
-        gp_wg = gpb.GPModel(group_data=wg_sub.iloc[tr][["plot", "species_canonical"]].astype(str).to_numpy(), likelihood="bernoulli_logit", num_parallel_threads=1, seed=PRIMARY_SEED + f_i)
+        gp_wg = gpb.GPModel(group_data=wg_sub.iloc[tr][["plot", "species_canonical"]].astype(str).to_numpy(), likelihood="bernoulli_logit", seed=PRIMARY_SEED + f_i)
         bst_wg = gpb.train(
-            params={"learning_rate": 0.04, "max_depth": 4, "num_leaves": 16, "seed": PRIMARY_SEED + f_i, "deterministic": True, "force_col_wise": True, "num_threads": 1, "verbose": -1},
+            params={"learning_rate": 0.04, "max_depth": 4, "num_leaves": 16, "verbose": -1},
             train_set=gpb.Dataset(xtr, label=y_wg12[tr]),
             gp_model=gp_wg,
             num_boost_round=100,
@@ -1453,7 +1444,6 @@ def run_auxiliary_cohort_validation() -> dict[str, Any]:
         ]
         if c in ch.columns
     ]
-    # The Dryad file's "Mort. July 13" column matches "Surv.at.july.13" on all 3,706 non-missing rows.
     y_ch = ch["Mort. July 13"].astype(int).to_numpy()
     groups_ch = ch["plot.code"].astype(str).to_numpy()
     p_ch_lr = np.zeros(len(ch))
@@ -1489,9 +1479,9 @@ def run_auxiliary_cohort_validation() -> dict[str, Any]:
 
         re_tr = ch.iloc[tr][["plot.code", "species"]].astype(str).to_numpy()
         re_te = ch.iloc[te][["plot.code", "species"]].astype(str).to_numpy()
-        gp_ch = gpb.GPModel(group_data=re_tr, likelihood="bernoulli_logit", num_parallel_threads=1, seed=PRIMARY_SEED + f_i)
+        gp_ch = gpb.GPModel(group_data=re_tr, likelihood="bernoulli_logit", seed=PRIMARY_SEED + f_i)
         bst_ch = gpb.train(
-            params={"learning_rate": 0.04, "max_depth": 5, "num_leaves": 20, "min_data_in_leaf": 20, "seed": PRIMARY_SEED + f_i, "deterministic": True, "force_col_wise": True, "num_threads": 1, "verbose": -1},
+            params={"learning_rate": 0.04, "max_depth": 5, "num_leaves": 20, "min_data_in_leaf": 20, "verbose": -1},
             train_set=gpb.Dataset(xtr, label=y_ch[tr]),
             gp_model=gp_ch,
             num_boost_round=120,
@@ -1504,7 +1494,7 @@ def run_auxiliary_cohort_validation() -> dict[str, Any]:
         "plots": int(ch["plot.code"].nunique()),
         "species": int(ch["species"].nunique()),
         "metadata_abstract_species_count": 24,
-        "species_code_note": "Released raw CSV and trait table contain 25 distinct two-letter species codes (incl. ND, family Lauraceae); source abstract states 24 native species.",
+        "species_code_note": "Released raw CSV and trait table contain 25 distinct two-letter species codes (incl. ND, family Lauraceae); source Zenodo/Dryad abstract states 24 native species.",
         "location": "Atherton Tableland, Wet Tropics, Queensland, Australia",
         "treegoer_matched_species": 0,
         "feature_parity": "species OHE provided to LogReg/XGB/LGBM; plot.code+species RE in GPBoost",

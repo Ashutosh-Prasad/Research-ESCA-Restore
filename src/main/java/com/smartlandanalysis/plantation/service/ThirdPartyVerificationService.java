@@ -13,25 +13,25 @@ import java.util.stream.Collectors;
 
 /**
  * Third-Party Verification and Confidence Scoring Service.
- *
+ * 
  * This service enables validation of suitability predictions against external/authoritative sources.
  * It is designed to meet journal publication standards by:
- *
+ * 
  * 1. Comparing segment classifications from multiple independent sources
  * 2. Generating confidence scores based on cross-source agreement
  * 3. Documenting uncertainty and limitations
  * 4. Ensuring no accuracy claims are made without real-outcome validation
- *
+ * 
  * Journal Publication Gate:
  * - real-outcome-validation.approved=false (default)
  *   → No predictive accuracy claims allowed
  *   → Confidence is "data-reliability" only (0-1 based on source agreement)
- *
+ * 
  * - real-outcome-validation.approved=true (requires validated real-outcome dataset)
  *   → Predictive ML enabled
  *   → Confidence includes uncertainty intervals from cross-validation
  *   → Held-out test set performance is reportable
- *
+ * 
  * Sources of Evidence (ordered by independence):
  * 1. OpenStreetMap (primary, weak-label, live)
  * 2. Copernicus/ESA WorldCover (independent, 10m resolution)
@@ -39,7 +39,7 @@ import java.util.stream.Collectors;
  * 4. USGS Landslide Hazard (specialized, hazard)
  * 5. NASA SRTM / Copernicus DEM (elevation, terrain)
  * 6. Real-outcome plantation sites (field truth, when available)
- *
+ * 
  * All sources are documented with:
  * - Source name and version
  * - Retrieval timestamp
@@ -102,13 +102,13 @@ public class ThirdPartyVerificationService {
 
     /**
      * Aggregated third-party verification result for a segment.
-     *
+     * 
      * Confidence is decomposed into 4 components:
      * 1. sourceEvidenceReliability (0-1): Multi-source agreement confidence [IMPLEMENTED]
      * 2. predictionUncertainty (0-1): Model prediction error / single vs multi-source [READY]
      * 3. calibrationStatus (0-1): Whether model trained on similar climate zones [READY]
      * 4. holdoutEvaluationStatus (0-1): Whether held-out geographic test set passed [PUBLICATION GATE]
-     *
+     * 
      * For backwards compatibility, confidenceScore = sourceEvidenceReliability
      */
     public static class VerificationResult {
@@ -117,16 +117,16 @@ public class ThirdPartyVerificationService {
         public int sourcesAgreedCount;                   // How many agree on classification
         public int sourcesAvailableCount;                // How many returned data
         public double agreementRatio;                    // 0-1: proportion that agree
-
+        
         // ── Aggregate confidence (matches sourceEvidenceReliability) ───────────────
         public double confidenceScore;                   // 0-1: aggregate confidence (same as sourceEvidenceReliability)
-
+        
         // ── 4-component confidence breakdown ───────────────────────────────────────
         public double sourceEvidenceReliability;         // 0-1: multi-source agreement strength [IMPL]
         public double predictionUncertainty;             // 0-1: model uncertainty (0=confident, 1=uncertain) [READY]
         public boolean calibrationStatus;                // true = model trained on similar zones [READY]
         public boolean holdoutEvaluationStatus;          // true = passed geographic held-out test [BLOCKED]
-
+        
         // ── Metadata ─────────────────────────────────────────────────────────────────
         public String confidenceReason;                  // Why this confidence level
         public boolean recommendationBlocked;            // Should this segment be excluded?
@@ -141,7 +141,7 @@ public class ThirdPartyVerificationService {
             this.classificationVotes = new HashMap<>();
             this.warnings = new ArrayList<>();
             this.reportTimestamp = Instant.now().toString();
-
+            
             // ── Initialize confidence breakdown fields ──────────────────────────
             this.sourceEvidenceReliability = 0.0;        // Will be set from confidenceScore
             this.predictionUncertainty = 0.5;            // Default: uncertain (0.5)
@@ -158,9 +158,9 @@ public class ThirdPartyVerificationService {
 
     /**
      * Compares segment classification across independent sources.
-     *
+     * 
      * Returns confidence only, never accuracy. Accuracy requires real-outcome data.
-     *
+     * 
      * @param segment The land segment to verify
      * @return Verification result with source agreement analysis
      */
@@ -201,7 +201,7 @@ public class ThirdPartyVerificationService {
             // Instead of simple count, weight by each source's reliability
             double totalReliability = 0.0;
             double agreingReliability = 0.0;
-
+            
             for (SourceEvidence source : allSources) {
                 if (source.available && source.normalizedSurface != null) {
                     totalReliability += source.reliability;
@@ -210,11 +210,11 @@ public class ThirdPartyVerificationService {
                     }
                 }
             }
-
-            double weightedAgreementRatio = totalReliability > 0
-                ? agreingReliability / totalReliability
+            
+            double weightedAgreementRatio = totalReliability > 0 
+                ? agreingReliability / totalReliability 
                 : 0.0;
-
+                
             result.agreementRatio = weightedAgreementRatio;
             result.sourcesAgreedCount = majorityVotes;
 
@@ -256,14 +256,14 @@ public class ThirdPartyVerificationService {
 
     /**
      * Calculates confidence score based on weighted agreement of independent sources.
-     *
+     * 
      * Weights sources by their reliability:
      * - OSM: 0.75 (community-maintained, live updates)
      * - ESA WorldCover: 0.85 (satellite 10m resolution)
      * - JRC Global Surface Water: 0.90 (specialized water detection)
-     *
+     * 
      * Weighted agreement = sum(reliability of sources voting for majority) / sum(all reliabilities)
-     *
+     * 
      * This is NOT predictive accuracy. It is source-evidence reliability.
      * Predictive accuracy requires field-observed real-outcome dataset validation.
      */
@@ -379,9 +379,9 @@ public class ThirdPartyVerificationService {
 
         // Secondary source: ESA WorldCover (if configured)
         if (externalSurfaceEnabled || copernicusEnabled) {
-            EsaWorldCoverClient.EsaWorldCoverResult esaResult =
+            EsaWorldCoverClient.EsaWorldCoverResult esaResult = 
                 esaWorldCoverClient.querySurfaceClass(lat, lng);
-
+            
             SourceEvidence esaSource = new SourceEvidence("esa-worldcover", "20230101");
             esaSource.available = esaResult.available;
             esaSource.classification = esaResult.classification;
@@ -393,9 +393,9 @@ public class ThirdPartyVerificationService {
 
         // Hazard source: JRC Global Surface Water (if configured)
         if (externalHazardEnabled || jrcEnabled) {
-            JrcGlobalSurfaceWaterClient.JrcWaterResult jrcResult =
+            JrcGlobalSurfaceWaterClient.JrcWaterResult jrcResult = 
                 jrcWaterClient.queryWaterHazard(lat, lng);
-
+            
             SourceEvidence jrcSource = new SourceEvidence("jrc-surface-water", "20250101");
             jrcSource.available = jrcResult.available;
             jrcSource.hazardStatus = jrcWaterClient.getHazardStatus(jrcResult.waterOccurrence);
@@ -429,12 +429,12 @@ public class ThirdPartyVerificationService {
 
     /**
      * Normalizes surface classifications from different sources into standard categories.
-     *
+     * 
      * Different APIs use different taxonomy:
      * - OSM: "building", "highway", "water", "natural"
      * - ESA: "10" (tree), "20" (shrub), "30" (grass), "40" (crop), "50" (built-up)
      * - JRC: "water", "no_data", "no_water"
-     *
+     * 
      * We standardize to: building, road, water, urban, farmland, forest, unknown
      */
     private String normalizeSurfaceClass(String osm) {
@@ -453,7 +453,7 @@ public class ThirdPartyVerificationService {
 
     /**
      * Generates a confidence metric suitable for display in UI and journal publication.
-     *
+     * 
      * This returns ONLY data-reliability, not predictive accuracy.
      * Accuracy claims require field-observed real-outcome validation.
      */

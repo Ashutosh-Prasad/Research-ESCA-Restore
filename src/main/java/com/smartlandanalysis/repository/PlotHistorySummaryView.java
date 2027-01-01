@@ -11,3 +11,4 @@ public interface PlotHistorySummaryView {
     Long getResultCount();
     Long getPlantCount();
 }
+

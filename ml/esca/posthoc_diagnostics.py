@@ -1,4 +1,4 @@
-"""Reproducible post-hoc residual-variance summaries and Mondrian conformal bootstrap audit.
+"""Reproducible post-hoc hierarchical variance decomposition and Mondrian conformal bootstrap audit.
 
 Reads strictly from ml/artifacts/esca/banin_oof_predictions.parquet and writes
 ml/artifacts/esca/posthoc_diagnostics.json with zero modifications to core Stage 0-4 outputs.
@@ -46,12 +46,23 @@ def _ols_residual_variance(df: pd.DataFrame, y: np.ndarray, log_dur_z: np.ndarra
     x_mat = sparse.hstack(mats).tocsc()
     y_c = y - y.mean()
     coef = lsqr(x_mat, y_c)[0]
-    resid_var = float(np.var(y_c - x_mat @ coef, ddof=1))
+    rss = float(np.sum((y_c - x_mat @ coef) ** 2))
+    n = len(y)
+    rank = int(np.linalg.matrix_rank(x_mat.toarray()))
+    df_resid = max(1, n - rank)
     tot_var = float(np.var(y, ddof=1))
+    resid_var_adj = rss / df_resid
+    resid_var_ddof1 = float(np.var(y_c - x_mat @ coef, ddof=1))
     return {
-        "residual_variance": round(resid_var, 5),
-        "remaining_pct": round((resid_var / tot_var) * 100.0, 2),
-        "in_sample_r2": round(1.0 - resid_var / tot_var, 4),
+        "n_params_cols": int(x_mat.shape[1]),
+        "matrix_rank": rank,
+        "df_resid": df_resid,
+        "residual_variance": round(resid_var_adj, 5),
+        "remaining_pct": round((resid_var_adj / tot_var) * 100.0, 2),
+        "adjusted_r2": round(1.0 - resid_var_adj / tot_var, 4),
+        "unadjusted_ddof1_residual_variance": round(resid_var_ddof1, 5),
+        "unadjusted_ddof1_remaining_pct": round((resid_var_ddof1 / tot_var) * 100.0, 2),
+        "in_sample_r2": round(1.0 - resid_var_ddof1 / tot_var, 4),
     }
 
 
@@ -162,6 +173,18 @@ def run_posthoc_diagnostics(oof_path: Path = OOF_PATH, out_path: Path = OUT_PATH
     r_cell = rep_df["survival_prop"] - rep_df.groupby(level=[0, 1, 2])["survival_prop"].transform("mean")
     var_cell = float((r_cell ** 2).sum() / (len(rep_df) - len(rep_idx)))
 
+    # Empty-species sensitivity (82 unresolved rows share "" in species_canonical)
+    empty_mask = df["species_canonical"].astype(str).str.strip() == ""
+    df_disagg = df.copy()
+    df_disagg["_species_disagg"] = df["species_canonical"].astype(str)
+    df_disagg.loc[empty_mask, "_species_disagg"] = [f"__EMPTY_{i}" for i in range(int(empty_mask.sum()))]
+    rep_empty_idx = [ix for ix in rep_idx if str(ix[1]).strip() == ""]
+    rep_nonempty_idx = [ix for ix in rep_idx if str(ix[1]).strip() != ""]
+    rep_ne_df = df.set_index(["site_key", "species_canonical", "duration_months"]).loc[rep_nonempty_idx]
+    r_cell_ne = rep_ne_df["survival_prop"] - rep_ne_df.groupby(level=[0, 1, 2])["survival_prop"].transform("mean")
+    var_cell_ne = float((r_cell_ne ** 2).sum() / (len(rep_ne_df) - len(rep_nonempty_idx)))
+    n_empty_rep_rows = int(sum(int(cell_sz.loc[ix]) for ix in rep_empty_idx))
+
     dur_bin = np.where(dur <= 12.0, 0, np.where(dur <= 36.0, 1, 2))
     y_bin = (y >= 0.50).astype(float)
     top_dec_thr = float(np.quantile(p, 0.90))
@@ -172,6 +195,7 @@ def run_posthoc_diagnostics(oof_path: Path = OOF_PATH, out_path: Path = OUT_PATH
         "n_rows": int(len(df)),
         "n_sites": int(df["site_key"].nunique()),
         "n_species_canonical_keys": int(df["species_canonical"].nunique()),
+        "n_species_canonical_keys_note": "504 named binomials + 1 pooled empty-string key covering 82 unresolved-species rows.",
         "total_variance_survival_prop": round(tot_var, 5),
         "base_rate_ge_050": {
             "overall_pct": round(float(y_bin.mean() * 100.0), 2),
@@ -183,20 +207,32 @@ def run_posthoc_diagnostics(oof_path: Path = OOF_PATH, out_path: Path = OUT_PATH
             "p_hat_p90_threshold": round(top_dec_thr, 4),
             "realized_p10_within_top_decile": round(top_dec_p10, 4),
         },
-        "descriptive_residual_variance": {
-            "interpretation": "In-sample additive fixed-effects residual-variance summaries; these are descriptive and are not hierarchical variance components or upper bounds.",
+        "hierarchical_variance_decomposition": {
+            "interpretation": "In-sample additive fixed-effects residual-variance summaries using rank-adjusted df = n - rank(X) (unadjusted ddof=1 values retained alongside for transparency); descriptive only and not causal ceilings or cross-validated upper bounds.",
             "site_only": _ols_residual_variance(df, y, log_dur_z, ["site_key"]),
             "site_plus_log_duration": _ols_residual_variance(df, y, log_dur_z, ["site_key", "_log_dur"]),
             "site_plus_species": _ols_residual_variance(df, y, log_dur_z, ["site_key", "species_canonical"]),
             "site_plus_species_plus_log_duration": _ols_residual_variance(
                 df, y, log_dur_z, ["site_key", "species_canonical", "_log_dur"]
             ),
+            "site_plus_species_plus_log_duration_disaggregated_empty": _ols_residual_variance(
+                df_disagg, y, log_dur_z, ["site_key", "_species_disagg", "_log_dur"]
+            ),
             "replicate_cell_estimate": {
                 "note": "Pooled unbiased variance across replicate (site, species, duration_months) cells; subset of rows and includes binomial sampling noise.",
                 "n_replicate_cells": int(len(rep_idx)),
                 "n_rows_in_replicate_cells": int(len(rep_df)),
+                "n_replicate_cells_with_empty_species": int(len(rep_empty_idx)),
+                "n_rows_in_empty_species_replicate_cells": n_empty_rep_rows,
                 "pooled_within_cell_variance": round(var_cell, 5),
                 "pct_of_total_variance": round((var_cell / tot_var) * 100.0, 2),
+            },
+            "replicate_cell_estimate_excluding_empty_species": {
+                "note": "Sensitivity excluding the 21 empty-species replicate cells (71 rows).",
+                "n_replicate_cells": int(len(rep_nonempty_idx)),
+                "n_rows_in_replicate_cells": int(len(rep_ne_df)),
+                "pooled_within_cell_variance": round(var_cell_ne, 5),
+                "pct_of_total_variance": round((var_cell_ne / tot_var) * 100.0, 2),
             },
         },
         "exploratory_onesided_conformal_grid": {
@@ -218,5 +254,5 @@ def run_posthoc_diagnostics(oof_path: Path = OOF_PATH, out_path: Path = OUT_PATH
 
 if __name__ == "__main__":
     res = run_posthoc_diagnostics()
-    print(json.dumps(res["descriptive_residual_variance"], indent=2))
+    print(json.dumps(res["hierarchical_variance_decomposition"], indent=2))
     print(f"WROTE {OUT_PATH}")

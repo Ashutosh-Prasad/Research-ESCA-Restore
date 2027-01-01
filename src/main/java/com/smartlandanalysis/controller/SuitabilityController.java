@@ -20,7 +20,7 @@ import java.util.Map;
  *
  * GET /suitability/{landPlotId}/plant/{plantName}
  *   Returns results filtered to a specific plant name.
- *
+ *   
  * DELETE /suitability/{landPlotId}
  *   Deletes all analysis results for a plot.
  */

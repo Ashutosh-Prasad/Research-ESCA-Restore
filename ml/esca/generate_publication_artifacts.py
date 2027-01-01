@@ -575,7 +575,7 @@ def _generate_architecture_diagram() -> list[Path]:
     _box(
         6.35, 3.05, 2.65, 1.90,
         "Stage 1: Niche & Physics",
-        "TreeGOER Taxonomic Lookup\n(752/888 Binomials; $Q_{05}$–$Q_{95}$)\nStd. Median-IQR $z$-Margins\nMax Climate Tail Exceedance\nFAO-56 AI, CMI, Horn, TRI, TPI",
+        "TreeGOER Taxonomic Lookup\n(752/907 Binomials; $Q_{05}$–$Q_{95}$)\nStd. Median-IQR $z$-Margins\nMax Climate Tail Exceedance\nFAO-56 AI, CMI, Horn, TRI, TPI",
         "#e8f0fe", "#1a73e8",
     )
     _box(
@@ -819,9 +819,10 @@ def generate_figures() -> list[str]:
             arrowprops=dict(arrowstyle="-", color="#627d98", lw=0.8),
         )
     axes[0].set_xlim(-0.05, max(xs_pt) + 0.08)
+    axes[0].set_ylim(min(ys_pt) - 0.0055, max(ys_pt) + 0.0055)
     axes[0].set_ylim(min(ys_pt) - 0.006, max(ys_pt) + 0.006)
     axes[0].set_xlabel("Rao Functional-Trait Complementarity $\\uparrow$")
-    axes[0].set_ylabel("Mean Realized Survival (zoomed) $\\uparrow$")
+    axes[0].set_ylabel("Mean Realized Survival $\\uparrow$")
     axes[0].set_title(f"A. Diversity vs. Survival ($N={st4['n_multispecies_heldout_sites']}$)", pad=10)
     axes[0].legend(frameon=False, fontsize=7.6, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2)
 

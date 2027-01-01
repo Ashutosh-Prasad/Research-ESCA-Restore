@@ -47,14 +47,14 @@ def initialize_runtime(runtime_dir: Path = RUNTIME_DIR) -> bool:
         MODELS_READY = True
         LOAD_ERROR = None
         print(
-            f"OK: ESCA-Restore runtime loaded ({len(esca_bundle.species_db)} species indexed, "
+            f"✓ ESCA-Restore runtime loaded ({len(esca_bundle.species_db)} species indexed, "
             f"q90={esca_bundle.manifest.get('conformal_q90')})."
         )
     except Exception as exc:
         esca_bundle = None
         MODELS_READY = False
         LOAD_ERROR = str(exc)
-        print(f"WARNING: ESCA-Restore runtime fail-closed: {exc}")
+        print(f"⚠ ESCA-Restore runtime fail-closed: {exc}")
     return MODELS_READY
 
 

@@ -7,7 +7,7 @@ import org.springframework.web.client.RestTemplate;
 
 /**
  * Rest Template Configuration
- *
+ * 
  * Provides RestTemplate bean for external API calls to ESA WorldCover, JRC Global Surface Water, etc.
  */
 @Configuration

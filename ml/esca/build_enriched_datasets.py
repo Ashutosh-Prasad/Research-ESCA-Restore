@@ -12,7 +12,6 @@ import pandas as pd
 from ml.esca.config import ARTIFACTS_DIR, LOCAL_DATASETS, PROCESSED_DIR, ensure_directories, write_json
 from ml.esca.fetch_remote_datasets import (
     build_treegoer_envelope_index,
-    download_dryad_bundle,
     download_zenodo_bundle,
     normalize_binomial,
 )
@@ -381,8 +380,8 @@ def build_auxiliary_enriched_benchmarks(cache: GeoApiCache) -> dict[str, Any]:
         "path": str(wg_out),
     }
 
-    # 3. Charles et al. 2018 (Dryad 10.5061/dryad.t1rv6, version 1)
-    ch_files = download_dryad_bundle("charles_2018")
+    # 3. Charles et al. 2018 (Zenodo 4963776)
+    ch_files = download_zenodo_bundle("charles_2018")
     ch = pd.read_csv(ch_files["Charles_et_al_data_JAPPL-2017-00852.csv"], low_memory=False)
     ch_tr = pd.read_csv(ch_files["Charles_et_al_trait_data_JAPPL-2017-00852.csv"], low_memory=False)
     ch_merged = ch.merge(ch_tr, on="species", how="left")

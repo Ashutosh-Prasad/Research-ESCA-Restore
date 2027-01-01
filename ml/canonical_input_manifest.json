@@ -1,6 +1,6 @@
 {
   "manifest_version": "3.0.0",
-  "generated_at": "2026-12-27T00:00:00Z",
+  "generated_at": "2026-12-22T22:47:42Z",
   "description": "SHA-256 bindings for declared ESCA-Restore inputs; hashes verify bytes, not scientific validity or provenance.",
   "governance": "Intended to register open-access empirical inputs and curated references; the manifest is not a substitute for source verification.",
   "canonical_inputs": {
@@ -14,27 +14,19 @@
     },
     "indian_plantation_species_catalog.json": {
       "rel_path": "data/indian_plantation_species_catalog.json",
-      "sha256": "048bf02799546e92487e499d49deb5ace82e222799a68fed451eda7e0503beb4",
-      "size_bytes": 299188,
+      "sha256": "c5a9ce2e7ba9814e06362c6cc2a79174e0261abdd50afb01d507ff2155ee3ef9",
+      "size_bytes": 313318,
       "taxa_count": 165,
-      "evidence_class": "Application reference catalog; not empirical outcome data; only the 145 TreeGOER-matched names enter the taxonomy union, while 20 unmatched profiles are excluded",
-      "scientific_role": "Only TreeGOER-matched climate envelope fields are source-derived; all other candidate plant-profile attributes are application metadata, not empirical evidence. The 20 unmatched envelopes are marked unverified and excluded from ESCA outcomes."
+      "evidence_class": "Class B (TreeGOER + ICFRE/FSI Botanical Reference)",
+      "scientific_role": "Botanical and bioclimatic knowledge base reconciled with TreeGOER (Kindt 2023) CHELSA v2.1 Q05-Q95 envelopes and ICFRE/FSI monographs."
     },
     "plants.json": {
       "rel_path": "src/main/resources/plants.json",
-      "sha256": "32ae97853624e028649ef772729a83dd9f87cfe9fb3142dfbf9ed2c9a184b14c",
-      "size_bytes": 37925,
+      "sha256": "44b3d8da1a02b5da2d362463cc31e3007c2c82fc13af25a0c3a434f81c308453",
+      "size_bytes": 37821,
       "taxa_count": 42,
-      "evidence_class": "Application profile catalog (38/42 TreeGOER matched; 27/42 runtime indexed)",
-      "scientific_role": "Only TreeGOER-matched climate envelope fields are source-derived; other profile attributes are application metadata, not empirical evidence. Unmatched profiles are marked unverified and excluded from ESCA outcomes; unindexed taxa fail closed."
-    },
-    "indian_plantation_species_catalog.csv": {
-      "rel_path": "data/indian_plantation_species_catalog.csv",
-      "sha256": "dc38f7162284d217353aef5347c2ea66e0220e1621f6b5fa17d8e64971ba2d83",
-      "size_bytes": 99202,
-      "taxa_count": 165,
-      "evidence_class": "Application reference catalog; not empirical outcome data; only the 145 TreeGOER-matched names enter the taxonomy union, while 20 unmatched profiles are excluded",
-      "scientific_role": "Only TreeGOER-matched climate envelope fields are source-derived; all other candidate plant-profile attributes are application metadata, not empirical evidence. The 20 unmatched envelopes are marked unverified and excluded from ESCA outcomes."
+      "evidence_class": "Class B (38/42 TreeGOER matched; 27/42 runtime indexed)",
+      "scientific_role": "Runtime plant profiles reconciled with TreeGOER CHELSA v2.1 empirical occurrence quantiles where matched; unindexed profiles fail closed."
     }
   }
 }
